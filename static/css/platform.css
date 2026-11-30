@@ -398,8 +398,8 @@ html.platform {
 
 /* --- магазин мерча ------------------------------------------------------- */
 
-/* Статус замовлення: нове кличе до дії (помаранчевий логотипа), у роботі —
-   синій, завершене — зелений, скасоване — приглушене. */
+/* Статус замовлення: нове кличе до дії (помаранчевий логотипа), чекає на
+   оплату чи в дорозі — синій, оплачене — зелений, скасоване — приглушене. */
 .order-status {
     display: inline-block;
     padding: 2px 10px;
@@ -412,7 +412,9 @@ html.platform {
 }
 .order-status-new { background: var(--u-orange); color: var(--u-green-900); }
 .order-status-confirmed, .order-status-sent { background: var(--u-blue-100); color: var(--u-blue); }
+.order-status-paid { background: var(--u-green); color: #fff; }
 .order-status-cancelled { background: var(--paper); color: var(--muted); }
+.order-message { width: 100%; margin-bottom: 10px; font-size: 0.85rem !important; line-height: 1.5; }
 
 .order-layout {
     display: grid;
@@ -430,6 +432,7 @@ html.platform {
 .order-facts dt { color: var(--muted); }
 .order-facts dd { margin: 0; }
 .order-manage .section-title { margin-top: 0; }
+.order-manage .order-message-title { margin-top: 28px; }
 .order-manage:hover { transform: none; }
 .order-updated { margin: 12px 0 0; font-size: 0.85rem; }
 

@@ -39,6 +39,16 @@
     sync();
   }
 
+  // «Скопіювати» біля IBAN і призначення платежу на сторінці подяки.
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(button.dataset.copy).then(function () {
+        button.textContent = 'Скопійовано';
+        setTimeout(function () { button.textContent = 'Скопіювати'; }, 1500);
+      });
+    });
+  });
+
   // Каталог: змінили сортування, наявність чи ціну — форма йде сама.
   document.querySelectorAll('[data-filters]').forEach(function (form) {
     var button = form.querySelector('[data-filters-submit]');

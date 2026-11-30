@@ -42,7 +42,8 @@ class DashboardView(LoginRequiredMixin, View):
             # Магазин мерча: число — нові замовлення, яких ще ніхто не взяв у роботу.
             context.update({
                 'orders_new': Order.objects.filter(status=Order.Status.NEW).count(),
-                'orders_open': Order.objects.filter(status=Order.Status.CONFIRMED).count(),
+                'orders_unpaid': Order.objects.filter(status=Order.Status.CONFIRMED).count(),
+                'orders_to_ship': Order.objects.filter(status=Order.Status.PAID).count(),
                 'products_published': Product.objects.published().count(),
                 'products_total': Product.objects.count(),
             })

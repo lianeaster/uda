@@ -101,8 +101,9 @@ class ProductPhoto(models.Model):
 
 
 class Order(models.Model):
-    """Замовлення з сайту. Онлайн-оплати немає: людина лишає контакти, а
-    менеджер дзвонить чи пише, підтверджує й домовляється про оплату й доставку.
+    """Замовлення з сайту. Онлайн-оплати немає: людина лишає телефон, менеджер
+    дзвонить і підтверджує, людина платить за IBAN на рахунок ФОП
+    (`shop.content`), і після оплати замовлення їде Новою поштою.
 
     Рядки замовлення зберігають назву й ціну на момент замовлення — товар
     потім можуть перейменувати, переоцінити чи прибрати з каталогу.
@@ -111,15 +112,10 @@ class Order(models.Model):
     class Status(models.TextChoices):
         NEW = 'new', 'Нове'
         CONFIRMED = 'confirmed', 'Підтверджене'
+        PAID = 'paid', 'Оплачене'
         SENT = 'sent', 'Відправлене'
         DONE = 'done', 'Виконане'
         CANCELLED = 'cancelled', 'Скасоване'
-
-    class Contact(models.TextChoices):
-        PHONE = 'phone', 'Зателефонуйте мені'
-        VIBER = 'viber', 'Напишіть у Viber'
-        TELEGRAM = 'telegram', 'Напишіть у Telegram'
-        EMAIL = 'email', 'Напишіть на e-mail'
 
     class Delivery(models.TextChoices):
         NOVA_POSHTA = 'nova_poshta', 'Нова пошта'
@@ -128,8 +124,6 @@ class Order(models.Model):
     name = models.CharField("Ім'я", max_length=200)
     phone = models.CharField('Телефон', max_length=50)
     email = models.EmailField('Email', blank=True)
-    contact_via = models.CharField('Як зв\'язатися', max_length=20, choices=Contact.choices,
-                                   default=Contact.PHONE)
     delivery = models.CharField('Доставка', max_length=20, choices=Delivery.choices,
                                 default=Delivery.NOVA_POSHTA)
     # Нова пошта: назви — для людей, Ref — ідентифікатори з API Нової пошти,
@@ -158,7 +152,7 @@ class Order(models.Model):
 
     @property
     def is_open(self):
-        return self.status in {self.Status.NEW, self.Status.CONFIRMED}
+        return self.status in {self.Status.NEW, self.Status.CONFIRMED, self.Status.PAID}
 
     @property
     def item_count(self):

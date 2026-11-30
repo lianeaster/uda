@@ -9,7 +9,31 @@
     <div class="container">
         <span class="tag tag-outline tag-lg">Замовлення №{{ order.pk }}</span>
         <h1>Дякуємо! Замовлення прийнято</h1>
-        <p>Менеджер Академії {% if order.contact_via == 'phone' %}зателефонує{% else %}напише{% endif %} протягом робочого дня: підтвердить наявність{% if order.total is None %}, назве ціну{% endif %} і домовиться про оплату й доставку.</p>
+        <p>Менеджер Академії зателефонує протягом робочого дня й підтвердить наявність{% if order.total is None %} і ціну{% endif %}. Оплата — переказом за IBAN на рахунок ФОП, відправляємо після оплати.</p>
+
+        {% comment %}
+        Реквізити — одразу тут, як у магазинах без онлайн-оплати: людина може
+        заплатити й після дзвінка, не шукаючи їх. Поки реквізитів немає
+        (`shop.content.PAYEE`), їх надішле менеджер.
+        {% endcomment %}
+        <div class="shop-pay-box">
+            <h2>Як оплатити</h2>
+            {% if order.total is not None %}<p class="shop-pay-sum">До оплати: <strong>{{ order.total|uah }} ₴</strong> <span class="muted">+ доставка за тарифами Нової пошти при отриманні</span></p>{% endif %}
+            {% if payee %}
+            <dl class="shop-pay-facts">
+                <dt>Отримувач</dt><dd>{{ payee.name }}</dd>
+                <dt>IBAN</dt><dd><code>{{ payee.iban }}</code> <button type="button" class="link-button" data-copy="{{ payee.iban }}">Скопіювати</button></dd>
+                <dt>РНОКПП</dt><dd>{{ payee.code }}</dd>
+                {% if payee.bank %}<dt>Банк</dt><dd>{{ payee.bank }}</dd>{% endif %}
+                <dt>Призначення</dt><dd>{{ purpose }} <button type="button" class="link-button" data-copy="{{ purpose }}">Скопіювати</button></dd>
+            </dl>
+            <p class="muted">Найкраще платити після дзвінка менеджера: він підтвердить наявність і остаточну суму. Товар тримаємо за вами до {{ pay_within }} днів.</p>
+            {% else %}
+            <p>Реквізити для оплати менеджер надішле після дзвінка в Viber чи SMS. У призначенні платежу вкажіть:</p>
+            <p class="shop-pay-purpose">{{ purpose }} <button type="button" class="link-button" data-copy="{{ purpose }}">Скопіювати</button></p>
+            {% endif %}
+        </div>
+
         <div class="hero-actions">
             <a class="btn btn-primary" href="{% url 'shop:catalog' %}">До мерчу</a>
             <a class="btn btn-outline" href="{% url 'core:courses' %}">Курси Академії</a>
@@ -61,11 +85,12 @@
                     </div>
                 </form>
                 <a class="shop-back" href="{% url 'shop:catalog' %}">&larr; Продовжити покупки</a>
+                {% include "shop/includes/payment.html" %}
             </div>
 
             <div class="consult-form shop-checkout" id="oformyty">
                 <h3>Оформити замовлення</h3>
-                <p class="muted">Онлайн-оплати поки немає: менеджер зв'яжеться з вами, підтвердить замовлення й домовиться про оплату й доставку.</p>
+                <p class="muted">Без оплати на сайті: менеджер зателефонує, підтвердить замовлення, а оплатите ви переказом за IBAN на рахунок ФОП.</p>
                 <form method="post" action="{% url 'shop:checkout' %}#oformyty" class="shop-checkout-form" novalidate>
                     {% csrf_token %}
                     {{ form.non_field_errors }}
@@ -76,17 +101,12 @@
                     <div>
                         <label for="{{ form.phone.id_for_label }}">Телефон</label>
                         {{ form.phone }}{{ form.phone.errors }}
+                        <small class="muted">На нього зателефонуємо, щоб підтвердити замовлення.</small>
                     </div>
                     <div>
                         <label for="{{ form.email.id_for_label }}">Email <span class="muted">— за бажанням</span></label>
                         {{ form.email }}{{ form.email.errors }}
                     </div>
-                    <fieldset class="shop-choice">
-                        <legend>Як з вами зв'язатися</legend>
-                        <div class="shop-choice-list">
-                            {% for choice in form.contact_via %}<label class="shop-chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
-                        </div>
-                    </fieldset>
                     <fieldset class="shop-choice">
                         <legend>Доставка</legend>
                         <div class="shop-choice-list">

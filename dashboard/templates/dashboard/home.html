@@ -174,8 +174,11 @@
                     <div class="tile-body">
                         <h3>Замовлення</h3>
                         <p class="tile-meta">нові, чекають на дзвінок</p>
-                        {% if orders_open %}
-                            <p class="tile-news">Підтверджені, ще не відправлені: {{ orders_open }}</p>
+                        {% if orders_unpaid %}
+                            <p class="tile-news">Чекають на оплату: {{ orders_unpaid }}</p>
+                        {% endif %}
+                        {% if orders_to_ship %}
+                            <p class="tile-news">Оплачені, до відправки: {{ orders_to_ship }}</p>
                         {% endif %}
                     </div>
                     <p class="tile-count"><strong>{{ orders_new }}</strong></p>

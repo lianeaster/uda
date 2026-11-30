@@ -1,8 +1,8 @@
 """Магазин мерча на сайті Академії дистиляції: каталог, картка товару, кошик.
 
 Онлайн-оплати поки немає. Замовлення — це заявка з кошиком: вона лягає на
-платформу (`/shop/`), а менеджер зв'язується з людиною так, як вона попросила,
-і домовляється про оплату й доставку. Хто не хоче заповнювати форму, може
+платформу (`/shop/`), менеджер дзвонить і підтверджує, людина платить за
+IBAN на рахунок ФОП (`shop.content`), і після оплати замовлення їде. Хто не хоче заповнювати форму, може
 подзвонити або надіслати кошик листом — обидва шляхи стоять поруч із формою.
 """
 
@@ -19,7 +19,7 @@ from django.views import View
 from core.content import CONTACTS
 
 from .cart import Cart
-from . import novaposhta
+from . import content, novaposhta
 from .forms import AddToCartForm, CatalogFilterForm, OrderForm
 from .models import Category, Order, OrderItem, Product
 
@@ -28,13 +28,21 @@ LAST_ORDER_KEY = 'shop_last_order'
 
 # Як іде замовлення — однаково на сторінці каталогу й у кошику.
 STEPS = [
-    {'icon': 'ic-bag', 'title': 'Оберіть',
-     'text': 'Додайте в кошик потрібне: розмір, кількість — і скільки пар на подарунок.'},
-    {'icon': 'ic-card', 'title': 'Залиште контакти',
-     'text': 'Ім\'я, телефон і як вам зручніше: дзвінок, Viber, Telegram чи лист.'},
-    {'icon': 'ic-people', 'title': 'Менеджер підтвердить',
-     'text': 'Зв\'яжемося в робочий час, підтвердимо наявність і домовимося про оплату й доставку.'},
+    {'icon': 'ic-checklist', 'title': 'Оформіть замовлення',
+     'text': 'Кошик, ім\'я, телефон і відділення Нової пошти — без реєстрації й без оплати на сайті.'},
+    {'icon': 'ic-phone', 'title': 'Менеджер зателефонує',
+     'text': 'У робочий час підтвердимо наявність, розмір і суму замовлення.'},
+    {'icon': 'ic-ledger', 'title': 'Оплата за IBAN',
+     'text': 'Переказ на рахунок ФОП з будь-якого банку; у призначенні — номер замовлення.'},
+    {'icon': 'ic-bag', 'title': 'Отримайте',
+     'text': f'Відправимо Новою поштою протягом {content.SHIP_WITHIN_DAYS} робочих днів після оплати '
+             'або заберете в Академії.'},
 ]
+
+
+def payment_context():
+    """Як платити — для блоку «Оплата й доставка» на всіх сторінках магазину."""
+    return {'payment_points': content.PAYMENT_POINTS}
 
 
 def mail_order_link(lines):
@@ -44,7 +52,7 @@ def mail_order_link(lines):
     for line in lines:
         size = f', розмір {line.size}' if line.size else ''
         body.append(f'— {line.product.name}{size} × {line.quantity}')
-    body += ['', "Ім'я:", 'Телефон:', 'Доставка (місто й відділення Нової пошти):']
+    body += ['', "Ім'я:", 'Телефон:', 'Місто й відділення Нової пошти:']
     return f'mailto:{address}?subject={quote("Замовлення мерчу")}&body={quote(chr(10).join(body))}'
 
 
@@ -90,6 +98,7 @@ class CatalogView(View):
                    'active': c.slug == current, 'count': c.published} for c in categories),
             ],
             'steps': STEPS,
+            **payment_context(),
         })
 
 
@@ -112,6 +121,7 @@ class ProductView(View):
             'form': form,
             'others': others,
             'mail_link': mail_order_link([]),
+            **payment_context(),
         })
 
     def get(self, request, slug):
@@ -143,15 +153,20 @@ class CartView(View):
             'form': form,
             'steps': STEPS,
             'mail_link': mail_order_link(lines),
+            **payment_context(),
             **extra,
         })
 
     def get(self, request):
-        order = None
+        order, payment = None, {}
         if 'done' in request.GET:
-            # Номер показуємо лише тому, хто це замовлення щойно зробив.
+            # Номер і реквізити показуємо лише тому, хто це замовлення щойно зробив.
             order = Order.objects.filter(pk=request.session.get(LAST_ORDER_KEY)).first()
-        return self._render(request, OrderForm(), order=order)
+            if order:
+                payment = {'payee': content.PAYEE if content.has_payee() else None,
+                           'purpose': content.purpose(order),
+                           'pay_within': content.PAY_WITHIN_DAYS}
+        return self._render(request, OrderForm(), order=order, **payment)
 
     def post(self, request):
         """Зміна кількості чи «Прибрати» — ті самі рядки, без окремих адрес."""

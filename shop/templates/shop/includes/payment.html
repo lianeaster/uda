@@ -1,0 +1,7 @@
+{% comment %}Оплата й доставка — тексти з `shop.content.PAYMENT_POINTS`.{% endcomment %}
+<div class="shop-payment">
+    <h3>Оплата й доставка</h3>
+    <ul class="shop-payment-list">
+        {% for point in payment_points %}<li>{{ point }}</li>{% endfor %}
+    </ul>
+</div>

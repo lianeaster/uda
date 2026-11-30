@@ -35,13 +35,12 @@ class OrderForm(forms.ModelForm):
 
     class Meta:
         model = Order
-        fields = ['name', 'phone', 'email', 'contact_via', 'delivery',
+        fields = ['name', 'phone', 'email', 'delivery',
                   'np_city', 'np_city_ref', 'np_warehouse', 'np_warehouse_ref', 'comment']
         widgets = {
             'name': forms.TextInput(attrs={'placeholder': "Ваше ім'я", 'autocomplete': 'name'}),
             'phone': forms.TextInput(attrs={'type': 'tel', 'placeholder': '+380', 'autocomplete': 'tel'}),
             'email': forms.EmailInput(attrs={'placeholder': 'you@mail.com', 'autocomplete': 'email'}),
-            'contact_via': forms.RadioSelect,
             'delivery': forms.RadioSelect,
             # Підказки з API Нової пошти малює static/js/shop.js; без нього — звичайні поля.
             'np_city': forms.TextInput(attrs={'placeholder': 'Почніть вводити: Львів', 'autocomplete': 'off'}),
@@ -62,8 +61,6 @@ class OrderForm(forms.ModelForm):
             # Самовивіз: те, що встигли обрати до перемикання, у замовлення не йде.
             for field in ('np_city', 'np_city_ref', 'np_warehouse', 'np_warehouse_ref'):
                 cleaned[field] = ''
-        if cleaned.get('contact_via') == Order.Contact.EMAIL and not cleaned.get('email'):
-            self.add_error('email', 'Залиште email — ви просили написати саме туди.')
         return cleaned
 
 

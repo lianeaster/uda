@@ -1,6 +1,18 @@
 {% extends "platform_base.html" %}
 {% load pricing %}
-{% block title %}Замовлення №{{ order.pk }}{% endblock %}
+{% block title %}Замовлення №{{ order.pk }}<script>
+// Скопіювати текст для клієнта одним кліком.
+document.querySelectorAll('[data-copy-from]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var text = document.querySelector('[data-copy-source]').value;
+        navigator.clipboard.writeText(text).then(function () {
+            button.textContent = 'Скопійовано';
+            setTimeout(function () { button.textContent = 'Скопіювати'; }, 1500);
+        });
+    });
+});
+</script>
+{% endblock %}
 {% block content %}
 <div class="container">
     <div class="page-header page-header-row">
@@ -41,7 +53,6 @@
                 <dt>Ім'я</dt><dd>{{ order.name }}</dd>
                 <dt>Телефон</dt><dd><a href="tel:{{ order.phone }}">{{ order.phone }}</a></dd>
                 <dt>Email</dt><dd>{% if order.email %}<a href="mailto:{{ order.email }}">{{ order.email }}</a>{% else %}—{% endif %}</dd>
-                <dt>Як зв'язатися</dt><dd>{{ order.get_contact_via_display }}</dd>
                 <dt>Доставка</dt><dd>{{ order.get_delivery_display }}</dd>
                 {% if order.delivery == 'nova_poshta' %}
                 <dt>Місто</dt><dd>{{ order.np_city|default:"—" }}</dd>
@@ -59,6 +70,11 @@
                 <button type="submit" class="btn" style="width:100%;">Зберегти</button>
             </form>
             <p class="muted order-updated">Змінено {{ order.updated_at|date:"d.m.Y H:i" }}</p>
+
+            {# Після дзвінка — надіслати клієнтові суму й реквізити (Viber, Telegram, SMS). #}
+            <h2 class="section-title order-message-title">Текст для клієнта</h2>
+            <textarea class="order-message" rows="10" readonly data-copy-source>{{ client_message }}</textarea>
+            <button type="button" class="btn btn-secondary btn-small" data-copy-from>Скопіювати</button>
         </div>
     </div>
 </div>

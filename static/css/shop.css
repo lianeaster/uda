@@ -281,6 +281,38 @@
 .shop-checkout-form small { display: block; margin-top: 8px; font-size: var(--tiny); }
 .shop-checkout .shop-how { margin-top: 4px; }
 
+/* Оплата й доставка — список пунктів; у кошику під товарами, у каталозі під кроками. */
+.shop-payment h3 { margin: 0 0 10px; font-size: var(--h4); }
+.shop-payment-list { margin: 0 0 16px; padding-left: 18px; display: grid; gap: 6px; }
+.shop-payment-list li { font-size: var(--small); line-height: 1.55; color: var(--ink-soft); }
+.shop-payment-list li::marker { color: var(--copper); }
+.shop-cart-items .shop-payment {
+  margin-top: 32px;
+  padding: 24px 28px 8px;
+  background: var(--accent-50);
+  border: 1px solid var(--accent-100);
+  border-radius: var(--radius-lg);
+}
+.shop-payment-wide { margin-top: 36px; max-width: 52em; }
+
+/* Подяка: як оплатити, з реквізитами. */
+.shop-pay-box {
+  margin: 28px 0 32px;
+  padding: 28px 32px;
+  max-width: 46em;
+  background: var(--cream);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+.shop-pay-box h2 { margin: 0 0 12px; font-size: var(--h3); }
+.shop-pay-box p { font-size: var(--body) !important; }
+.shop-pay-sum strong { font-family: var(--font-head); font-size: 22px; color: var(--ink); }
+.shop-pay-facts { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; margin: 16px 0; }
+.shop-pay-facts dt { color: var(--ink-muted); font-size: var(--small); padding-top: 2px; }
+.shop-pay-facts dd { margin: 0; overflow-wrap: anywhere; }
+.shop-pay-facts code, .shop-pay-purpose { font-family: inherit; font-weight: 600; color: var(--ink); }
+.shop-pay-box .link-button { margin-left: 8px; font-size: var(--small); color: var(--copper-dark); }
+
 /* Нова пошта: підказки під полем міста й відділення. */
 .shop-np { display: grid; gap: 16px; }
 .shop-np-field { position: relative; }
@@ -322,6 +354,9 @@
   .shop-filter-sort { margin-left: 0 !important; }
 }
 @media (max-width: 560px) {
+  .shop-pay-box { padding: 22px 20px; }
+  .shop-pay-facts { grid-template-columns: 1fr; gap: 2px; }
+  .shop-pay-facts dd { margin-bottom: 10px; }
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .shop-card .course-content { padding: 12px 12px 14px; }
   .shop-card .course-content h3 { font-size: 16px; }

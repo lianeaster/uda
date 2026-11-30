@@ -12,7 +12,7 @@ from PIL import Image
 from accounts.models import User
 from schedule.templatetags.pricing import uah
 
-from . import novaposhta
+from . import content, novaposhta
 from .models import Category, Order, Product
 
 MEDIA = tempfile.mkdtemp()
@@ -48,7 +48,7 @@ class ShopTests(TestCase):
 
     def checkout(self, **data):
         return self.client.post(reverse('shop:checkout'), {
-            'name': 'Олена', 'phone': '+380671112233', 'contact_via': 'phone',
+            'name': 'Олена', 'phone': '+380671112233',
             'delivery': 'nova_poshta', 'np_city': 'Львів', 'np_city_ref': 'city-ref',
             'np_warehouse': 'Відділення №12', 'np_warehouse_ref': 'wh-ref', 'consent': 'on', **data})
 
@@ -247,3 +247,22 @@ class ShopTests(TestCase):
         self.client.post(reverse('shop_manage:category_delete', args=[self.clothes.pk]))
         self.shirt.refresh_from_db()
         self.assertIsNone(self.shirt.category)
+
+    def test_thanks_page_tells_how_to_pay(self):
+        self.add(self.socks, quantity=2)
+        response = self.client.get(self.checkout().url)
+        order = Order.objects.get()
+        self.assertContains(response, f'згідно із замовленням №{order.pk}, Олена')
+        self.assertContains(response, 'менеджер надішле')  # реквізитів ще не вписано
+        with mock.patch.dict(content.PAYEE, {'name': 'ФОП Тест', 'iban': 'UA000000000000000000000000000', 'code': '1234567890'}):
+            response = self.client.get(reverse('shop:cart') + '?done=1')
+        self.assertContains(response, 'UA000000000000000000000000000')
+
+    def test_manager_gets_a_message_for_the_client(self):
+        self.add(self.socks, quantity=2)
+        self.checkout()
+        order = Order.objects.get()
+        self.client.force_login(self.manager)
+        message = self.client.get(reverse('shop_manage:order_detail', args=[order.pk])).context['client_message']
+        self.assertIn(f'Замовлення №{order.pk}', message)
+        self.assertIn('До оплати: 300 грн', message)
