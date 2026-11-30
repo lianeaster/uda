@@ -10,6 +10,8 @@ from urllib.parse import quote
 
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import Case, Count, Q, When
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
@@ -17,8 +19,9 @@ from django.views import View
 from core.content import CONTACTS
 
 from .cart import Cart
-from .forms import AddToCartForm, OrderForm
-from .models import Order, OrderItem, Product
+from . import novaposhta
+from .forms import AddToCartForm, CatalogFilterForm, OrderForm
+from .models import Category, Order, OrderItem, Product
 
 SHOP_TITLE = 'Мерч Академії'
 LAST_ORDER_KEY = 'shop_last_order'
@@ -45,15 +48,47 @@ def mail_order_link(lines):
     return f'mailto:{address}?subject={quote("Замовлення мерчу")}&body={quote(chr(10).join(body))}'
 
 
+def _with(params, **changes):
+    """Рядок запиту з поточних фільтрів зі зміненими полями (None — прибрати)."""
+    query = params.copy()
+    for name, value in changes.items():
+        query.pop(name, None)
+        if value:
+            query[name] = value
+    return '?' + query.urlencode() if query else '?'
+
+
 class CatalogView(View):
+    """Каталог: категорії — посиланнями, решта фільтрів і сортування — формою.
+
+    Усе в адресі (`?category=…&sort=cheap&stock=1`), тож відфільтрованим
+    каталогом можна поділитися. Показуються лише категорії, у яких є
+    опубліковані товари: порожній фільтр нічого б не знайшов.
+    """
+
     template_name = 'shop/catalog.html'
 
     def get(self, request):
+        form = CatalogFilterForm(request.GET)
+        published = Product.objects.published()
+        products = form.apply(published.select_related('category'))
+        current = form.cleaned_data.get('category') or ''
+        params = request.GET.copy()
+        categories = Category.objects.annotate(
+            published=Count('products', filter=Q(products__is_published=True))).filter(published__gt=0)
         return render(request, self.template_name, {
             'page_title': f'{SHOP_TITLE} — Українська Академія Дистиляції',
             'page_description': 'Мерч Української Академії Дистиляції для своїх: '
                                 'замовлення через сайт, телефоном або листом.',
-            'products': Product.objects.published(),
+            'products': products,
+            'total': published.count(),
+            'form': form,
+            'categories': [
+                {'name': 'Усі', 'url': _with(params, category=None), 'active': not current,
+                 'count': published.count()},
+                *({'name': c.name, 'url': _with(params, category=c.slug),
+                   'active': c.slug == current, 'count': c.published} for c in categories),
+            ],
             'steps': STEPS,
         })
 
@@ -65,7 +100,9 @@ class ProductView(View):
         return get_object_or_404(Product.objects.published().prefetch_related('photos'), slug=slug)
 
     def _render(self, request, product, form):
-        others = Product.objects.published().exclude(pk=product.pk)[:3]
+        # Спершу з тієї ж категорії, далі — решта мерчу.
+        others = (Product.objects.published().exclude(pk=product.pk).select_related('category')
+                  .order_by(Case(When(category=product.category_id, then=0), default=1), 'position'))[:4]
         return render(request, self.template_name, {
             'page_title': f'{product.name} — {SHOP_TITLE}',
             'page_description': product.summary,
@@ -154,3 +191,15 @@ class CheckoutView(View):
         # Редирект, а не сторінка у відповідь: оновлення подяки не має
         # надсилати замовлення вдруге.
         return redirect(reverse('shop:cart') + '?done=1')
+
+
+def nova_poshta_cities(request):
+    """Підказки міста у формі замовлення: ?q=Льв."""
+    found, ok = novaposhta.cities(request.GET.get('q', ''))
+    return JsonResponse({'ok': ok, 'items': found})
+
+
+def nova_poshta_warehouses(request):
+    """Відділення й поштомати міста: ?city=<Ref>&q=12."""
+    found, ok = novaposhta.warehouses(request.GET.get('city', ''), request.GET.get('q', ''))
+    return JsonResponse({'ok': ok, 'items': found})

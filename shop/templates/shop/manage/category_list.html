@@ -1,0 +1,56 @@
+{% extends "platform_base.html" %}
+{% block title %}Категорії мерча{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-header page-header-row">
+        <div>
+            <h1>Категорії мерча</h1>
+            <p class="muted">На сайті — фільтр каталогу й підпис на картці. Категорія без опублікованих товарів на сайті не показується.</p>
+        </div>
+        <div class="page-header-actions">
+            <a href="{% url 'shop_manage:product_list' %}" class="btn btn-secondary">Товари</a>
+        </div>
+    </div>
+
+    <div class="table-card">
+    <table data-table>
+        <thead>
+            <tr>
+                <th data-filter="none">Назва</th>
+                <th data-filter="none">Адреса</th>
+                <th data-filter="none">Порядок</th>
+                <th data-filter="none">Товарів (на сайті / усі)</th>
+                <th data-sort="false" data-filter="none"></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for category in categories %}
+            <tr>
+                <td>{{ category.name }}</td>
+                <td class="muted">{{ category.slug }}</td>
+                <td>{{ category.position }}</td>
+                <td data-sort="{{ category.total }}">{{ category.published }} / {{ category.total }}</td>
+                <td class="row-actions">
+                    <a href="{% url 'shop_manage:category_edit' category.pk %}">Редагувати</a>
+                    <form class="inline-form" method="post" action="{% url 'shop_manage:category_delete' category.pk %}"
+                          onsubmit="return confirm('Видалити категорію «{{ category.name|escapejs }}»? Товари лишаться, але без категорії.');">
+                        {% csrf_token %}
+                        <button type="submit" class="link-button danger-link">Видалити</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr data-empty><td colspan="5" class="muted">Ще немає жодної категорії.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <h2 class="section-title">Нова категорія</h2>
+    <form method="post" class="card category-add">
+        {% csrf_token %}
+        {% include "schedule/includes/form_fields.html" %}
+        <button type="submit" class="btn">Додати</button>
+    </form>
+</div>
+{% endblock %}

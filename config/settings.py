@@ -164,6 +164,11 @@ USE_TZ = True
 # мережу не ходимо: сторінки беруть курс із бази або показуються без євро.
 NBU_RATES_ONLINE = sys.argv[1:2] != ['test']
 
+# Нова пошта для замовлень мерча (`shop.novaposhta`): міста й відділення
+# віддає і без ключа; ключ знадобиться для накладних. У тестах — без мережі.
+NOVA_POSHTA_API_KEY = os.environ.get('NOVA_POSHTA_API_KEY', '')
+NOVA_POSHTA_ONLINE = sys.argv[1:2] != ['test']
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/

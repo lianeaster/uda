@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}{{ page_title }}{% endblock %}
+{% block title %}{{ page_title }}<script src="{% static 'js/shop.js' %}"></script>
+{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/shop.css' %}">
 
@@ -12,13 +13,41 @@
     </div>
 </section>
 
-<section class="page-section">
+<section class="page-section shop-catalog">
     <div class="container">
-        <div class="grid-cards cols-280 shop-grid">
+        {% if total %}
+        {# Категорії — посиланнями; сортування, наявність і ціна — формою, яку скрипт надсилає сам. #}
+        <nav class="shop-cats" aria-label="Категорії">
+            {% for cat in categories %}
+            <a class="shop-cat{% if cat.active %} is-active{% endif %}" href="{{ cat.url }}"{% if cat.active %} aria-current="page"{% endif %}>{{ cat.name }} <span>{{ cat.count }}</span></a>
+            {% endfor %}
+        </nav>
+        <form class="shop-filters" method="get" data-filters>
+            {% if form.cleaned_data.category %}<input type="hidden" name="category" value="{{ form.cleaned_data.category }}">{% endif %}
+            <label class="shop-filter-check">{{ form.stock }} {{ form.stock.label }}</label>
+            <div class="shop-filter-price">
+                <span class="shop-filter-label">Ціна, ₴</span>
+                <label><span class="visually-hidden">{{ form.price_min.label }}</span>{{ form.price_min }}</label>
+                <span aria-hidden="true">—</span>
+                <label><span class="visually-hidden">{{ form.price_max.label }}</span>{{ form.price_max }}</label>
+            </div>
+            <label class="shop-filter-sort"><span class="visually-hidden">{{ form.sort.label }}</span>{{ form.sort }}</label>
+            <button type="submit" class="btn btn-outline btn-sm" data-filters-submit>Показати</button>
+        </form>
+        <p class="shop-found muted">
+            {% if form.is_filtered %}Знайдено {{ products|length }} з {{ total }} · <a href="{% url 'shop:catalog' %}">Скинути фільтри</a>{% else %}Товарів: {{ total }}{% endif %}
+        </p>
+        {% endif %}
+
+        <div class="grid-cards shop-grid">
             {% for product in products %}
                 {% include "shop/includes/product_card.html" %}
             {% empty %}
+                {% if total %}
+                <p class="muted shop-none">Нічого не знайшли. <a href="{% url 'shop:catalog' %}">Показати весь мерч</a></p>
+                {% else %}
                 <p class="muted">Скоро тут з'явиться мерч Академії.</p>
+                {% endif %}
             {% endfor %}
         </div>
     </div>
@@ -31,4 +60,5 @@
         {% include "shop/includes/steps.html" %}
     </div>
 </section>
+<script src="{% static 'js/shop.js' %}"></script>
 {% endblock %}

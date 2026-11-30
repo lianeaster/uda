@@ -10,6 +10,7 @@
         </div>
         <div class="page-header-actions">
             <a href="{% url 'shop_manage:order_list' %}" class="btn btn-secondary">Замовлення</a>
+            <a href="{% url 'shop_manage:category_list' %}" class="btn btn-secondary">Категорії</a>
             <a href="{% url 'shop_manage:product_add' %}" class="btn">+ Додати товар</a>
         </div>
     </div>
@@ -20,6 +21,7 @@
             <tr>
                 <th data-sort="false" data-filter="none"></th>
                 <th data-filter="none">Назва</th>
+                <th>Категорія</th>
                 <th data-filter="none">Ціна, ₴</th>
                 <th data-filter="none">Розміри</th>
                 <th>Наявність</th>
@@ -32,7 +34,8 @@
         {% for product in products %}
             <tr>
                 <td><img class="product-thumb" src="{{ product.image.url }}" alt="" width="56" height="56"></td>
-                <td><a href="{% url 'shop_manage:product_edit' product.pk %}">{{ product.name }}</a>{% if product.kind %}<br><span class="muted">{{ product.kind }}</span>{% endif %}</td>
+                <td><a href="{% url 'shop_manage:product_edit' product.pk %}">{{ product.name }}</a></td>
+                <td>{{ product.category.name|default:"—" }}</td>
                 <td data-sort="{{ product.price|default:0 }}">{% if product.price %}{{ product.price|uah }}{% else %}<span class="muted">не задано</span>{% endif %}</td>
                 <td>{{ product.sizes|default:"—" }}</td>
                 <td>{% if product.in_stock %}є{% else %}немає{% endif %}</td>
@@ -44,7 +47,7 @@
                 </td>
             </tr>
         {% empty %}
-            <tr data-empty><td colspan="8" class="muted">Ще немає жодного товару.</td></tr>
+            <tr data-empty><td colspan="9" class="muted">Ще немає жодного товару.</td></tr>
         {% endfor %}
         </tbody>
     </table>

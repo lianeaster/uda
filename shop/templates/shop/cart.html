@@ -94,9 +94,27 @@
                         </div>
                         <small class="muted">Самовивіз — Київ, вулиця Радунська, 20.</small>
                     </fieldset>
-                    <div data-address>
-                        <label for="{{ form.address.id_for_label }}">Місто й відділення Нової пошти</label>
-                        {{ form.address }}{{ form.address.errors }}
+                    {% comment %}
+                    Місто й відділення — з підказками API Нової пошти (static/js/shop.js
+                    питає `np_cities` і `np_warehouses`). Ref обраного лягає в приховані
+                    поля; не відповів API чи немає скрипта — поля просто текстові.
+                    {% endcomment %}
+                    <div class="shop-np" data-address data-np
+                         data-cities-url="{% url 'shop:np_cities' %}" data-warehouses-url="{% url 'shop:np_warehouses' %}">
+                        {{ form.np_city_ref }}{{ form.np_warehouse_ref }}
+                        <div class="shop-np-field">
+                            <label for="{{ form.np_city.id_for_label }}">Місто</label>
+                            {{ form.np_city }}
+                            <ul class="shop-np-list" role="listbox" hidden data-np-list="city"></ul>
+                            {{ form.np_city.errors }}
+                        </div>
+                        <div class="shop-np-field">
+                            <label for="{{ form.np_warehouse.id_for_label }}">Відділення чи поштомат</label>
+                            {{ form.np_warehouse }}
+                            <ul class="shop-np-list" role="listbox" hidden data-np-list="warehouse"></ul>
+                            {{ form.np_warehouse.errors }}
+                        </div>
+                        <small class="muted" data-np-hint hidden>Довідник Нової пошти зараз не відповідає — впишіть місто й відділення самі.</small>
                     </div>
                     <div>
                         <label for="{{ form.comment.id_for_label }}">Коментар</label>

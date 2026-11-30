@@ -453,3 +453,5 @@ html.platform {
 @media (max-width: 900px) {
     .order-layout { grid-template-columns: 1fr; }
 }
+.category-add { max-width: 520px; }
+.category-add:hover { transform: none; }

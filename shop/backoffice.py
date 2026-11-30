@@ -5,7 +5,7 @@
 """
 
 from django.contrib import messages
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
@@ -13,8 +13,8 @@ from django.views.generic import CreateView, ListView, UpdateView
 
 from accounts.mixins import UserManagementRequiredMixin
 
-from .forms import OrderManageForm, ProductForm, ProductPhotoForm
-from .models import Order, OrderItem, Product, ProductPhoto
+from .forms import CategoryForm, OrderManageForm, ProductForm, ProductPhotoForm
+from .models import Category, Order, OrderItem, Product, ProductPhoto
 
 
 class OrderListView(UserManagementRequiredMixin, ListView):
@@ -56,7 +56,7 @@ class ProductListView(UserManagementRequiredMixin, ListView):
     context_object_name = 'products'
 
     def get_queryset(self):
-        return Product.objects.annotate(ordered=Count('order_items'))
+        return Product.objects.select_related('category').annotate(ordered=Count('order_items'))
 
 
 class ProductCreateView(UserManagementRequiredMixin, CreateView):
@@ -115,3 +115,44 @@ class ProductPhotoDeleteView(UserManagementRequiredMixin, View):
         photo.delete()
         messages.success(request, 'Фото прибрано.')
         return redirect('shop_manage:product_edit', pk=photo.product_id)
+
+
+class CategoryListView(UserManagementRequiredMixin, View):
+    """Категорії: таблиця й форма додавання під нею — їх небагато."""
+
+    template_name = 'shop/manage/category_list.html'
+
+    def _render(self, request, form):
+        categories = Category.objects.annotate(
+            total=Count('products', distinct=True),
+            published=Count('products', filter=Q(products__is_published=True), distinct=True))
+        return render(request, self.template_name, {'categories': categories, 'form': form})
+
+    def get(self, request):
+        return self._render(request, CategoryForm())
+
+    def post(self, request):
+        form = CategoryForm(request.POST)
+        if not form.is_valid():
+            return self._render(request, form)
+        category = form.save()
+        messages.success(request, f'Категорію «{category.name}» додано.')
+        return redirect('shop_manage:category_list')
+
+
+class CategoryUpdateView(UserManagementRequiredMixin, UpdateView):
+    model = Category
+    form_class = CategoryForm
+    template_name = 'shop/manage/category_form.html'
+
+    def get_success_url(self):
+        messages.success(self.request, f'Категорію «{self.object.name}» збережено.')
+        return reverse('shop_manage:category_list')
+
+
+class CategoryDeleteView(UserManagementRequiredMixin, View):
+    def post(self, request, pk):
+        category = get_object_or_404(Category, pk=pk)
+        category.delete()
+        messages.success(request, f'Категорію «{category.name}» видалено. Її товари лишилися без категорії.')
+        return redirect('shop_manage:category_list')

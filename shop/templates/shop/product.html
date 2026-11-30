@@ -6,7 +6,7 @@
 
 <section class="page-intro shop-product-intro">
     <div class="container">
-        <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'shop:catalog' %}">Магазин</a> <span aria-hidden="true">›</span> {{ product.name }}</nav>
+        <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'shop:catalog' %}">Магазин</a> <span aria-hidden="true">›</span> {% if product.category %}<a href="{% url 'shop:catalog' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> <span aria-hidden="true">›</span> {% endif %}{{ product.name }}</nav>
         <div class="shop-product">
             {% with gallery=product.gallery %}
             <div class="shop-gallery" data-gallery>
@@ -24,7 +24,7 @@
             {% endwith %}
 
             <div class="shop-buy">
-                {% if product.kind %}<span class="tag tag-outline tag-lg">{{ product.kind }}</span>{% endif %}
+                {% if product.category %}<a class="tag tag-outline tag-lg" href="{% url 'shop:catalog' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>{% endif %}
                 <h1>{{ product.name }}</h1>
                 <p class="shop-price">
                     {% if product.price %}{{ product.price|uah }} ₴{% else %}<span class="shop-price-ask">Ціну уточнить менеджер</span>{% endif %}

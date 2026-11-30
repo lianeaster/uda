@@ -38,7 +38,7 @@
                 <td><a href="tel:{{ order.phone }}">{{ order.phone }}</a></td>
                 <td>{% for item in order.items.all %}{{ item.name }}{% if item.size %} ({{ item.size }}){% endif %} × {{ item.quantity }}{% if not forloop.last %}; {% endif %}{% endfor %}</td>
                 <td data-sort="{{ order.total|default:0 }}">{{ order.total|uah }}</td>
-                <td>{{ order.get_delivery_display }}</td>
+                <td>{{ order.get_delivery_display }}{% if order.np_city %}<br><span class="muted">{{ order.np_city }}</span>{% endif %}</td>
             </tr>
         {% empty %}
             <tr data-empty><td colspan="8" class="muted">Замовлень ще немає.</td></tr>

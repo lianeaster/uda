@@ -1,0 +1,15 @@
+{% extends "platform_base.html" %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="form-page">
+        <h1>Категорія</h1>
+        <form method="post">
+            {% csrf_token %}
+            {% include "schedule/includes/form_fields.html" %}
+            <button type="submit" class="btn" style="width:100%;">Зберегти</button>
+        </form>
+        <p style="text-align:center;margin-top:16px;"><a href="{% url 'shop_manage:category_list' %}">&larr; До категорій</a></p>
+    </div>
+</div>
+{% endblock %}

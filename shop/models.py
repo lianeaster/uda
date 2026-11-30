@@ -2,6 +2,26 @@ from django.db import models
 from django.urls import reverse
 
 
+class Category(models.Model):
+    """Категорія мерча: шкарпетки, одяг, посуд… На сайті — підпис на картці
+    й фільтр каталогу; порожні (без опублікованих товарів) там не показуються.
+    """
+
+    name = models.CharField('Назва', max_length=60, unique=True)
+    slug = models.SlugField('Адреса', max_length=60, unique=True,
+                            help_text='Латиницею, через дефіс: /academy/shop/?category=<адреса>')
+    position = models.PositiveIntegerField('Порядок', default=0,
+                                           help_text='Менше — лівіше серед фільтрів.')
+
+    class Meta:
+        ordering = ['position', 'name']
+        verbose_name = 'Категорія'
+        verbose_name_plural = 'Категорії'
+
+    def __str__(self):
+        return self.name
+
+
 class ProductQuerySet(models.QuerySet):
     def published(self):
         return self.filter(is_published=True)
@@ -17,8 +37,8 @@ class Product(models.Model):
     name = models.CharField('Назва', max_length=200)
     slug = models.SlugField('Адреса', max_length=120, unique=True,
                             help_text='Латиницею, через дефіс: /academy/shop/<адреса>/')
-    kind = models.CharField('Що це', max_length=60, blank=True,
-                            help_text='Підпис над назвою: «Шкарпетки», «Футболка», «Келих».')
+    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name='products', verbose_name='Категорія')
     summary = models.CharField('Коротко', max_length=300,
                                help_text='Одне-два речення для картки в каталозі.')
     description = models.TextField('Опис', blank=True,
@@ -112,7 +132,13 @@ class Order(models.Model):
                                    default=Contact.PHONE)
     delivery = models.CharField('Доставка', max_length=20, choices=Delivery.choices,
                                 default=Delivery.NOVA_POSHTA)
-    address = models.CharField('Місто й відділення', max_length=300, blank=True)
+    # Нова пошта: назви — для людей, Ref — ідентифікатори з API Нової пошти,
+    # за ними згодом можна буде створити накладну. Ref порожній, якщо місто
+    # чи відділення вписали руками (API не відповів або без скрипта).
+    np_city = models.CharField('Місто', max_length=200, blank=True)
+    np_city_ref = models.CharField(max_length=36, blank=True)
+    np_warehouse = models.CharField('Відділення чи поштомат', max_length=300, blank=True)
+    np_warehouse_ref = models.CharField(max_length=36, blank=True)
     comment = models.TextField('Коментар', blank=True)
     # Сума на момент замовлення; порожньо, якщо в замовленні є товар без ціни.
     total = models.PositiveIntegerField('Сума, грн', null=True, blank=True)

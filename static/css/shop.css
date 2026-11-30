@@ -3,22 +3,33 @@
    чого в них немає: ціна, розміри, кількість, рядки кошика. */
 
 /* — каталог — */
-/* auto-fill, а не auto-fit: поки товарів один-два, картка не розтягується на всю ширину. */
-.shop-grid { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+/* Картки мерча менші за картки курсів: по чотири в ряд, auto-fill — щоб
+   один-два товари не розтягувались на всю ширину. */
+.shop-grid { margin-top: 0; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 /* Мерч фотографують на білому — підкладка картки під фото того ж тону. */
 .shop-card-media { background: #fff; }
+.shop-card .course-content { padding: 14px 18px 18px; gap: 6px; }
+.shop-card .course-content h3 { font-size: 19px; line-height: 1.3; margin: 2px 0 0; }
+.shop-card .card-body {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.shop-card .tag { font-size: 11px; padding: 4px 10px; }
 .shop-card-price {
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 6px;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 12px;
+  gap: 2px 10px;
   font-family: var(--font-head);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
   color: var(--ink);
 }
+.shop-card-ask { font-family: var(--font-body); font-size: var(--small); color: var(--ink-soft); }
 .shop-soldout {
   font-family: var(--font-body);
   font-size: var(--tiny);
@@ -40,6 +51,50 @@
 .shop-step h3 { margin: 4px 0 6px; font-size: var(--h4); }
 .shop-step h3::before { content: counter(step) ". "; color: var(--copper); }
 .shop-step p { margin: 0; color: var(--ink-soft); line-height: 1.6; }
+
+/* — категорії, фільтри, сортування — */
+.shop-catalog { padding-top: 24px; }
+.shop-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.shop-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: var(--small);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+}
+.shop-cat span { font-size: var(--tiny); color: var(--ink-muted); font-variant-numeric: lining-nums; }
+.shop-cat:hover { border-color: var(--copper); }
+.shop-cat.is-active { background: var(--accent-900); border-color: var(--accent-900); color: var(--cream); }
+.shop-cat.is-active span { color: var(--accent-300); }
+
+.shop-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.shop-filters [hidden] { display: none; }
+.shop-filters label { margin: 0; font-weight: 400; }
+.shop-filter-check { display: inline-flex; align-items: center; gap: 8px; font-size: var(--small); cursor: pointer; }
+.shop-filter-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--copper); }
+.shop-filter-price { display: flex; align-items: center; gap: 8px; font-size: var(--small); color: var(--ink-muted); }
+.shop-filter-label { color: var(--ink); }
+.shop-filters input[type=number] { width: 92px !important; padding: 8px 12px !important; font-size: var(--small) !important; }
+.shop-filter-sort { margin-left: auto !important; }
+.shop-filters select { width: auto !important; padding: 8px 36px 8px 14px !important; font-size: var(--small) !important; }
+.shop-found { margin: 14px 0 20px; font-size: var(--small); }
+.shop-found a { color: var(--copper-dark); }
+.shop-none { grid-column: 1 / -1; padding: 24px 0; }
+.shop-none a { color: var(--copper-dark); }
 
 /* — картка товару — */
 .shop-product {
@@ -226,6 +281,36 @@
 .shop-checkout-form small { display: block; margin-top: 8px; font-size: var(--tiny); }
 .shop-checkout .shop-how { margin-top: 4px; }
 
+/* Нова пошта: підказки під полем міста й відділення. */
+.shop-np { display: grid; gap: 16px; }
+.shop-np-field { position: relative; }
+.shop-np-list {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--cream);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+.shop-np-list li {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--small);
+  line-height: 1.4;
+  cursor: pointer;
+}
+.shop-np-list li span { display: block; font-size: var(--tiny); color: var(--ink-muted); }
+.shop-np-list li:hover, .shop-np-list li[aria-selected=true] { background: var(--accent-100); }
+.shop-np [hidden] { display: none; }
+
 .shop-empty { display: grid; justify-items: center; gap: 12px; padding: 48px 0; text-align: center; }
 .shop-empty p { margin: 0; font-size: 17px; color: var(--ink-soft); }
 
@@ -233,7 +318,14 @@
   .shop-product, .shop-cart { grid-template-columns: 1fr; gap: 32px; }
   .shop-checkout { position: static; }
 }
+@media (max-width: 700px) {
+  .shop-filter-sort { margin-left: 0 !important; }
+}
 @media (max-width: 560px) {
+  .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .shop-card .course-content { padding: 12px 12px 14px; }
+  .shop-card .course-content h3 { font-size: 16px; }
+  .shop-card .card-body { display: none; }
   .shop-line {
     grid-template-columns: 64px minmax(0, 1fr) auto;
     grid-template-areas: "photo name name" "photo qty sum" "photo remove remove";

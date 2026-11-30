@@ -1,8 +1,10 @@
 import io
 import shutil
 import tempfile
+from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
@@ -10,7 +12,8 @@ from PIL import Image
 from accounts.models import User
 from schedule.templatetags.pricing import uah
 
-from .models import Order, Product
+from . import novaposhta
+from .models import Category, Order, Product
 
 MEDIA = tempfile.mkdtemp()
 
@@ -26,8 +29,9 @@ class ShopTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.socks = Product.objects.get(slug='shkarpetky-lyudy-svoi')
+        cls.clothes = Category.objects.create(name='Одяг', slug='odyag')
         cls.shirt = Product.objects.create(
-            name='Футболка', slug='futbolka', summary='Бавовна', price=650,
+            name='Футболка', slug='futbolka', summary='Бавовна', price=650, category=cls.clothes,
             sizes='S, M, L', image=photo(), is_published=True)
         cls.hidden = Product.objects.create(
             name='Келих', slug='kelykh', summary='Скоро', price=300, image=photo())
@@ -45,11 +49,53 @@ class ShopTests(TestCase):
     def checkout(self, **data):
         return self.client.post(reverse('shop:checkout'), {
             'name': 'Олена', 'phone': '+380671112233', 'contact_via': 'phone',
-            'delivery': 'nova_poshta', 'address': 'Львів, №12', 'consent': 'on', **data})
+            'delivery': 'nova_poshta', 'np_city': 'Львів', 'np_city_ref': 'city-ref',
+            'np_warehouse': 'Відділення №12', 'np_warehouse_ref': 'wh-ref', 'consent': 'on', **data})
 
     def test_first_product_is_the_socks(self):
         self.assertTrue(self.socks.is_published)
         self.assertTrue(self.socks.image.name.startswith('shop/'))
+        self.assertEqual((self.socks.price, self.socks.category.name), (150, 'Шкарпетки'))
+
+    def catalog(self, **params):
+        response = self.client.get(reverse('shop:catalog'), params)
+        return [p.slug for p in response.context['products']]
+
+    def test_catalog_filters_by_category_stock_and_price(self):
+        self.assertEqual(self.catalog(category='odyag'), ['futbolka'])
+        self.assertEqual(self.catalog(category='shkarpetky'), [self.socks.slug])
+        self.assertEqual(self.catalog(price_max=200), [self.socks.slug])
+        self.assertEqual(self.catalog(price_min=200), ['futbolka'])
+        Product.objects.filter(pk=self.shirt.pk).update(in_stock=False)
+        self.assertEqual(self.catalog(stock='on'), [self.socks.slug])
+        # Хибне значення фільтра просто не застосовується.
+        self.assertEqual(len(self.catalog(price_min='багато')), 2)
+
+    def test_catalog_sorts_by_price_with_unpriced_last(self):
+        Product.objects.create(name='Кепка', slug='kepka', summary='-', image=photo(), is_published=True)
+        self.assertEqual(self.catalog(sort='cheap'), [self.socks.slug, 'futbolka', 'kepka'])
+        self.assertEqual(self.catalog(sort='dear'), ['futbolka', self.socks.slug, 'kepka'])
+
+    def test_empty_categories_are_not_offered(self):
+        Category.objects.create(name='Посуд', slug='posud')
+        page = self.client.get(reverse('shop:catalog')).content.decode()
+        self.assertIn('?category=odyag', page)
+        self.assertNotIn('?category=posud', page)
+
+    @override_settings(NOVA_POSHTA_ONLINE=True)
+    def test_nova_poshta_suggestions_are_cached(self):
+        cache.clear()
+        answer = [{'Ref': 'r1', 'Description': 'Львів', 'AreaDescription': 'Львівська'}]
+        with mock.patch.object(novaposhta, 'call', return_value=answer) as call:
+            for _ in range(2):
+                data = self.client.get(reverse('shop:np_cities'), {'q': 'Льв'}).json()
+        self.assertEqual(data, {'ok': True, 'items': [{'ref': 'r1', 'name': 'Львів', 'area': 'Львівська'}]})
+        self.assertEqual(call.call_count, 1)
+
+    def test_nova_poshta_down_means_type_it_yourself(self):
+        cache.clear()
+        data = self.client.get(reverse('shop:np_warehouses'), {'city': 'r1'}).json()
+        self.assertEqual(data, {'ok': False, 'items': []})
 
     def test_catalog_shows_only_published(self):
         page = self.client.get(reverse('shop:catalog')).content.decode()
@@ -59,6 +105,7 @@ class ShopTests(TestCase):
         self.assertEqual(self.client.get(reverse('shop:product', args=['kelykh'])).status_code, 404)
 
     def test_product_without_price_says_the_manager_will_name_it(self):
+        Product.objects.filter(pk=self.socks.pk).update(price=None)
         page = self.client.get(reverse('shop:product', args=[self.socks.slug])).content.decode()
         self.assertIn('Ціну уточнить менеджер', page)
 
@@ -108,17 +155,27 @@ class ShopTests(TestCase):
         self.assertEqual(item.subtotal, 1300)
 
     def test_order_with_unpriced_product_has_no_total(self):
+        Product.objects.filter(pk=self.socks.pk).update(price=None)
         self.add(self.socks)
         self.checkout()
         self.assertIsNone(Order.objects.get().total)
 
-    def test_nova_poshta_needs_an_address_pickup_does_not(self):
+    def test_nova_poshta_needs_a_city_and_a_branch_pickup_does_not(self):
         self.add(self.socks)
-        response = self.checkout(address='')
-        self.assertContains(response, 'Вкажіть місто й відділення')
+        response = self.checkout(np_warehouse='')
+        self.assertContains(response, 'Оберіть відділення')
         self.assertFalse(Order.objects.exists())
-        self.checkout(address='', delivery='pickup')
-        self.assertEqual(Order.objects.get().delivery, 'pickup')
+        self.checkout(delivery='pickup')
+        order = Order.objects.get()
+        self.assertEqual((order.delivery, order.np_city, order.np_warehouse_ref), ('pickup', '', ''))
+
+    def test_order_keeps_nova_poshta_refs(self):
+        self.add(self.socks)
+        self.checkout()
+        order = Order.objects.get()
+        self.assertEqual((order.np_city, order.np_city_ref, order.np_warehouse, order.np_warehouse_ref),
+                         ('Львів', 'city-ref', 'Відділення №12', 'wh-ref'))
+        self.assertEqual(order.total, 150)
 
     def test_empty_cart_is_not_an_order(self):
         self.assertRedirects(self.checkout(), reverse('shop:catalog'))
@@ -139,10 +196,12 @@ class ShopTests(TestCase):
 
     def test_only_management_runs_the_shop(self):
         self.client.force_login(self.teacher)
-        for name in ('shop_manage:order_list', 'shop_manage:product_list', 'shop_manage:product_add'):
+        names = ('shop_manage:order_list', 'shop_manage:product_list', 'shop_manage:product_add',
+                 'shop_manage:category_list')
+        for name in names:
             self.assertRedirects(self.client.get(reverse(name)), reverse('dashboard:home'))
         self.client.force_login(self.manager)
-        for name in ('shop_manage:order_list', 'shop_manage:product_list', 'shop_manage:product_add'):
+        for name in names:
             self.assertEqual(self.client.get(reverse(name)).status_code, 200)
 
     def test_dashboard_shows_new_orders_to_management(self):
@@ -180,3 +239,11 @@ class ShopTests(TestCase):
         item = Order.objects.get().items.get()
         self.assertIsNone(item.product)
         self.assertEqual(item.name, 'Футболка')
+
+    def test_deleting_a_category_keeps_its_products(self):
+        self.client.force_login(self.manager)
+        self.client.post(reverse('shop_manage:category_list'), {'name': 'Посуд', 'slug': 'posud', 'position': 1})
+        self.assertTrue(Category.objects.filter(slug='posud').exists())
+        self.client.post(reverse('shop_manage:category_delete', args=[self.clothes.pk]))
+        self.shirt.refresh_from_db()
+        self.assertIsNone(self.shirt.category)

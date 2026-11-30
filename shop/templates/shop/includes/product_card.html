@@ -4,11 +4,11 @@
         <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
     </div>
     <div class="course-content">
-        {% if product.kind %}<span class="tag tag-accent">{{ product.kind }}</span>{% endif %}
+        {% if product.category %}<span class="tag tag-accent">{{ product.category.name }}</span>{% endif %}
         <h3>{{ product.name }}</h3>
         <p class="card-body">{{ product.summary }}</p>
         <span class="shop-card-price">
-            {% if product.price %}{{ product.price|uah }} ₴{% else %}Ціну уточнить менеджер{% endif %}
+            {% if product.price %}{{ product.price|uah }} ₴{% else %}<span class="shop-card-ask">Ціну уточнить менеджер</span>{% endif %}
             {% if not product.in_stock %}<span class="shop-soldout">немає в наявності</span>{% endif %}
         </span>
     </div>
