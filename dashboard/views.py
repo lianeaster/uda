@@ -7,6 +7,7 @@ from accounting import payroll
 from accounts.mixins import UserManagementRequiredMixin
 from accounts.models import User
 from schedule.models import Course, Enrollment, Group, ScheduleEntry, Subject
+from shop.models import Order, Product
 from tasks.models import Task
 
 
@@ -38,6 +39,13 @@ class DashboardView(LoginRequiredMixin, View):
         })
         if user.can_manage_users:
             context['next_payout'] = payroll.statement(payroll.next_payday())
+            # Магазин мерча: число — нові замовлення, яких ще ніхто не взяв у роботу.
+            context.update({
+                'orders_new': Order.objects.filter(status=Order.Status.NEW).count(),
+                'orders_open': Order.objects.filter(status=Order.Status.CONFIRMED).count(),
+                'products_published': Product.objects.published().count(),
+                'products_total': Product.objects.count(),
+            })
 
         if user.is_student and not (user.can_manage_users or user.is_teacher):
             # Група — єдиний шлях студента до своїх предметів і викладачів.

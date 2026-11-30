@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     'schedule',
     'tasks',
     'accounting',
+    'shop',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -92,6 +93,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'core.context.site',
+                'shop.context.cart',
             ],
         },
     },

@@ -9,6 +9,8 @@ urlpatterns = [
     # Головна «парасолька» — Український центр харчових інновацій (UFIC).
     # Академія дистиляції — його підрозділ, тому живе під /academy/.
     path('', include('center.urls')),
+    # Магазин мерча — частина сайту Академії дистиляції.
+    path('academy/shop/', include('shop.urls')),
     path('academy/', include('core.urls')),
     # Сторінки Академії до переїзду: посилання на них уже розійшлися
     # (соцмережі, листи), тож ведемо туди, де вони тепер. Якір #zayavka
@@ -21,6 +23,8 @@ urlpatterns = [
     path('schedule/', include('schedule.urls')),
     path('tasks/', include('tasks.urls')),
     path('accounting/', include('accounting.urls')),
+    # Керування магазином поки живе на платформі; потім — у своїй адмінці.
+    path('shop/', include('shop.backoffice_urls')),
 ]
 
 # Фото карток лежать у MEDIA_ROOT. На проді їх віддає веб-сервер, у DEBUG —

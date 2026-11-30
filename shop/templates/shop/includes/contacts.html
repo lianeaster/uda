@@ -1,0 +1,11 @@
+{% comment %}Замовити без форми: дзвінок або лист із кошиком (`mail_link`).{% endcomment %}
+<div class="shop-direct">
+    <a class="shop-direct-item" href="{{ contacts.phone_href }}">
+        <svg class="ic" aria-hidden="true"><use href="#ic-phone"></use></svg>
+        <span><span class="label">Подзвонити</span>{{ contacts.phone }}</span>
+    </a>
+    <a class="shop-direct-item" href="{{ mail_link }}">
+        <svg class="ic" aria-hidden="true"><use href="#ic-mail"></use></svg>
+        <span><span class="label">Написати листа</span>{{ contacts.emails.distillation.address }}</span>
+    </a>
+</div>

@@ -17,9 +17,14 @@
     <meta property="og:title" content="{{ page_title|default:'Українська Академія Дистиляції' }}">
     <meta property="og:description" content="{{ page_description|default:site_description }}">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    {# Сторінка може дати своє фото (`page_image`, адреса від кореня) — як товар магазину. #}
+    {% if page_image %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ page_image }}">
+    {% else %}
     <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/brand/og-image.jpg' %}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    {% endif %}
     <meta name="twitter:card" content="summary_large_image">
     {% endblock %}
 
@@ -94,6 +99,8 @@
                 <a href="{% url 'core:courses' %}">Курси</a>
                 <a href="{% url 'core:constructor' %}">Конструктор</a>
                 <a href="{% url 'core:lecturers' %}">Лектори</a>
+                {# Лічильник — лише коли в кошику щось є (`shop.context.cart`). #}
+                <a href="{% if cart_count %}{% url 'shop:cart' %}{% else %}{% url 'shop:catalog' %}{% endif %}">Мерч{% if cart_count %} <span class="nav-count" aria-label="у кошику: {{ cart_count }}">{{ cart_count }}</span>{% endif %}</a>
                 {# Хто вже увійшов, того кнопка веде одразу в кабінет, а не на вхід. #}
                 <a href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="cta-link">
                     <img src="{% static 'img/platform/mark-light.svg' %}" alt="" width="62" height="57">

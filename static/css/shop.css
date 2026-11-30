@@ -1,0 +1,244 @@
+/* Магазин мерча Академії дистиляції: каталог, картка товару, кошик.
+   Картки й форма — компоненти сайту Академії (`style.css`), тут лише те,
+   чого в них немає: ціна, розміри, кількість, рядки кошика. */
+
+/* — каталог — */
+/* auto-fill, а не auto-fit: поки товарів один-два, картка не розтягується на всю ширину. */
+.shop-grid { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+/* Мерч фотографують на білому — підкладка картки під фото того ж тону. */
+.shop-card-media { background: #fff; }
+.shop-card-price {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.shop-soldout {
+  font-family: var(--font-body);
+  font-size: var(--tiny);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.shop-steps {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  counter-reset: step;
+}
+.shop-step { display: flex; gap: 16px; align-items: start; counter-increment: step; }
+.shop-step h3 { margin: 4px 0 6px; font-size: var(--h4); }
+.shop-step h3::before { content: counter(step) ". "; color: var(--copper); }
+.shop-step p { margin: 0; color: var(--ink-soft); line-height: 1.6; }
+
+/* — картка товару — */
+.shop-product {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.shop-gallery-main {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+.shop-thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.shop-thumb {
+  padding: 0;
+  width: 76px;
+  height: 76px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  overflow: hidden;
+  cursor: pointer;
+}
+.shop-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shop-thumb.is-active, .shop-thumb:hover { border-color: var(--copper); }
+
+.shop-buy h1 { margin: 16px 0 10px; font-size: var(--h2); line-height: 1.15; }
+.shop-price {
+  margin: 0 0 16px;
+  font-family: var(--font-head);
+  font-size: var(--stat);
+  font-weight: 500;
+  color: var(--copper-dark);
+}
+.shop-price-ask { font-size: var(--h4); color: var(--ink-soft); }
+.shop-lead { font-size: 17px; line-height: 1.65; color: var(--ink-soft); margin: 0 0 24px; }
+
+.shop-buy-form { display: grid; gap: 16px; margin-bottom: 28px; }
+.shop-sizes, .shop-choice { border: 0; margin: 0; padding: 0; min-width: 0; }
+.shop-sizes legend, .shop-choice legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: var(--small);
+  font-weight: 600;
+  color: var(--ink);
+}
+.shop-size-list, .shop-choice-list { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Розмір і вибір у формі — пігулки: радіокнопка схована, підсвічується підпис. */
+.shop-size, .shop-chip { position: relative; margin: 0; font-weight: 400; cursor: pointer; }
+.shop-size input, .shop-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.shop-size span, .shop-chip span {
+  display: inline-block;
+  padding: 9px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--cream);
+  font-size: var(--small);
+  color: var(--ink);
+  transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+}
+.shop-size span { min-width: 64px; text-align: center; font-variant-numeric: lining-nums; }
+.shop-size:hover span, .shop-chip:hover span { border-color: var(--copper); }
+.shop-size input:checked + span, .shop-chip input:checked + span {
+  background: var(--accent-900);
+  border-color: var(--accent-900);
+  color: var(--cream);
+}
+.shop-size input:focus-visible + span, .shop-chip input:focus-visible + span {
+  outline: 2px solid var(--copper);
+  outline-offset: 2px;
+}
+
+.shop-buy-row { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
+.shop-buy-row .btn { flex: 1; min-width: 200px; }
+.shop-qty { margin: 0; }
+.shop-qty input { width: 84px !important; text-align: center; font-variant-numeric: lining-nums; }
+
+.shop-soldout-note {
+  padding: 14px 18px;
+  background: var(--accent-100);
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+}
+
+.shop-how { border-top: 1px solid var(--border); padding-top: 20px; }
+.shop-how p { margin: 0 0 12px; font-size: var(--small); line-height: 1.6; color: var(--ink-soft); }
+.shop-direct { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.shop-direct-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--small);
+  overflow-wrap: anywhere;
+  transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+}
+.shop-direct-item:hover { border-color: var(--copper); background: var(--accent-50); }
+.shop-direct-item .ic { width: 22px; height: 22px; flex: none; }
+.shop-direct-item .label {
+  display: block;
+  font-size: var(--tiny);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.shop-about { max-width: 46em; }
+.shop-about p { font-size: 17px; line-height: 1.7; color: var(--ink-soft); }
+
+/* — кошик — */
+.shop-cart-section { padding-top: 16px; }
+.shop-cart {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+.shop-lines { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.shop-line {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto auto;
+  grid-template-areas: "photo name qty sum" "photo name remove remove";
+  gap: 6px 20px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.shop-line-photo { grid-area: photo; }
+.shop-line-photo img {
+  display: block;
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  border: 1px solid var(--border);
+}
+.shop-line-name { grid-area: name; display: grid; gap: 2px; font-size: var(--small); }
+.shop-line-name a { font-family: var(--font-head); font-size: 18px; color: var(--ink); text-decoration: none; }
+.shop-line-name a:hover { color: var(--copper-dark); }
+.shop-line .shop-qty { grid-area: qty; }
+.shop-line-sum {
+  grid-area: sum;
+  min-width: 88px;
+  text-align: right;
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.shop-line-remove { grid-area: remove; justify-self: end; font-size: var(--small); color: var(--ink-muted); }
+.shop-line-remove:hover { color: var(--red); }
+.shop-cart-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 0 0;
+}
+.shop-cart-foot [hidden] { display: none; }
+.shop-total { margin: 0 0 0 auto; font-size: var(--body); color: var(--ink-soft); }
+.shop-total strong {
+  margin-left: 8px;
+  font-family: var(--font-head);
+  font-size: var(--h3);
+  font-weight: 500;
+  color: var(--ink);
+}
+.shop-back { display: inline-block; margin-top: 24px; font-size: var(--small); color: var(--copper-dark); }
+
+.shop-checkout { position: sticky; top: 24px; }
+.shop-checkout > p { margin: 0; font-size: var(--small); line-height: 1.6; }
+.shop-checkout-form { display: grid; gap: 16px; }
+.shop-checkout-form [hidden] { display: none; }
+.shop-checkout-form small { display: block; margin-top: 8px; font-size: var(--tiny); }
+.shop-checkout .shop-how { margin-top: 4px; }
+
+.shop-empty { display: grid; justify-items: center; gap: 12px; padding: 48px 0; text-align: center; }
+.shop-empty p { margin: 0; font-size: 17px; color: var(--ink-soft); }
+
+@media (max-width: 900px) {
+  .shop-product, .shop-cart { grid-template-columns: 1fr; gap: 32px; }
+  .shop-checkout { position: static; }
+}
+@media (max-width: 560px) {
+  .shop-line {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    grid-template-areas: "photo name name" "photo qty sum" "photo remove remove";
+    gap: 8px 14px;
+  }
+  .shop-line-photo img { width: 64px; height: 64px; }
+  .shop-line .shop-qty { justify-self: start; }
+}

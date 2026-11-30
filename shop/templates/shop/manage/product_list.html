@@ -1,0 +1,53 @@
+{% extends "platform_base.html" %}
+{% load pricing %}
+{% block title %}Товари магазину{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-header page-header-row">
+        <div>
+            <h1>Товари магазину</h1>
+            <p class="muted">На сайті видно лише опубліковані; без наявності товар видно, але замовити не можна.</p>
+        </div>
+        <div class="page-header-actions">
+            <a href="{% url 'shop_manage:order_list' %}" class="btn btn-secondary">Замовлення</a>
+            <a href="{% url 'shop_manage:product_add' %}" class="btn">+ Додати товар</a>
+        </div>
+    </div>
+
+    <div class="table-card">
+    <table data-table>
+        <thead>
+            <tr>
+                <th data-sort="false" data-filter="none"></th>
+                <th data-filter="none">Назва</th>
+                <th data-filter="none">Ціна, ₴</th>
+                <th data-filter="none">Розміри</th>
+                <th>Наявність</th>
+                <th>На сайті</th>
+                <th data-filter="none">Замовлень</th>
+                <th data-sort="false" data-filter="none"></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for product in products %}
+            <tr>
+                <td><img class="product-thumb" src="{{ product.image.url }}" alt="" width="56" height="56"></td>
+                <td><a href="{% url 'shop_manage:product_edit' product.pk %}">{{ product.name }}</a>{% if product.kind %}<br><span class="muted">{{ product.kind }}</span>{% endif %}</td>
+                <td data-sort="{{ product.price|default:0 }}">{% if product.price %}{{ product.price|uah }}{% else %}<span class="muted">не задано</span>{% endif %}</td>
+                <td>{{ product.sizes|default:"—" }}</td>
+                <td>{% if product.in_stock %}є{% else %}немає{% endif %}</td>
+                <td><span class="status-dot {% if product.is_published %}status-active{% else %}status-inactive{% endif %}"></span>{% if product.is_published %}опубліковано{% else %}приховано{% endif %}</td>
+                <td>{{ product.ordered }}</td>
+                <td class="row-actions">
+                    <a href="{% url 'shop_manage:product_edit' product.pk %}">Редагувати</a>
+                    {% if product.is_published %}<a href="{{ product.get_absolute_url }}" target="_blank" rel="noopener">На сайті</a>{% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr data-empty><td colspan="8" class="muted">Ще немає жодного товару.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

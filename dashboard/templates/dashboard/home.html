@@ -165,6 +165,33 @@
         </section>
         {% endif %}
 
+        {% if user.can_manage_users %}
+        <section class="tile-group">
+            <h2 class="tile-group-title">Магазин мерча</h2>
+            <div class="tile-group-list">
+                <a class="tile" href="{% url 'shop_manage:order_list' %}">
+                    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-bag"></use></svg></span>
+                    <div class="tile-body">
+                        <h3>Замовлення</h3>
+                        <p class="tile-meta">нові, чекають на дзвінок</p>
+                        {% if orders_open %}
+                            <p class="tile-news">Підтверджені, ще не відправлені: {{ orders_open }}</p>
+                        {% endif %}
+                    </div>
+                    <p class="tile-count"><strong>{{ orders_new }}</strong></p>
+                </a>
+                <a class="tile" href="{% url 'shop_manage:product_list' %}">
+                    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-card"></use></svg></span>
+                    <div class="tile-body">
+                        <h3>Товари</h3>
+                        <p class="tile-meta">на сайті / усі</p>
+                    </div>
+                    <p class="tile-count"><strong>{{ products_published }}</strong> / {{ products_total }}</p>
+                </a>
+            </div>
+        </section>
+        {% endif %}
+
         {% if user.is_super_admin %}
         <section class="tile-group">
             <h2 class="tile-group-title">Система</h2>

@@ -1,0 +1,50 @@
+{% extends "platform_base.html" %}
+{% load pricing %}
+{% block title %}Замовлення мерчу{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-header page-header-row">
+        <div>
+            <h1>Замовлення мерчу</h1>
+            <p class="muted">З магазину на сайті Академії дистиляції. Нових: {{ new_count }}.</p>
+        </div>
+        <div class="page-header-actions">
+            <a href="{% url 'shop:catalog' %}" class="btn btn-secondary" target="_blank" rel="noopener">Магазин на сайті</a>
+            <a href="{% url 'shop_manage:product_list' %}" class="btn">Товари</a>
+        </div>
+    </div>
+
+    <div class="table-card">
+    <table data-table>
+        <thead>
+            <tr>
+                <th data-filter="none">№</th>
+                <th data-filter="none">Дата</th>
+                <th>Статус</th>
+                <th>Ім'я</th>
+                <th data-filter="none">Телефон</th>
+                <th data-filter="none">Що замовили</th>
+                <th data-filter="none">Сума, ₴</th>
+                <th>Доставка</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+            <tr>
+                <td data-sort="{{ order.pk }}"><a href="{% url 'shop_manage:order_detail' order.pk %}">№{{ order.pk }}</a></td>
+                <td data-sort="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                <td><span class="order-status order-status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                <td>{{ order.name }}</td>
+                <td><a href="tel:{{ order.phone }}">{{ order.phone }}</a></td>
+                <td>{% for item in order.items.all %}{{ item.name }}{% if item.size %} ({{ item.size }}){% endif %} × {{ item.quantity }}{% if not forloop.last %}; {% endif %}{% endfor %}</td>
+                <td data-sort="{{ order.total|default:0 }}">{{ order.total|uah }}</td>
+                <td>{{ order.get_delivery_display }}</td>
+            </tr>
+        {% empty %}
+            <tr data-empty><td colspan="8" class="muted">Замовлень ще немає.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

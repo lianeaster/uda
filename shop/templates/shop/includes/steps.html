@@ -1,0 +1,12 @@
+{% comment %}Як іде замовлення без онлайн-оплати — на каталозі й у кошику.{% endcomment %}
+<ol class="shop-steps">
+    {% for step in steps %}
+    <li class="shop-step" data-reveal>
+        <span class="icon-badge"><svg class="ic" aria-hidden="true"><use href="#{{ step.icon }}"></use></svg></span>
+        <div>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.text }}</p>
+        </div>
+    </li>
+    {% endfor %}
+</ol>

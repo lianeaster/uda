@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static pricing %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/shop.css' %}">
+
+{% if order %}
+<section class="page-intro">
+    <div class="container">
+        <span class="tag tag-outline tag-lg">Замовлення №{{ order.pk }}</span>
+        <h1>Дякуємо! Замовлення прийнято</h1>
+        <p>Менеджер Академії {% if order.contact_via == 'phone' %}зателефонує{% else %}напише{% endif %} протягом робочого дня: підтвердить наявність{% if order.total is None %}, назве ціну{% endif %} і домовиться про оплату й доставку.</p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="{% url 'shop:catalog' %}">До мерчу</a>
+            <a class="btn btn-outline" href="{% url 'core:courses' %}">Курси Академії</a>
+        </div>
+    </div>
+</section>
+{% else %}
+
+<section class="page-intro">
+    <div class="container">
+        <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'shop:catalog' %}">Магазин</a> <span aria-hidden="true">›</span> Кошик</nav>
+        <h1>Кошик</h1>
+    </div>
+</section>
+
+<section class="page-section shop-cart-section">
+    <div class="container">
+        {% if lines %}
+        <div class="shop-cart">
+            <div class="shop-cart-items">
+                {# Кількість і «Прибрати» — одна форма; скрипт сам надсилає її, щойно змінили число. #}
+                <form method="post" action="{% url 'shop:cart' %}" data-cart-form>
+                    {% csrf_token %}
+                    <ul class="shop-lines">
+                        {% for line in lines %}
+                        <li class="shop-line">
+                            <input type="hidden" name="key" value="{{ line.key }}">
+                            <a class="shop-line-photo" href="{{ line.product.get_absolute_url }}"><img src="{{ line.product.image.url }}" alt=""></a>
+                            <div class="shop-line-name">
+                                <a href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
+                                {% if line.size %}<span class="muted">Розмір {{ line.size }}</span>{% endif %}
+                                <span class="muted">{% if line.price %}{{ line.price|uah }} ₴ за шт.{% else %}ціну уточнить менеджер{% endif %}</span>
+                            </div>
+                            <label class="shop-qty">
+                                <span class="visually-hidden">Кількість</span>
+                                <input type="number" name="qty-{{ line.key }}" value="{{ line.quantity }}" min="0" max="20" inputmode="numeric">
+                            </label>
+                            <span class="shop-line-sum">{% if line.subtotal is not None %}{{ line.subtotal|uah }} ₴{% else %}—{% endif %}</span>
+                            <button type="submit" class="link-button shop-line-remove" name="remove" value="{{ line.key }}">Прибрати</button>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="shop-cart-foot">
+                        <button type="submit" class="btn btn-outline btn-sm" data-cart-update>Оновити кошик</button>
+                        <p class="shop-total">
+                            Разом:
+                            <strong>{% if total is not None %}{{ total|uah }} ₴{% else %}уточнить менеджер{% endif %}</strong>
+                        </p>
+                    </div>
+                </form>
+                <a class="shop-back" href="{% url 'shop:catalog' %}">&larr; Продовжити покупки</a>
+            </div>
+
+            <div class="consult-form shop-checkout" id="oformyty">
+                <h3>Оформити замовлення</h3>
+                <p class="muted">Онлайн-оплати поки немає: менеджер зв'яжеться з вами, підтвердить замовлення й домовиться про оплату й доставку.</p>
+                <form method="post" action="{% url 'shop:checkout' %}#oformyty" class="shop-checkout-form" novalidate>
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    <div>
+                        <label for="{{ form.name.id_for_label }}">Ім'я</label>
+                        {{ form.name }}{{ form.name.errors }}
+                    </div>
+                    <div>
+                        <label for="{{ form.phone.id_for_label }}">Телефон</label>
+                        {{ form.phone }}{{ form.phone.errors }}
+                    </div>
+                    <div>
+                        <label for="{{ form.email.id_for_label }}">Email <span class="muted">— за бажанням</span></label>
+                        {{ form.email }}{{ form.email.errors }}
+                    </div>
+                    <fieldset class="shop-choice">
+                        <legend>Як з вами зв'язатися</legend>
+                        <div class="shop-choice-list">
+                            {% for choice in form.contact_via %}<label class="shop-chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+                        </div>
+                    </fieldset>
+                    <fieldset class="shop-choice">
+                        <legend>Доставка</legend>
+                        <div class="shop-choice-list">
+                            {% for choice in form.delivery %}<label class="shop-chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+                        </div>
+                        <small class="muted">Самовивіз — Київ, вулиця Радунська, 20.</small>
+                    </fieldset>
+                    <div data-address>
+                        <label for="{{ form.address.id_for_label }}">Місто й відділення Нової пошти</label>
+                        {{ form.address }}{{ form.address.errors }}
+                    </div>
+                    <div>
+                        <label for="{{ form.comment.id_for_label }}">Коментар</label>
+                        {{ form.comment }}
+                    </div>
+                    <div class="consent-row">
+                        {{ form.consent }}
+                        <label for="{{ form.consent.id_for_label }}">Погоджуюсь з <a href="https://distillingacademy.com.ua/privacy" target="_blank" rel="noopener">політикою конфіденційності</a></label>
+                    </div>
+                    {{ form.consent.errors }}
+                    <button type="submit" class="btn btn-primary btn-block">Замовити</button>
+                </form>
+                <div class="shop-how">
+                    <p class="muted">Або без форми — подзвоніть чи надішліть кошик листом:</p>
+                    {% include "shop/includes/contacts.html" %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="shop-empty">
+            <span class="icon-badge"><svg class="ic" aria-hidden="true"><use href="#ic-bag"></use></svg></span>
+            <p>У кошику поки порожньо.</p>
+            <a class="btn btn-primary" href="{% url 'shop:catalog' %}">До мерчу</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section-surface">
+    <div class="container">
+        <h2 data-reveal>Як іде замовлення</h2>
+        {% include "shop/includes/steps.html" %}
+    </div>
+</section>
+{% endif %}
+
+<script src="{% static 'js/shop.js' %}"></script>
+{% endblock %}

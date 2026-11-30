@@ -1,0 +1,161 @@
+from django.db import models
+from django.urls import reverse
+
+
+class ProductQuerySet(models.QuerySet):
+    def published(self):
+        return self.filter(is_published=True)
+
+
+class Product(models.Model):
+    """Товар магазину мерча Академії дистиляції — те, що бачить картка на сайті.
+
+    Товари заводять на платформі (`/shop/products/`), а не в коді: асортимент
+    міняється частіше, ніж сайт. На сайт потрапляють лише опубліковані.
+    """
+
+    name = models.CharField('Назва', max_length=200)
+    slug = models.SlugField('Адреса', max_length=120, unique=True,
+                            help_text='Латиницею, через дефіс: /academy/shop/<адреса>/')
+    kind = models.CharField('Що це', max_length=60, blank=True,
+                            help_text='Підпис над назвою: «Шкарпетки», «Футболка», «Келих».')
+    summary = models.CharField('Коротко', max_length=300,
+                               help_text='Одне-два речення для картки в каталозі.')
+    description = models.TextField('Опис', blank=True,
+                                   help_text='Абзаци — через порожній рядок.')
+    # Порожня ціна — не помилка: товар уже можна показати, а ціну назве менеджер.
+    price = models.PositiveIntegerField('Ціна, грн', null=True, blank=True,
+                                        help_text='Порожньо — на сайті «Ціну уточнить менеджер».')
+    sizes = models.CharField('Розміри', max_length=200, blank=True,
+                             help_text='Через кому: «36–40, 41–45». Порожньо — розмір не питаємо.')
+    image = models.ImageField('Головне фото', upload_to='shop/')
+    in_stock = models.BooleanField('Є в наявності', default=True,
+                                   help_text='Без позначки товар видно, але замовити його не можна.')
+    is_published = models.BooleanField('Опубліковано', default=False)
+    position = models.PositiveIntegerField('Порядок', default=0,
+                                           help_text='Менше — вище в каталозі.')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = ProductQuerySet.as_manager()
+
+    class Meta:
+        ordering = ['position', '-pk']
+        verbose_name = 'Товар'
+        verbose_name_plural = 'Товари'
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse('shop:product', args=[self.slug])
+
+    @property
+    def size_list(self):
+        return [size.strip() for size in self.sizes.split(',') if size.strip()]
+
+    @property
+    def paragraphs(self):
+        return [p.strip() for p in self.description.split('\n\n') if p.strip()]
+
+    @property
+    def gallery(self):
+        """Головне фото першим, далі додаткові — як їх гортає картка товару."""
+        return [self.image, *(photo.image for photo in self.photos.all())]
+
+
+class ProductPhoto(models.Model):
+    """Додаткове фото товару: на людині, зблизька, в упаковці."""
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='photos',
+                                verbose_name='Товар')
+    image = models.ImageField('Фото', upload_to='shop/')
+    position = models.PositiveIntegerField('Порядок', default=0)
+
+    class Meta:
+        ordering = ['position', 'pk']
+        verbose_name = 'Фото товару'
+        verbose_name_plural = 'Фото товару'
+
+    def __str__(self):
+        return f'{self.product} · фото {self.pk}'
+
+
+class Order(models.Model):
+    """Замовлення з сайту. Онлайн-оплати немає: людина лишає контакти, а
+    менеджер дзвонить чи пише, підтверджує й домовляється про оплату й доставку.
+
+    Рядки замовлення зберігають назву й ціну на момент замовлення — товар
+    потім можуть перейменувати, переоцінити чи прибрати з каталогу.
+    """
+
+    class Status(models.TextChoices):
+        NEW = 'new', 'Нове'
+        CONFIRMED = 'confirmed', 'Підтверджене'
+        SENT = 'sent', 'Відправлене'
+        DONE = 'done', 'Виконане'
+        CANCELLED = 'cancelled', 'Скасоване'
+
+    class Contact(models.TextChoices):
+        PHONE = 'phone', 'Зателефонуйте мені'
+        VIBER = 'viber', 'Напишіть у Viber'
+        TELEGRAM = 'telegram', 'Напишіть у Telegram'
+        EMAIL = 'email', 'Напишіть на e-mail'
+
+    class Delivery(models.TextChoices):
+        NOVA_POSHTA = 'nova_poshta', 'Нова пошта'
+        PICKUP = 'pickup', 'Заберу в Академії'
+
+    name = models.CharField("Ім'я", max_length=200)
+    phone = models.CharField('Телефон', max_length=50)
+    email = models.EmailField('Email', blank=True)
+    contact_via = models.CharField('Як зв\'язатися', max_length=20, choices=Contact.choices,
+                                   default=Contact.PHONE)
+    delivery = models.CharField('Доставка', max_length=20, choices=Delivery.choices,
+                                default=Delivery.NOVA_POSHTA)
+    address = models.CharField('Місто й відділення', max_length=300, blank=True)
+    comment = models.TextField('Коментар', blank=True)
+    # Сума на момент замовлення; порожньо, якщо в замовленні є товар без ціни.
+    total = models.PositiveIntegerField('Сума, грн', null=True, blank=True)
+    status = models.CharField('Статус', max_length=20, choices=Status.choices, default=Status.NEW)
+    manager_note = models.TextField('Нотатка менеджера', blank=True,
+                                    help_text='Видно лише на платформі: як оплатили, номер ТТН тощо.')
+    created_at = models.DateTimeField('Створено', auto_now_add=True)
+    updated_at = models.DateTimeField('Змінено', auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Замовлення'
+        verbose_name_plural = 'Замовлення'
+
+    def __str__(self):
+        return f'Замовлення №{self.pk} — {self.name}'
+
+    @property
+    def is_open(self):
+        return self.status in {self.Status.NEW, self.Status.CONFIRMED}
+
+    @property
+    def item_count(self):
+        return sum(item.quantity for item in self.items.all())
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name='order_items')
+    name = models.CharField('Товар', max_length=200)
+    size = models.CharField('Розмір', max_length=40, blank=True)
+    quantity = models.PositiveSmallIntegerField('Кількість', default=1)
+    price = models.PositiveIntegerField('Ціна, грн', null=True, blank=True)
+
+    class Meta:
+        ordering = ['pk']
+        verbose_name = 'Рядок замовлення'
+        verbose_name_plural = 'Рядки замовлення'
+
+    def __str__(self):
+        return f'{self.name} × {self.quantity}'
+
+    @property
+    def subtotal(self):
+        return None if self.price is None else self.price * self.quantity

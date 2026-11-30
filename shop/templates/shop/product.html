@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static pricing %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/shop.css' %}">
+
+<section class="page-intro shop-product-intro">
+    <div class="container">
+        <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'shop:catalog' %}">Магазин</a> <span aria-hidden="true">›</span> {{ product.name }}</nav>
+        <div class="shop-product">
+            {% with gallery=product.gallery %}
+            <div class="shop-gallery" data-gallery>
+                <img class="shop-gallery-main" src="{{ product.image.url }}" alt="{{ product.name }}" data-gallery-main>
+                {% if gallery|length > 1 %}
+                <div class="shop-thumbs">
+                    {% for image in gallery %}
+                    <button type="button" class="shop-thumb{% if forloop.first %} is-active{% endif %}" data-gallery-thumb="{{ image.url }}" aria-label="Фото {{ forloop.counter }}">
+                        <img src="{{ image.url }}" alt="" loading="lazy">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endwith %}
+
+            <div class="shop-buy">
+                {% if product.kind %}<span class="tag tag-outline tag-lg">{{ product.kind }}</span>{% endif %}
+                <h1>{{ product.name }}</h1>
+                <p class="shop-price">
+                    {% if product.price %}{{ product.price|uah }} ₴{% else %}<span class="shop-price-ask">Ціну уточнить менеджер</span>{% endif %}
+                </p>
+                <p class="shop-lead">{{ product.summary }}</p>
+
+                {% if product.in_stock %}
+                <form method="post" class="shop-buy-form">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    {% if form.size %}
+                    <fieldset class="shop-sizes">
+                        <legend>Розмір</legend>
+                        <div class="shop-size-list">
+                            {% for choice in form.size %}
+                            <label class="shop-size">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+                            {% endfor %}
+                        </div>
+                        {{ form.size.errors }}
+                    </fieldset>
+                    {% endif %}
+                    <div class="shop-buy-row">
+                        <label class="shop-qty">
+                            <span class="visually-hidden">Кількість</span>
+                            {{ form.quantity }}
+                        </label>
+                        <button type="submit" class="btn btn-primary">
+                            <svg class="ic" aria-hidden="true"><use href="#ic-bag"></use></svg>
+                            Додати в кошик
+                        </button>
+                    </div>
+                    {{ form.quantity.errors }}
+                </form>
+                {% else %}
+                <p class="shop-soldout-note">Зараз немає в наявності. Подзвоніть або напишіть — скажемо, коли буде.</p>
+                {% endif %}
+
+                <div class="shop-how">
+                    <p><strong>Без онлайн-оплати.</strong> Після замовлення менеджер Академії зв'яжеться з вами, підтвердить наявність і домовиться про оплату й доставку Новою поштою — або заберете в Академії, Київ, Радунська, 20.</p>
+                    <p class="muted">Можна й без кошика:</p>
+                    {% include "shop/includes/contacts.html" %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if product.paragraphs %}
+<section class="page-section">
+    <div class="container">
+        <div class="shop-about" data-reveal>
+            <h2>Про товар</h2>
+            {% for paragraph in product.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if others %}
+<section class="section-surface">
+    <div class="container">
+        <h2 data-reveal>Ще з мерчу</h2>
+        <div class="grid-cards cols-280 shop-grid">
+            {% for product in others %}{% include "shop/includes/product_card.html" %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<script src="{% static 'js/shop.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "platform_base.html" %}
+{% block title %}{% if object %}{{ object.name }}{% else %}Новий товар{% endif %}{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="form-page form-page-wide">
+        <h1>{% if object %}Редагування товару{% else %}Новий товар{% endif %}</h1>
+        {% if object %}
+        <p class="product-form-links">
+            {% if object.is_published %}<a href="{{ object.get_absolute_url }}" target="_blank" rel="noopener">Відкрити на сайті ↗</a>{% else %}<span class="muted">Товар приховано — на сайті його не видно.</span>{% endif %}
+        </p>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% include "schedule/includes/form_fields.html" %}
+            <button type="submit" class="btn" style="width:100%;">Зберегти</button>
+        </form>
+
+        {% if object %}
+        <section class="product-photos">
+            <h2 class="section-title">Ще фото</h2>
+            <p class="muted">Головне фото — у формі вище; ці йдуть за ним у галереї товару.</p>
+            {% if object.photos.all %}
+            <ul class="product-photo-list">
+                {% for photo in object.photos.all %}
+                <li>
+                    <img src="{{ photo.image.url }}" alt="" width="120" height="120">
+                    <form class="inline-form" method="post" action="{% url 'shop_manage:photo_delete' photo.pk %}"
+                          onsubmit="return confirm('Прибрати це фото?');">
+                        {% csrf_token %}
+                        <button type="submit" class="link-button danger-link">Прибрати</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <form method="post" action="{% url 'shop_manage:photo_add' object.pk %}" enctype="multipart/form-data" class="product-photo-add">
+                {% csrf_token %}
+                {% include "schedule/includes/form_fields.html" with form=photo_form %}
+                <button type="submit" class="btn btn-secondary">Завантажити</button>
+            </form>
+        </section>
+
+        <form class="product-delete" method="post" action="{% url 'shop_manage:product_delete' object.pk %}"
+              onsubmit="return confirm('Видалити товар «{{ object.name|escapejs }}»? Замовлення з ним лишаться. Якщо його лише треба сховати з сайту — зніміть «Опубліковано».');">
+            {% csrf_token %}
+            <button type="submit" class="link-button danger-link">Видалити товар</button>
+        </form>
+        {% endif %}
+
+        <p style="text-align:center;margin-top:16px;">
+            <a href="{% url 'shop_manage:product_list' %}">&larr; До списку товарів</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
