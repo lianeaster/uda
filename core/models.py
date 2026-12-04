@@ -75,8 +75,10 @@ class Post(models.Model):
                             help_text='Латиницею, через дефіс. Порожньо — складеться з назви.')
     cover = models.ImageField('Обкладинка', upload_to='news/', blank=True,
                               help_text='Фото на картці в стрічці. Без нього — перше фото з тексту.')
-    summary = models.CharField('Анонс', max_length=300, blank=True,
-                               help_text='Одне-два речення для картки. Порожньо — початок тексту.')
+    summary = models.CharField(
+        'Короткий опис', max_length=300, blank=True,
+        help_text='Одне-два речення під заголовком на картці в стрічці й на сторінці новини. '
+                  'Порожньо — на картку піде початок тексту.')
     body = models.TextField('Текст', blank=True)
     status = models.CharField('Стан', max_length=20, choices=Status.choices, default=Status.DRAFT)
     published_at = models.DateTimeField(

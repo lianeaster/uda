@@ -232,7 +232,7 @@
             <h2 data-reveal>Що нового в Академії</h2>
         </div>
         {# Не більше трьох найсвіжіших (core.models.FEED_SIZE); пишуть їх на платформі. #}
-        <div class="grid-cards cols-280">
+        <div class="news-feed">
             {% for item in news %}{% include "core/includes/news_card.html" %}{% endfor %}
         </div>
     </div>

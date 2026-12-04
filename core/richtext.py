@@ -157,7 +157,7 @@ def clean_html(text):
 
 
 def plain_text(text):
-    """Голий текст з очищеного HTML — для анонсу на картці й опису сторінки."""
+    """Голий текст з очищеного HTML — для опису на картці й прев’ю посилання."""
     text = re.sub(r'<(br|/p|/h2|/h3|/li|/blockquote|/figcaption)\b[^>]*>', ' ', text or '')
     text = html.unescape(re.sub(r'<[^>]+>', '', text))
     return re.sub(r'\s+', ' ', text).strip()
