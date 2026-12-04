@@ -22,6 +22,12 @@
  *                            Працює й без руху; рух додає лише «підказку».
  *  [data-story]              етапи з фото: фото змінюється разом з етапом,
  *                            до якого догорнули. Теж працює й без руху.
+ *                            Секція з data-tone фарбується в колір продукту
+ *                            обраної пари, [data-juicy-word] — назва сировини.
+ *  [data-thread]             золота нитка через секції всередині: лінія
+ *                            малюється, поки гортають; без руху — вся одразу.
+ *  [data-dust]               золотий пил піднімається в сонці (лише з рухом).
+ *  [data-cine]               фото першого екрана ледь відстає при прокрутці.
  *  .u-card, .u-news-card     світлова пляма йде за курсором (--mx, --my).
  */
 (function () {
@@ -118,6 +124,16 @@
         each(box.querySelectorAll('.u-compare-pair'), function (pair) {
           pair.classList.toggle('is-on', pair.getAttribute('data-pair') === chip.getAttribute('data-pair'));
         });
+        var section = box.closest('[data-tone]');
+        if (section) section.setAttribute('data-tone', chip.getAttribute('data-pair'));
+        var word = section && section.querySelector('[data-juicy-word]');
+        if (word) {
+          word.classList.add('is-swapping');
+          setTimeout(function () {
+            word.textContent = chip.textContent.trim();
+            word.classList.remove('is-swapping');
+          }, motion ? 250 : 0);
+        }
       });
     }
     // Підказка: коли блок уперше видно, повзунок сам ходить туди й назад.
@@ -175,7 +191,126 @@
     pick();
   });
 
+  // --- золота нитка ---------------------------------------------------------
+  // Лінію будуємо за справжніми межами секцій: у кожній вона йде вздовж
+  // поля (по черзі ліворуч і праворуч), а на межах перетинає сторінку
+  // плавною «S». Шлях монотонний по вертикалі, тож довжину, до якої
+  // намальовано, знаходимо пошуком за висотою — до 60% екрана.
+  each(document.querySelectorAll('[data-thread]'), function (scope) {
+    var svg = scope.querySelector('.u-thread');
+    var line = svg && svg.querySelector('.u-thread-line');
+    var tip = svg && svg.querySelector('.u-thread-tip');
+    if (!line || !line.getTotalLength) return;
+    var length = 0, queued = false;
+
+    var draw = function () {
+      queued = false;
+      if (!length) return;
+      var box = scope.getBoundingClientRect();
+      var target = motion ? window.innerHeight * 0.6 - box.top : box.height;
+      var lo = 0, hi = length;
+      if (target <= 0) hi = 0;
+      else if (target >= box.height) lo = length;
+      else {
+        for (var k = 0; k < 18; k++) {
+          var mid = (lo + hi) / 2;
+          if (line.getPointAtLength(mid).y < target) lo = mid; else hi = mid;
+        }
+      }
+      line.style.strokeDashoffset = length - lo;
+      if (tip) {
+        var pt = line.getPointAtLength(lo);
+        tip.setAttribute('cx', pt.x.toFixed(1));
+        tip.setAttribute('cy', pt.y.toFixed(1));
+        tip.classList.toggle('is-on', lo > 0 && lo < length);
+      }
+    };
+
+    var build = function () {
+      var w = scope.clientWidth, h = scope.offsetHeight;
+      if (!w || !h) return;
+      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      var gutter = (w - 1200) / 2;
+      var inset = gutter > 90 ? gutter / 2 : 22;
+      var sides = [inset, w - inset];
+      var top = scope.getBoundingClientRect().top;
+      var sections = Array.prototype.slice.call(scope.children).filter(function (el) {
+        return el.tagName === 'SECTION';
+      });
+      var last = sections.pop();
+      var d = 'M' + (w / 2) + ' 0', prev = [w / 2, 0];
+      var curveTo = function (x, y) {
+        var my = ((prev[1] + y) / 2).toFixed(1);
+        d += ' C' + prev[0].toFixed(1) + ' ' + my + ' ' + x.toFixed(1) + ' ' + my + ' ' + x.toFixed(1) + ' ' + y.toFixed(1);
+        prev = [x, y];
+      };
+      sections.forEach(function (section, i) {
+        var r = section.getBoundingClientRect();
+        var y0 = r.top - top, y1 = r.bottom - top, pad = Math.min(160, (y1 - y0) * 0.25);
+        var x = sides[i % 2];
+        curveTo(x, y0 + pad);
+        // Довгий прямий відрізок ледь хвилюється — вздовж поля, не на текст.
+        var run = y1 - pad - prev[1], wave = Math.min(inset * 0.6, 40) * (i % 2 ? -1 : 1);
+        if (run > 500) {
+          d += ' C' + (x + wave).toFixed(1) + ' ' + (prev[1] + run / 3).toFixed(1) + ' ' +
+               (x - wave).toFixed(1) + ' ' + (prev[1] + run * 2 / 3).toFixed(1) + ' ' +
+               x.toFixed(1) + ' ' + (y1 - pad).toFixed(1);
+          prev = [x, y1 - pad];
+        } else {
+          curveTo(x, y1 - pad);
+        }
+      });
+      // Сходиться в центр, до заклику внизу.
+      if (last) curveTo(w / 2, last.getBoundingClientRect().top - top + 2);
+      line.setAttribute('d', d);
+      length = line.getTotalLength();
+      line.style.strokeDasharray = length + ' ' + length;
+      draw();
+    };
+
+    build();
+    window.addEventListener('load', build);
+    window.addEventListener('resize', build);
+    if ('ResizeObserver' in window) new ResizeObserver(build).observe(scope);
+    if (motion) {
+      window.addEventListener('scroll', function () {
+        if (!queued) { queued = true; requestAnimationFrame(draw); }
+      }, { passive: true });
+    }
+  });
+
   if (!motion) return;
+
+  // --- золотий пил у сонці першого екрана -----------------------------------
+  // Частинки тяжіють праворуч, де на фото сонце.
+  each(document.querySelectorAll('[data-dust]'), function (box) {
+    for (var i = 0; i < 28; i++) {
+      var dot = document.createElement('i');
+      var size = 2 + Math.random() * 7;
+      dot.style.cssText =
+        '--x:' + (28 + Math.random() * 72).toFixed(1) + '%;' +
+        '--s:' + size.toFixed(1) + 'px;' +
+        '--d:' + (9 + Math.random() * 11).toFixed(1) + 's;' +
+        '--delay:' + (-Math.random() * 20).toFixed(1) + 's;' +
+        '--dx:' + (Math.random() * 90 - 45).toFixed(0) + 'px;' +
+        '--o:' + (0.35 + Math.random() * 0.6).toFixed(2) + ';' +
+        '--b:' + (size > 6 ? 1.5 : 0) + 'px';
+      box.appendChild(dot);
+    }
+  });
+
+  // --- фото першого екрана відстає при прокрутці ----------------------------
+  each(document.querySelectorAll('[data-cine]'), function (hero) {
+    var queued = false;
+    var move = function () {
+      queued = false;
+      var y = Math.min(window.scrollY, hero.offsetHeight);
+      hero.style.setProperty('--cine-y', (y * 0.3).toFixed(1) + 'px');
+    };
+    window.addEventListener('scroll', function () {
+      if (!queued) { queued = true; requestAnimationFrame(move); }
+    }, { passive: true });
+  });
 
   // --- колаж героя йде за курсором, картки ловлять світло --------------------
   if (matchMedia('(pointer: fine)').matches) {

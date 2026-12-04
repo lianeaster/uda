@@ -1,23 +1,27 @@
 {% extends "center/base.html" %}
 {% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
 {% block content %}
 
 {% comment %}
-Перший екран — обличчя Центру: назва, «Технології, що створюють цінність»,
-рядок перетворень «сировина → продукт» по напрямах, колаж шляху продукту з
-логотипом, що збирається, і золоте коло логотипа на тлі. Про навчання тут
-ні слова: воно — один із напрямів нижче. Тексти — `center.pages.HOME`.
+Перший екран — кінокадр: поле в золотому світлі на весь екран, поверх —
+глибокий зелений, що тане праворуч, золотий пил піднімається в сонці
+(static/js/center.js, `data-dust`), а логотип збирається в золотому ореолі.
+Слово «цінність» — справжнім золотом із відблиском, що пробігає по літерах.
+Тексти — `center.pages.HOME`, стилі — `static/css/landing.css`.
 {% endcomment %}
-<section class="u-hero">
-    <div class="u-hero-deco" aria-hidden="true">
-        <img class="u-hero-ring" src="{% static 'img/center/ring.svg' %}" alt="" width="672" height="672">
-        <i class="u-float u-float-1"></i><i class="u-float u-float-2"></i><i class="u-float u-float-3"></i><i class="u-float u-float-4"></i>
+<section class="u-hero u-cine" data-cine>
+    <div class="u-cine-bg" aria-hidden="true">
+        <img src="{% static 'img/center/photos/hero-wheat-1400.jpg' %}"
+             srcset="{% static 'img/center/photos/hero-wheat-1400.jpg' %} 1400w, {% static 'img/center/photos/hero-wheat-2400.jpg' %} 2400w"
+             sizes="100vw" alt="" width="2400" height="1600" fetchpriority="high">
     </div>
+    <div class="u-cine-dust" aria-hidden="true" data-dust></div>
 
-    <div class="u-wrap u-hero-grid">
-        <div class="u-hero-text" data-reveal>
+    <div class="u-wrap u-cine-grid" data-parallax>
+        <div class="u-hero-text">
             <span class="u-kicker">Ukrainian Food Innovation Center · UFIC</span>
-            <h1><span>Технології,</span> <span>що створюють</span> <span><span class="u-h1-accent">цінність</span></span></h1>
+            <h1><span>Технології,</span> <span>що створюють</span> <span><span class="u-gold-text">цінність</span></span></h1>
 
             <p class="u-lead">{{ home.lead }}</p>
             <p class="u-motto">{% for word in home.motto %}<span>{{ word }}.</span> {% endfor %}</p>
@@ -25,26 +29,52 @@
             {% include "center/includes/morph.html" %}
 
             <div class="u-actions">
-                <a class="u-btn" href="{% url 'center:contacts' %}">Обговорити мій проєкт</a>
-                <a class="u-btn u-btn-outline" href="#mozhlyvosti">Наші можливості</a>
+                <a class="u-btn u-btn-gold" href="{% url 'center:contacts' %}">Обговорити мій проєкт</a>
+                <a class="u-btn u-btn-ghost" href="#mozhlyvosti">Наші можливості</a>
             </div>
         </div>
 
-        <figure class="u-collage" data-reveal data-parallax>
-            <div class="u-collage-tile u-collage-raw">
-                <img src="{% static 'img/center/field.jpg' %}" alt="Пшеничне поле на світанку" width="749" height="1124" loading="eager">
-                <span class="u-collage-tag"><b>1</b>Сировина</span>
-            </div>
-            <div class="u-collage-tile u-collage-lab">
-                <img src="{% static 'img/center/laboratory.jpg' %}" alt="Технолог досліджує сировину в лабораторії" width="1030" height="584" loading="eager">
-                <span class="u-collage-tag"><b>2</b>Лабораторія</span>
-            </div>
-            <div class="u-collage-tile u-collage-product">
-                <img src="{% static 'img/center/local-snacks.jpg' %}" alt="Фруктові чипси в крафтовій упаковці" width="250" height="250" loading="eager">
-                <span class="u-collage-tag"><b>3</b>Продукт</span>
-            </div>
+        <div class="u-cine-seal">
+            <span class="u-cine-halo" aria-hidden="true"></span>
             {% include "center/includes/emblem.html" with extra_class="u-hero-seal" %}
-        </figure>
+        </div>
+    </div>
+
+    <a class="u-scroll-cue" href="#chysla"><span>Гортайте</span><i aria-hidden="true"></i></a>
+</section>
+
+{% comment %}
+Від цифр і до заклику внизу сторінку прошиває золота нитка — лінія
+«нескінченності» з логотипа. Вона малюється, поки людина гортає, і
+перетинає сторінку на межах розділів: сировина → лабораторія → продукт.
+Лінію будує static/js/center.js (`data-thread`) за справжніми межами
+секцій; без скрипта її немає, без руху — видно одразу всю.
+{% endcomment %}
+<div class="u-thread-scope" data-thread>
+<svg class="u-thread" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="u-thread-foil" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a2741f"/><stop offset=".45" stop-color="#f2d68c"/><stop offset="1" stop-color="#bf8c2f"/>
+        </linearGradient>
+    </defs>
+    <path class="u-thread-line" d=""/>
+    <circle class="u-thread-tip" r="5" cx="-20" cy="-20"/>
+</svg>
+
+{% comment %}
+Великі цифри: масштаб Центру одним поглядом. Рахують від нуля, коли їх
+видно (`data-count`).
+{% endcomment %}
+<section class="u-numbers u-dark" id="chysla">
+    <div class="u-wrap">
+        <dl class="u-numbers-list" data-play="div">
+            {% for number, unit, label in big_numbers %}
+            <div>
+                <dt><span data-count>{{ number }}</span>{% if unit %}<small>{{ unit }}</small>{% endif %}</dt>
+                <dd>{{ label }}</dd>
+            </div>
+            {% endfor %}
+        </dl>
     </div>
 </section>
 
@@ -54,8 +84,13 @@
 <input type="range"> — тож його тягнуть пальцем, мишею й стрілками. Коли
 блок уперше з'являється, повзунок сам «підглядає» в обидва боки, щоб було
 видно, що його можна рухати. Без скрипта — перша пара навпіл.
+
+Тло фарбується в колір продукту обраної пари (`data-tone`), а за кадром
+велетенським написом — назва сировини (`data-juicy-word`): колір дає їжа,
+зелений і золото лишаються рамкою.
 {% endcomment %}
-<section class="u-section u-dark" id="peretvorennya">
+<section class="u-section u-juicy" id="peretvorennya" data-tone="{{ home.compare.0.slug }}">
+    <span class="u-juicy-word" aria-hidden="true" data-juicy-word>{{ home.compare.0.raw }}</span>
     <div class="u-wrap u-compare-grid">
         <div class="u-head" data-reveal>
             <span class="u-kicker">Сировина → продукт</span>
@@ -104,11 +139,6 @@
                 {% for p in home.intro.paragraphs %}<p>{{ p }}</p>{% endfor %}
                 {% for p in home.potential.paragraphs %}<p>{{ p }}</p>{% endfor %}
             </div>
-            <dl class="u-stats u-stats-compact">
-                {% for number, label in stats %}
-                <div><dt><span data-count>{{ number }}</span></dt><dd>{{ label }}</dd></div>
-                {% endfor %}
-            </dl>
             <p class="u-potential-more"><a class="u-more" href="{% url 'center:about' %}">Про Центр <svg class="ic" aria-hidden="true"><use href="#u-arrow"></use></svg></a></p>
         </div>
 
@@ -126,7 +156,7 @@
     </div>
 </section>
 
-<section class="u-section u-dark" id="mozhlyvosti">
+<section class="u-section u-caps" id="mozhlyvosti">
     <div class="u-wrap">
         <div class="u-head">
             <span class="u-kicker" data-reveal>Наші можливості</span>
@@ -148,7 +178,7 @@
     </div>
 </section>
 
-<section class="u-section u-section-tint" id="dlya-kogo">
+<section class="u-section u-white" id="dlya-kogo">
     <div class="u-wrap">
         <div class="u-head">
             <h2 data-reveal>Для кого працює UFIC</h2>
@@ -217,15 +247,17 @@
 </section>
 {% endif %}
 
-<section class="u-contact" id="zayavka">
+{# Заклик — золотою смугою: нитка сторінки сходиться саме сюди. #}
+<section class="u-contact u-cta-gold" id="zayavka">
     <div class="u-wrap u-closing-row" data-reveal>
         <div>
             <h2>{{ home.ask.title }}</h2>
             <p>{{ home.ask.text }}</p>
         </div>
-        <a class="u-btn u-btn-light" href="{% url 'center:contacts' %}">{{ home.ask.label }}</a>
+        <a class="u-btn" href="{% url 'center:contacts' %}">{{ home.ask.label }}</a>
     </div>
 </section>
+</div>
 {% endblock %}
 
 {# Заклик «Маєте ідею для переробки?» уже стоїть останнім — спільний блок тут повторив би його. #}

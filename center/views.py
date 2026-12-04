@@ -57,10 +57,13 @@ class HomeView(View):
             'home': pages.HOME,
             'directions': content.DIRECTIONS,
             'news': News.objects.filter(is_published=True)[:3],
-            'stats': [
-                (len(pages.HOME['capabilities']), 'напрямів роботи Центру'),
-                (len(pages.HOME['stages']), 'етапи від задуму до виробництва'),
-                (len(content.DIRECTIONS), 'напрямів продуктів'),
+            # Великі цифри одразу під першим екраном: площа — з плану
+            # приміщень, решта — з самих розділів, тож не розходяться з ними.
+            'big_numbers': [
+                (content.PLAN_AREA, 'м²', 'лабораторій, цехів і залів'),
+                (len(content.DIRECTIONS), '', 'напрямів харчових продуктів'),
+                (len(pages.HOME['capabilities']), '', 'напрямів роботи — від ідеї до виробництва'),
+                (len(pages.HOME['stages']), '', 'етапи від задуму до запуску'),
             ],
         })
 

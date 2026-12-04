@@ -113,7 +113,7 @@ class StructureTests(TestCase):
 
     def test_home_hero_follows_the_brief(self):
         html = self.client.get('/').content.decode()
-        hero = html[html.index('class="u-hero"'):html.index('id="pro-centr"')]
+        hero = html[html.index('class="u-hero'):html.index('id="chysla"')]
         self.assertIn('що створюють', hero)
         self.assertIn('Досліджуємо.', hero)
         self.assertIn('Обговорити мій проєкт', hero)

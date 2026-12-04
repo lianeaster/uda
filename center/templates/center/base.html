@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;700&display=swap">
     <link rel="stylesheet" href="{% static 'css/center.css' %}">
     <link rel="stylesheet" href="{% static 'css/footer.css' %}">
+    {% block head %}{% endblock %}
     {% comment %}
     Анімації вмикаються класом `motion` ще до першого кадру — інакше
     логотип і лічильники спершу блимнули б готовими, а тоді почали б
