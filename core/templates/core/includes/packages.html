@@ -1,0 +1,13 @@
+{% comment %}
+Пакети послуг (`core.services.PACKAGES`). «Обговорити» відкриває форму цієї ж
+сторінки з уже обраним пакетом і завданням (`?paket=…#proekt`).
+{% endcomment %}
+<div class="pkg-grid">
+    {% for p in packages %}
+    <div class="pkg" data-reveal>
+        <span class="pkg-code">{{ p.code }}</span>
+        <p class="pkg-text">{{ p.text }}</p>
+        <a class="pkg-order" href="{{ p.order_url }}">Обговорити <span aria-hidden="true">→</span></a>
+    </div>
+    {% endfor %}
+</div>

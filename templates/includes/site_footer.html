@@ -43,11 +43,13 @@ note (необов'язкова примітка праворуч, напр. «1
             </nav>
             <nav aria-label="Академія дистиляції">
                 <h2><a href="{% url 'core:home' %}">Академія дистиляції</a></h2>
+                <a href="{% url 'core:about' %}">Про Академію</a>
+                <a href="{% url 'core:services' %}">Послуги</a>
                 <a href="{% url 'core:courses' %}">Курси</a>
                 <a href="{% url 'core:constructor' %}">Конструктор курсів</a>
                 <a href="{% url 'core:lecturers' %}">Лектори</a>
                 <a href="{% url 'shop:catalog' %}">Мерч</a>
-                <a href="{% url 'core:lecturers' %}#zayavka">Консультація</a>
+                <a href="{% url 'core:services' %}#proekt">Обговорити проєкт</a>
             </nav>
             <nav aria-label="{{ food_academy_name }}">
                 <h2><a href="{% url 'center:food_academy' %}">{{ food_academy_name }}</a></h2>

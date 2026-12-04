@@ -1,0 +1,14 @@
+{% comment %}
+«З якими завданнями до нас звертаються»: людина не завжди знає назву
+послуги, але знає своє завдання. Плитка веде на напрям, що за нього береться.
+{% endcomment %}
+<ul class="task-grid" role="list">
+    {% for t in tasks %}
+    <li data-reveal>
+        <a class="task-tile" href="{{ t.direction.url }}">
+            <span class="task-title">{{ t.title }}</span>
+            <span class="task-to"><svg class="ic" aria-hidden="true"><use href="#{{ t.direction.icon }}"></use></svg>{{ t.direction.title }} <span aria-hidden="true">→</span></span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>

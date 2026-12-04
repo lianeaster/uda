@@ -21,6 +21,9 @@ class ContactRequest(models.Model):
         CENTER = 'center', 'Центр харчових інновацій'
         FOOD_ACADEMY = 'food', 'Академія харчових інновацій'
         CONSTRUCTOR = 'constructor', 'Конструктор курсів'
+        # «Розкажіть нам про ваш проєкт» — заявка на послуги Академії
+        # (консалтинг, проєктування, обладнання, розробка напоїв, навчання).
+        PROJECT = 'project', 'Проєкт для Академії дистиляції'
 
     source = models.CharField('Звідки', max_length=20, choices=Source.choices,
                               default=Source.ACADEMY)

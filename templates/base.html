@@ -95,7 +95,9 @@
             `platform_base.html` — свої сторінки плюс сендвіч-меню акаунту.
             {% endcomment %}
             {% block nav %}
-                <a href="{% url 'core:home' %}">Головна</a>
+                {# «Головної» в меню немає: на неї веде знак Академії ліворуч. #}
+                <a href="{% url 'core:about' %}">Про Академію</a>
+                <a href="{% url 'core:services' %}">Послуги</a>
                 <a href="{% url 'core:courses' %}">Курси</a>
                 <a href="{% url 'core:constructor' %}">Конструктор</a>
                 <a href="{% url 'core:lecturers' %}">Лектори</a>

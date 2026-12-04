@@ -10,6 +10,7 @@
 стоїть пляшка з рецептом курсу. Тлом — кільце напису логотипа й мідні краплі.
 {% endcomment %}
 <link rel="stylesheet" href="{% static 'css/constructor.css' %}">
+<link rel="stylesheet" href="{% static 'css/services.css' %}">
 <section class="hero cc cc-home">
     <div class="hero-deco" aria-hidden="true">
         <svg class="hero-ring" viewBox="0 0 500 500">
@@ -21,17 +22,18 @@
 
     <div class="container hero-split">
         <div class="cc-home-text" id="cc-intro" data-reveal>
-            <span class="hero-kicker">Спеціалізована освітня платформа</span>
+            <span class="hero-kicker">Центр професійних компетенцій</span>
             {# На широкому екрані кожен span — свій рядок; останній стоїть «на полиці». #}
-            <h1><span>Вчимо робити</span> <span>дистиляти, які</span> <em><span>не соромно ставити</span> <span><span class="hero-shelf">на полицю</span></span></em></h1>
-            <p class="hero-lead">Технологи, науковці, крафтові виробники та сомельє — під одним дахом. Теорія, практика на діючих виробництвах і власний рецепт на виході.</p>
+            <h1><span>Створюємо майбутнє</span> <em><span>індустрії</span> <span><span class="hero-shelf">напоїв</span></span></em></h1>
+            <p class="hero-lead">Об'єднуємо освіту, науку, технології, інженерію та підприємницький досвід. Допомагаємо створювати нові продукти, проєктувати виробництва, впроваджувати технологічні рішення та розвивати бізнес у сфері напоїв.</p>
+            <p class="hero-motto">{{ motto }}</p>
             <div class="hero-actions">
-                <a class="btn btn-dark" href="{% url 'core:courses' %}">Програми навчання</a>
-                <a class="btn btn-outline" href="{% url 'core:lecturers' %}">Лектори</a>
+                <a class="btn btn-dark" href="#proekt">Обговорити проєкт</a>
+                <a class="btn btn-outline" href="#napryamy">Напрями діяльності</a>
             </div>
             <div class="hero-stats" data-reveal>
+                <div class="hero-stat"><div class="stat-number">5</div><div class="stat-label">напрямів діяльності</div></div>
                 <div class="hero-stat"><div class="stat-number">8</div><div class="stat-label">курсів і майстерень</div></div>
-                <div class="hero-stat"><div class="stat-number">60</div><div class="stat-label">днів флагманської програми</div></div>
                 <div class="hero-stat"><div class="stat-number">12</div><div class="stat-label">партнерів галузі</div></div>
             </div>
         </div>
@@ -51,28 +53,62 @@
 </section>
 {% include "core/includes/constructor_scripts.html" %}
 
-<section class="page-section">
-    <div class="container">
-        <div class="section-header">
-            <span class="section-kicker" data-reveal>Кому це потрібно</span>
-            <h2 data-reveal>Академія працює з тими, хто вже виробляє, і з тими, хто тільки шукає перший куб</h2>
+<section class="page-section" id="khto-my">
+    <div class="container who">
+        <div class="who-head" data-reveal>
+            <span class="section-kicker">Хто ми</span>
+            <h2>{{ about.title }}</h2>
         </div>
-        <p class="section-lead" data-reveal>Ми будуємо програми для практиків усіх рівнів — від початківця до технолога великого заводу.</p>
-        <div class="grid-cards cols-230">
-            {% for item in audience %}
-            <div class="card card-stack" data-reveal>
-                <span class="icon-badge"><svg class="ic" aria-hidden="true"><use href="#{{ item.icon }}"></use></svg></span>
-                <span class="card-kicker">{{ item.kicker }}</span>
-                <h3>{{ item.title }}</h3>
-                <p class="card-body">{{ item.text }}</p>
-            </div>
-            {% endfor %}
+        <div class="who-text" data-reveal>
+            {% for paragraph in about.text|slice:":3" %}<p>{{ paragraph }}</p>{% endfor %}
+            <p class="who-clients-label">Працюємо з</p>
+            <ul class="who-clients" role="list">{% for client in about.clients %}<li>{{ client }}</li>{% endfor %}</ul>
+            <p class="who-goal">{{ about.goal }}</p>
+            <a class="btn btn-ghost" href="{% url 'core:about' %}">Місія, бачення й цінності →</a>
         </div>
     </div>
 </section>
 
-<section class="page-section">
+<section class="page-section" id="napryamy">
     <div class="container">
+        <div class="section-header">
+            <span class="section-kicker" data-reveal>Напрями діяльності</span>
+            <h2 data-reveal>Що ми робимо</h2>
+        </div>
+        {% include "core/includes/directions.html" %}
+    </div>
+</section>
+
+<section class="section-surface" id="zavdannya">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker" data-reveal>Ваше завдання</span>
+            <h2 data-reveal>З якими завданнями до нас звертаються</h2>
+        </div>
+        <p class="section-lead" data-reveal>Не обов'язково знати, як називається послуга. Оберіть своє завдання — ми підкажемо, з чого почати.</p>
+        {% include "core/includes/tasks.html" %}
+    </div>
+</section>
+
+<section class="page-section" id="shlyakh">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker" data-reveal>Від ідеї до виробництва</span>
+            <h2 data-reveal>Комплексний супровід проєктів</h2>
+        </div>
+        {% include "core/includes/path.html" %}
+    </div>
+</section>
+
+<section class="page-section" id="osvita">
+    <div class="container">
+        <div class="section-header section-bar">
+            <div>
+                <span class="section-kicker" data-reveal>05 / Education</span>
+                <h2 data-reveal>Професійна освіта</h2>
+            </div>
+            <a class="btn btn-ghost" href="{% url 'core:service' 'education' %}" data-reveal>Усі освітні програми →</a>
+        </div>
         <div class="flagship" data-reveal>
             <div class="flagship-body">
                 <span class="tag tag-lg">Флагманська програма</span>
@@ -182,28 +218,6 @@
 <section class="page-section">
     <div class="container">
         <div class="section-header">
-            <span class="section-kicker" data-reveal>Послуги</span>
-            <h2 data-reveal>Консалтинг і лабораторія</h2>
-        </div>
-        <div class="grid-cards cols-280">
-            {% for service in services %}
-            <div class="service-card" data-reveal>
-                <img src="{% static 'img/'|add:service.image %}" alt="{{ service.title }}" loading="lazy" width="640" height="360">
-                <div class="service-body">
-                    <span class="icon-badge"><svg class="ic" aria-hidden="true"><use href="#{{ service.icon }}"></use></svg></span>
-                    <h3>{{ service.title }}</h3>
-                    <p class="card-body">{{ service.text }}</p>
-                    <a class="btn btn-primary" href="{% url 'core:lecturers' %}#zayavka">Зробити заявку</a>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<section class="page-section">
-    <div class="container">
-        <div class="section-header">
             <span class="section-kicker" data-reveal>Партнери</span>
             <h2 data-reveal>Партнери академії</h2>
         </div>
@@ -238,4 +252,6 @@
     </div>
 </section>
 {% endif %}
+
+{% include "core/includes/project_form.html" %}
 {% endblock %}

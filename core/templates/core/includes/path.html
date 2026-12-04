@@ -1,0 +1,16 @@
+{% comment %}
+Від ідеї до виробництва — шість етапів (`core.services.PATH`). Етап, за який
+відповідає один напрям, веде на його сторінку. Під етапами — головне:
+можна взяти весь проєкт або один етап.
+{% endcomment %}
+<ol class="path-steps">
+    {% for step in path %}
+    <li class="path-step" data-reveal>
+        <span class="path-num" aria-hidden="true">{{ step.num|stringformat:"02d" }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.text }}</p>
+        {% if step.url %}<a class="path-link" href="{{ step.url }}">{{ step.brand }} <span aria-hidden="true">→</span></a>{% endif %}
+    </li>
+    {% endfor %}
+</ol>
+<p class="path-note" data-reveal><svg class="ic" aria-hidden="true"><use href="#ic-checklist"></use></svg>{{ path_note }}</p>

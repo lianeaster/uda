@@ -1,4 +1,5 @@
 import datetime as dt
+from urllib.parse import urlencode
 
 from django.http import Http404
 from django.shortcuts import redirect, render
@@ -9,9 +10,9 @@ from django.views import View
 from schedule import programs
 from schedule.pricing import public_prices
 
-from . import content
+from . import content, services
 from .models import FEED_SIZE, Post
-from .forms import ConstructorRequestForm, ContactRequestForm
+from .forms import ConstructorRequestForm, ContactRequestForm, ProjectRequestForm
 
 
 def _next_intake():
@@ -48,24 +49,112 @@ def linked(courses):
     return [{**c, 'url': course_url(c['id'])} for c in courses]
 
 
-class HomeView(View):
-    template_name = 'core/home.html'
+# --- Академія як центр компетенцій: напрями, послуги, заявка на проєкт -------
 
-    def get(self, request):
-        return render(request, self.template_name, {
+def service_url(slug):
+    return reverse('core:service', args=[slug])
+
+
+def directions():
+    """П'ять напрямів (`services.DIRECTIONS`) з адресами їхніх сторінок."""
+    return [{**d, 'url': service_url(d['slug'])} for d in services.DIRECTIONS]
+
+
+def tasks():
+    """«З якими завданнями звертаються»: завдання й напрям, куди воно веде."""
+    return [{'title': title, 'direction': {**services.DIRECTIONS_BY_SLUG[slug],
+                                           'url': service_url(slug)}}
+            for title, slug in services.TASKS]
+
+
+def path():
+    """Шість етапів від ідеї до виробництва; етап, за який відповідає один
+    напрям, веде на його сторінку."""
+    return [{'num': i, 'title': title, 'text': text,
+             'url': service_url(slug) if slug else '',
+             'brand': services.DIRECTIONS_BY_SLUG[slug]['brand'] if slug else ''}
+            for i, (title, text, slug) in enumerate(services.PATH, 1)]
+
+
+def packages(codes=None):
+    """Пакети з посиланням на форму цієї ж сторінки з уже обраним пакетом."""
+    chosen = codes or [p['code'] for p in services.PACKAGES]
+    return [{**services.PACKAGES_BY_CODE[code],
+             'order_url': '?' + urlencode({'paket': code}) + '#proekt'}
+            for code in chosen]
+
+
+class ProjectFormMixin:
+    """Сторінка з формою «Розкажіть нам про ваш проєкт» (якір `#proekt`).
+
+    Форму можна відкрити з уже обраним завданням (`?zavdannya=equipment`) чи
+    пакетом (`?paket=START`) — так ведуть плитки й кнопки пакетів, а сторінка
+    напряму підставляє своє завдання сама. Після заявки — редирект на ту саму
+    сторінку з подякою: оновлення не надсилає заявку вдруге.
+    """
+
+    page_label = ''
+
+    def context(self, request, **kwargs):
+        raise NotImplementedError
+
+    def default_task(self, **kwargs):
+        return ''
+
+    def label(self, **kwargs):
+        return self.page_label
+
+    def project_form(self, request, **kwargs):
+        initial = {'page': self.label(**kwargs)}
+        package = services.PACKAGES_BY_CODE.get(request.GET.get('paket', ''))
+        task = request.GET.get('zavdannya', '')
+        if package:
+            initial['package'] = package['code']
+            task = task or package['task']
+        task = task or self.default_task(**kwargs)
+        if task in services.PROJECT_TASK_LABELS:
+            initial['task'] = task
+        return ProjectRequestForm(initial=initial)
+
+    def get(self, request, **kwargs):
+        ctx = self.context(request, **kwargs)
+        ctx.update(project_form=self.project_form(request, **kwargs),
+                   project_sent='done' in request.GET, order_steps=services.ORDER_STEPS)
+        return render(request, self.template_name, ctx)
+
+    def post(self, request, **kwargs):
+        ctx = self.context(request, **kwargs)
+        form = ProjectRequestForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect(request.path + '?done=1#proekt')
+        ctx.update(project_form=form, order_steps=services.ORDER_STEPS)
+        return render(request, self.template_name, ctx)
+
+
+class HomeView(ProjectFormMixin, View):
+    template_name = 'core/home.html'
+    page_label = 'Головна'
+
+    def context(self, request):
+        return {
             # Заголовок і опис — тут, а не в шаблоні: той самий рядок іде і в
             # <title>, і в прев'ю посилання (див. `templates/base.html`).
-            'page_title': 'Українська Академія Дистиляції',
+            'page_title': 'Українська Академія Дистиляції — створюємо майбутнє індустрії напоїв',
             'page_description': content.DESCRIPTION,
+            'about': services.ABOUT,
+            'motto': services.MOTTO,
+            'directions': directions(),
+            'tasks': tasks(),
+            'path': path(),
+            'path_note': services.PATH_NOTE,
             'next_intake': _next_intake(),
-            'audience': content.AUDIENCE,
             'flagship': linked([content.FLAGSHIP])[0],
             'promo_video': content.PROMO_VIDEO,
             'courses': linked(content.COURSES[:4]),
             # Усі лектори — стрічкою, що повільно пливе (див. home.html).
             'lecturers': lecturer_cards(content.LECTURERS),
             'testimonial_videos': content.TESTIMONIAL_VIDEOS,
-            'services': content.SERVICES,
             'partners': content.PARTNERS,
             # Стрічка — три найсвіжіші новини; старші сходять самі.
             'news': Post.objects.feed(),
@@ -75,7 +164,87 @@ class HomeView(View):
             'prices': public_prices(),
             'form': ConstructorRequestForm(),
             'graduates': graduate_photos(),
-        })
+        }
+
+
+class AboutView(ProjectFormMixin, View):
+    """Про Академію: хто ми, місія, бачення, цінності."""
+
+    template_name = 'core/about.html'
+    page_label = 'Про Академію'
+
+    def context(self, request):
+        return {
+            'page_title': 'Про Академію — Українська Академія Дистиляції',
+            'page_description': services.ABOUT['lead'],
+            'about': services.ABOUT,
+            'motto': services.MOTTO,
+            'directions': directions(),
+            'partners': content.PARTNERS,
+        }
+
+
+class ServicesView(ProjectFormMixin, View):
+    """Послуги: п'ять напрямів, завдання, шлях від ідеї до виробництва, пакети."""
+
+    template_name = 'core/services.html'
+    page_label = 'Послуги'
+
+    def context(self, request):
+        return {
+            'page_title': 'Послуги — Українська Академія Дистиляції',
+            'page_description': (
+                'Консалтинг, технологічне проєктування, підбір обладнання, розробка '
+                'напоїв і професійна освіта — від ідеї до виробництва.'
+            ),
+            'motto': services.MOTTO,
+            'directions': directions(),
+            'tasks': tasks(),
+            'path': path(),
+            'path_note': services.PATH_NOTE,
+            'packages': packages(),
+        }
+
+
+class ServiceView(ProjectFormMixin, View):
+    """Сторінка напряму — повноцінна сторінка послуги, на яку можна вести рекламу.
+
+    Відповідає на п'ять запитань: що ви робите, для кого, як працюєте, що я
+    отримаю і як замовити (форма внизу вже з завданням цього напряму).
+    """
+
+    template_name = 'core/service.html'
+
+    def _direction(self, slug):
+        direction = services.DIRECTIONS_BY_SLUG.get(slug)
+        if direction is None:
+            raise Http404
+        return direction
+
+    def default_task(self, slug):
+        return self._direction(slug)['task']
+
+    def label(self, slug):
+        return self._direction(slug)['brand']
+
+    def context(self, request, slug):
+        direction = self._direction(slug)
+        ctx = {
+            'page_title': f'{direction["heading"]} — Українська Академія Дистиляції',
+            'page_description': f'{direction["lead"]} {direction["short"]}',
+            'page_image': static('img/' + direction['image']),
+            'direction': direction,
+            'packages': packages(direction['packages']),
+            'others': [d for d in directions() if d['slug'] != slug],
+        }
+        if slug == 'education':
+            ctx['programs'] = [
+                {**p, 'url': reverse(p['link'][0], args=p['link'][1]) if 'link' in p else ''}
+                for p in services.EDUCATION_PROGRAMS
+            ]
+            ctx['flagship'] = linked([content.FLAGSHIP])[0]
+            ctx['next_intake'] = _next_intake()
+        return ctx
 
 
 class NewsView(View):

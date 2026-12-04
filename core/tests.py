@@ -35,7 +35,7 @@ class ConstructorPageTests(TestCase):
     def test_home_starts_with_the_constructor(self):
         # Віджет стоїть у героя головної — перед усім іншим, що є на сторінці.
         html = self.client.get(reverse('core:home')).content.decode()
-        self.assertLess(html.index('id="cc-app"'), html.index('Кому це потрібно'))
+        self.assertLess(html.index('id="cc-app"'), html.index('id="khto-my"'))
         for part in ('js/constructor.js', 'id="cc-catalog"', 'id="zapys"',
                      f'action="{self.url}"'):
             self.assertIn(part, html)

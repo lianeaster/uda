@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/services.css' %}">
+
+{# Послуги Академії: напрями, завдання, шлях від ідеї до виробництва, пакети. #}
+<section class="page-intro svc-intro">
+    <div class="container">
+        <span class="hero-kicker" data-reveal>Послуги Академії</span>
+        <h1 data-reveal>Від ідеї до виробництва</h1>
+        <p class="lead svc-lead" data-reveal>Консалтинг, технологічне проєктування, підбір обладнання, розробка напоїв і професійна освіта. Супроводжуємо весь проєкт або підключаємося на окремому етапі.</p>
+        <p class="hero-motto" data-reveal>{{ motto }}</p>
+        <div class="hero-actions" data-reveal>
+            <a class="btn btn-dark" href="#proekt">Обговорити проєкт</a>
+            <a class="btn btn-outline" href="#pakety">Пакети послуг</a>
+        </div>
+    </div>
+</section>
+
+<section class="page-section" id="napryamy">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker" data-reveal>Напрями діяльності</span>
+            <h2 data-reveal>П'ять напрямів</h2>
+        </div>
+        {% include "core/includes/directions.html" %}
+    </div>
+</section>
+
+<section class="section-surface" id="zavdannya">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker" data-reveal>Ваше завдання</span>
+            <h2 data-reveal>З якими завданнями до нас звертаються</h2>
+        </div>
+        <p class="section-lead" data-reveal>Не обов'язково знати, як називається послуга. Оберіть своє завдання — ми підкажемо, з чого почати.</p>
+        {% include "core/includes/tasks.html" %}
+    </div>
+</section>
+
+<section class="page-section" id="shlyakh">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker" data-reveal>Від ідеї до виробництва</span>
+            <h2 data-reveal>Комплексний супровід проєктів</h2>
+        </div>
+        {% include "core/includes/path.html" %}
+    </div>
+</section>
+
+<section class="page-section" id="pakety">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker" data-reveal>Пакети</span>
+            <h2 data-reveal>Пакети послуг</h2>
+        </div>
+        <p class="section-lead" data-reveal>Зрозумілі пакети замість абстрактних консультацій: оберіть той, що відповідає вашому етапу, — обсяг робіт узгодимо разом.</p>
+        {% include "core/includes/packages.html" %}
+    </div>
+</section>
+
+{% include "core/includes/project_form.html" %}
+{% endblock %}

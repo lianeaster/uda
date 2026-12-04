@@ -1,0 +1,81 @@
+{% comment %}
+«Розкажіть нам про ваш проєкт» — заявка на послуги Академії
+(`core.forms.ProjectRequestForm`, приймає `views.ProjectFormMixin`).
+Ліворуч — як замовити й контакти, праворуч — форма. Пакет і сторінку, звідки
+прийшла заявка, форма несе прихованими полями.
+{% endcomment %}
+<section class="consult-band project-band" id="proekt">
+    <div class="container">
+        <div class="consult-grid">
+            <div data-reveal>
+                <span class="section-kicker">Обговорити проєкт</span>
+                <h2>Розкажіть нам про ваш проєкт</h2>
+                <p>Опишіть завдання — фахівець напряму зв'яжеться з вами й запропонує, з чого почати. Можна прийти з цілим проєктом або з одним етапом.</p>
+                <h3 class="project-steps-title">Як замовити послугу</h3>
+                <ol class="project-steps">
+                    {% for title, text in order_steps %}<li><b>{{ title }}.</b> {{ text }}</li>{% endfor %}
+                </ol>
+                <div class="consult-contacts">
+                    <div>
+                        <div class="label">Телефон</div>
+                        <a href="{{ contacts.phone_href }}">{{ contacts.phone }}</a>
+                    </div>
+                    <div>
+                        <div class="label">Пошта Академії</div>
+                        <a href="mailto:{{ contacts.emails.distillation.address }}">{{ contacts.emails.distillation.address }}</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="consult-form" data-reveal>
+                {% if project_sent %}
+                    <div class="thanks-box">
+                        <h3>Дякуємо!</h3>
+                        <p>Заявку отримали. Ми зв'яжемось із вами протягом робочого дня.</p>
+                    </div>
+                {% else %}
+                    <h3>Яке завдання ви хочете вирішити?</h3>
+                    <form method="post" action="{{ request.path }}#proekt" class="project-form">
+                        {% csrf_token %}
+                        {{ project_form.package }}{{ project_form.page }}
+                        {% if project_form.package.value %}<p class="project-package">Пакет <b>{{ project_form.package.value }}</b></p>{% endif %}
+                        <fieldset class="project-tasks">
+                            <legend class="visually-hidden">{{ project_form.task.label }}</legend>
+                            {% for radio in project_form.task %}
+                            <label class="task-option" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                            {% endfor %}
+                        </fieldset>
+                        {{ project_form.task.errors }}
+                        <div>
+                            <label for="{{ project_form.stage.id_for_label }}">{{ project_form.stage.label }}</label>
+                            {{ project_form.stage }}
+                        </div>
+                        <div>
+                            <label for="{{ project_form.description.id_for_label }}">{{ project_form.description.label }}</label>
+                            {{ project_form.description }}
+                            {{ project_form.description.errors }}
+                        </div>
+                        <div class="project-pair">
+                            <div>
+                                <label for="{{ project_form.name.id_for_label }}">{{ project_form.name.label }}</label>
+                                {{ project_form.name }}
+                                {{ project_form.name.errors }}
+                            </div>
+                            <div>
+                                <label for="{{ project_form.contact.id_for_label }}">{{ project_form.contact.label }}</label>
+                                {{ project_form.contact }}
+                                {{ project_form.contact.errors }}
+                            </div>
+                        </div>
+                        <div class="consent-row">
+                            {{ project_form.consent }}
+                            <label for="{{ project_form.consent.id_for_label }}">Погоджуюсь з <a href="https://distillingacademy.com.ua/privacy" target="_blank" rel="noopener">політикою конфіденційності</a></label>
+                        </div>
+                        {{ project_form.consent.errors }}
+                        <button type="submit" class="btn btn-primary btn-block">Обговорити проєкт</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>

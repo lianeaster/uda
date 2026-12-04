@@ -3,10 +3,12 @@ import os
 import uuid
 
 from django import forms
+from django.core import validators
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps
 
-from . import richtext
+from . import richtext, services
 from .models import ContactRequest, Post
 
 # Фото з телефона — 4000 px і кілька мегабайтів; сайтові досить 1600.
@@ -92,6 +94,79 @@ class ConstructorRequestForm(ContactRequestForm):
         if not self.instance.interest:
             self.instance.interest = 'Конструктор курсів'
         return super().save(commit)
+
+
+class ProjectRequestForm(forms.Form):
+    """«Розкажіть нам про ваш проєкт» — заявка на послуги Академії.
+
+    Питає завдання (`services.PROJECT_TASKS`), стадію проєкту, опис і один
+    контакт — телефон або пошту, як людині зручніше. Лягає в ту саму таблицю
+    заявок (`ContactRequest`, джерело «Проєкт»): завдання — в `interest`,
+    решта — в `details`. `package` і `page` людина не бачить: їх ставить
+    сторінка (з якого пакета чи напряму прийшла заявка) — щоб менеджер знав,
+    звідки людина, зокрема з реклами.
+    """
+
+    task = forms.ChoiceField(label='Яке завдання ви хочете вирішити?',
+                             choices=services.PROJECT_TASKS, widget=forms.RadioSelect,
+                             error_messages={'required': 'Оберіть завдання.'})
+    stage = forms.ChoiceField(
+        label='Стадія вашого проєкту', required=False,
+        choices=[('', 'Оберіть стадію')] + [(s, s) for s in services.PROJECT_STAGES],
+    )
+    description = forms.CharField(
+        label='Короткий опис завдання', required=False, max_length=4000,
+        widget=forms.Textarea(attrs={'rows': 4,
+                                     'placeholder': 'Розкажіть, над чим плануєте працювати…'}),
+    )
+    name = forms.CharField(label="Ваше ім'я", max_length=200,
+                           widget=forms.TextInput(attrs={'placeholder': "Ім'я",
+                                                         'autocomplete': 'name'}))
+    contact = forms.CharField(label='Телефон або email', max_length=200,
+                              widget=forms.TextInput(attrs={'placeholder': 'Ваші контакти'}))
+    consent = forms.BooleanField(label='Погоджуюсь з політикою конфіденційності', required=True)
+    package = forms.CharField(required=False, max_length=40, widget=forms.HiddenInput)
+    page = forms.CharField(required=False, max_length=80, widget=forms.HiddenInput)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ('task', 'stage', 'description', 'name', 'contact'):
+            self.fields[name].widget.attrs.setdefault('id', f'proekt-{name}')
+
+    def clean_contact(self):
+        contact = self.cleaned_data['contact'].strip()
+        if '@' in contact:
+            try:
+                validators.validate_email(contact)
+            except ValidationError:
+                raise ValidationError('Перевірте адресу пошти.')
+        elif sum(ch.isdigit() for ch in contact) < 9:
+            raise ValidationError('Вкажіть телефон або email, щоб ми могли відповісти.')
+        return contact
+
+    def clean_package(self):
+        # Лише справжній пакет: поле приходить з адреси й форми, а не від нас.
+        package = self.cleaned_data['package']
+        return package if package in services.PACKAGES_BY_CODE else ''
+
+    def save(self):
+        data = self.cleaned_data
+        contact = data['contact']
+        is_email = '@' in contact
+        lines = [f'Стадія проєкту: {data["stage"]}' if data['stage'] else '',
+                 f'Пакет: {data["package"]}' if data['package'] else '',
+                 f'Сторінка: {data["page"]}' if data['page'] else '']
+        details = '\n'.join(line for line in lines if line)
+        if data['description']:
+            details = f'{details}\n\n{data["description"]}'.strip()
+        return ContactRequest.objects.create(
+            source=ContactRequest.Source.PROJECT,
+            name=data['name'],
+            phone='' if is_email else contact,
+            email=contact if is_email else '',
+            interest=services.PROJECT_TASK_LABELS[data['task']],
+            details=details,
+        )
 
 
 class PostForm(forms.ModelForm):

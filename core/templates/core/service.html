@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/services.css' %}">
+
+{% comment %}
+Сторінка напряму — повноцінна сторінка послуги, на яку можна вести рекламу.
+Відповідає на п'ять запитань: що ви робите, для кого, як працюєте, що я
+отримаю, як замовити. Дані — `core.services.DIRECTIONS`.
+{% endcomment %}
+<section class="page-intro course-intro">
+    <div class="container">
+        <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'core:services' %}">Послуги</a> <span aria-hidden="true">›</span> {{ direction.brand }}</nav>
+        <div class="flagship course-hero svc-hero" data-reveal>
+            <div class="flagship-body">
+                <span class="tag tag-lg">{{ direction.num }} / {{ direction.code|upper }}</span>
+                <p class="svc-brand">{{ direction.brand }}</p>
+                <h1>{{ direction.heading }}</h1>
+                <p class="lead">{{ direction.lead }}</p>
+                <div class="flagship-actions">
+                    <a class="btn btn-primary" href="#proekt">Обговорити проєкт</a>
+                    <a class="btn btn-outline" href="#yak-pratsyuyemo">Як ми працюємо</a>
+                </div>
+            </div>
+            <img class="flagship-media" src="{% static 'img/'|add:direction.image %}" alt="{{ direction.title }}" width="640" height="400">
+        </div>
+    </div>
+</section>
+
+<section class="page-section" id="shcho-robymo">
+    <div class="container course-about">
+        <div class="course-text" data-reveal>
+            <h2>Що ми робимо</h2>
+            {% for paragraph in direction.intro %}<p>{{ paragraph }}</p>{% endfor %}
+        </div>
+        <aside class="card card-stack course-highlight" data-reveal>
+            <span class="icon-badge"><svg class="ic" aria-hidden="true"><use href="#{{ direction.icon }}"></use></svg></span>
+            <span class="card-kicker">{{ direction.brand }}</span>
+            <ul class="svc-what">{% for item in direction.what %}<li>{{ item }}</li>{% endfor %}</ul>
+        </aside>
+    </div>
+</section>
+
+{% if programs %}
+<section class="page-section" id="programy">
+    <div class="container">
+        <h2 data-reveal>Освітні програми й для кого вони</h2>
+        <div class="table-card edu-table" data-reveal>
+            <table>
+                <thead><tr><th scope="col">Освітній продукт</th><th scope="col">Аудиторія</th><th scope="col"><span class="visually-hidden">Посилання</span></th></tr></thead>
+                <tbody>
+                    {% for p in programs %}
+                    <tr>
+                        <th scope="row">{% if p.url %}<a href="{{ p.url }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</th>
+                        <td>{{ p.audience }}</td>
+                        <td class="edu-go">{% if p.url %}<a href="{{ p.url }}">Детальніше →</a>{% else %}<a href="?zavdannya=education#proekt">{{ p.status }} →</a>{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="page-section">
+    <div class="container">
+        <div class="flagship" data-reveal>
+            <div class="flagship-body">
+                <span class="tag tag-lg">Флагманська програма</span>
+                <h2>{{ flagship.title }}</h2>
+                <p class="lead">{{ flagship.lead }}</p>
+                <div class="flagship-actions">
+                    <a class="btn btn-primary" href="{{ flagship.url }}#zayavka">Записатися на курс</a>
+                    <a class="btn btn-outline" href="{% url 'core:constructor' %}">Зібрати свій курс</a>
+                </div>
+            </div>
+            <img class="flagship-media" src="{% static 'img/'|add:flagship.image %}" alt="{{ flagship.title }}" width="480" height="480" loading="lazy">
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if direction.for_whom %}
+<section class="page-section" id="dlya-kogo">
+    <div class="container">
+        <h2 data-reveal>Для кого</h2>
+        <div class="grid-cards cols-230">
+            {% for item in direction.for_whom %}
+            <div class="card card-stack" data-reveal>
+                <span class="icon-badge"><svg class="ic" aria-hidden="true"><use href="#{{ item.icon }}"></use></svg></span>
+                <h3>{{ item.title }}</h3>
+                <p class="card-body">{{ item.text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="page-section" id="yak-pratsyuyemo">
+    <div class="container">
+        <h2 data-reveal>Як ми працюємо</h2>
+        <ol class="path-steps path-steps-4">
+            {% for title, text in direction.how %}
+            <li class="path-step" data-reveal>
+                <span class="path-num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+                <h3>{{ title }}</h3>
+                <p>{{ text }}</p>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+
+<section class="section-surface" id="rezultat">
+    <div class="container">
+        <h2 data-reveal>Що ви отримаєте</h2>
+        <ul class="check-list" data-reveal>
+            {% for item in direction.result %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+    </div>
+</section>
+
+{% if packages %}
+<section class="page-section" id="pakety">
+    <div class="container">
+        <h2 data-reveal>Пакети послуг</h2>
+        <p class="section-lead" data-reveal>Можна взяти один пакет або весь проєкт — обсяг робіт узгодимо разом.</p>
+        {% include "core/includes/packages.html" %}
+    </div>
+</section>
+{% endif %}
+
+{% include "core/includes/project_form.html" %}
+
+<section class="page-section">
+    <div class="container">
+        <h2 data-reveal>Інші напрями</h2>
+        <ul class="svc-others" role="list">
+            {% for d in others %}
+            <li data-reveal><a href="{{ d.url }}"><span class="dir-code">{{ d.num }} / {{ d.code|upper }}</span><span class="svc-others-title">{{ d.title }}</span></a></li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endblock %}

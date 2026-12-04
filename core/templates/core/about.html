@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/services.css' %}">
+
+{# Про Академію: хто ми, місія, бачення, цінності (`core.services.ABOUT`). #}
+<section class="page-intro svc-intro">
+    <div class="container">
+        <span class="hero-kicker" data-reveal>Українська Академія Дистиляції. Новий етап</span>
+        <h1 data-reveal>{{ about.title }}</h1>
+        <p class="lead svc-lead" data-reveal>{{ about.lead }}</p>
+        <p class="lead svc-lead" data-reveal>{{ about.promise }}</p>
+        <p class="hero-motto" data-reveal>{{ motto }}</p>
+    </div>
+</section>
+
+<section class="page-section" id="khto-my">
+    <div class="container who">
+        <div class="who-head" data-reveal>
+            <span class="section-kicker">Хто ми</span>
+            <h2>Професійна платформа для розвитку індустрії напоїв</h2>
+        </div>
+        <div class="who-text" data-reveal>
+            {% for paragraph in about.text %}<p>{{ paragraph }}</p>{% endfor %}
+            <p class="who-clients-label">Працюємо з</p>
+            <ul class="who-clients" role="list">{% for client in about.clients %}<li>{{ client }}</li>{% endfor %}</ul>
+            <p class="who-goal">{{ about.goal }}</p>
+        </div>
+    </div>
+</section>
+
+<section class="page-section">
+    <div class="container mv-grid">
+        <div class="mv" data-reveal>
+            <span class="section-kicker">Місія</span>
+            {% for paragraph in about.mission %}<p>{{ paragraph }}</p>{% endfor %}
+        </div>
+        <div class="mv mv-dark" data-reveal>
+            <span class="section-kicker">Бачення</span>
+            {% for paragraph in about.vision %}<p>{{ paragraph }}</p>{% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="page-section" id="tsinnosti">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker" data-reveal>Цінності</span>
+            <h2 data-reveal>Наші цінності</h2>
+        </div>
+        <div class="grid-cards cols-280">
+            {% for value in about.values %}
+            <div class="card card-stack" data-reveal>
+                <span class="icon-badge"><svg class="ic" aria-hidden="true"><use href="#{{ value.icon }}"></use></svg></span>
+                <h3>{{ value.title }}</h3>
+                <p class="card-body">{{ value.text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="page-section" id="napryamy">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker" data-reveal>Напрями діяльності</span>
+            <h2 data-reveal>Що ми робимо</h2>
+        </div>
+        {% include "core/includes/directions.html" %}
+    </div>
+</section>
+
+<section class="page-section">
+    <div class="container">
+        <div class="section-header section-bar">
+            <div>
+                <span class="section-kicker" data-reveal>Партнери</span>
+                <h2 data-reveal>Партнери академії</h2>
+            </div>
+            <a class="btn btn-ghost" href="{% url 'core:lecturers' %}" data-reveal>Наші лектори й експерти →</a>
+        </div>
+        <div class="partner-section" data-reveal>
+            <div class="partner-marquee" aria-hidden="true">
+                {% for partner in partners %}<div class="partner-logo"><img src="{% static 'img/'|add:partner.logo %}" alt="{{ partner.name }}" title="{{ partner.name }}" loading="lazy" width="260" height="260"></div>{% endfor %}
+                {% for partner in partners %}<div class="partner-logo"><img src="{% static 'img/'|add:partner.logo %}" alt="{{ partner.name }}" title="{{ partner.name }}" loading="lazy" width="260" height="260"></div>{% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include "core/includes/project_form.html" %}
+{% endblock %}

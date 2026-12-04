@@ -1,0 +1,17 @@
+{% load static %}{% comment %}
+П'ять напрямів Академії (`core.services.DIRECTIONS`): кожна картка веде на
+сторінку свого напряму. Сітка 3 + 2: верхні три вужчі, нижні дві ширші.
+{% endcomment %}
+<div class="dir-grid">
+    {% for d in directions %}
+    <a class="dir-card" href="{{ d.url }}" data-reveal>
+        <span class="dir-media"><img src="{% static 'img/'|add:d.image %}" alt="" loading="lazy" width="640" height="400"></span>
+        <span class="dir-body">
+            <span class="dir-code">{{ d.num }} / {{ d.code|upper }}</span>
+            <span class="dir-title">{{ d.title }}</span>
+            <span class="dir-text">{{ d.short }}</span>
+            <span class="dir-more">Детальніше <span aria-hidden="true">→</span></span>
+        </span>
+    </a>
+    {% endfor %}
+</div>
