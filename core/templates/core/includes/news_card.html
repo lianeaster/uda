@@ -8,7 +8,10 @@
     {% else %}
     <span class="news-item-blank" aria-hidden="true">Академія дистиляції</span>
     {% endif %}
-    <time class="news-item-date" datetime="{{ item.published_at|date:'c' }}">{{ item.published_at|date:"j E Y" }}</time>
+    <span class="news-item-meta">
+        <span class="news-rubric news-rubric-{{ item.rubric }}">{{ item.get_rubric_display }}</span>
+        <time datetime="{{ item.published_at|date:'c' }}">{{ item.published_at|date:"j E Y" }}</time>
+    </span>
     <h3>{{ item.title }}</h3>
     <p>{{ item.excerpt }}</p>
 </a>

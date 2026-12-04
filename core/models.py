@@ -70,7 +70,15 @@ class Post(models.Model):
         DRAFT = 'draft', 'Чернетка'
         PUBLISHED = 'published', 'Опубліковано'
 
+    # Стрічка одна на обидві: рубрика — підпис на картці, а не окремий розділ.
+    class Rubric(models.TextChoices):
+        ACADEMY = 'academy', 'Академія'
+        INDUSTRY = 'industry', 'Галузь'
+
     title = models.CharField('Назва', max_length=200)
+    rubric = models.CharField('Рубрика', max_length=20, choices=Rubric.choices,
+                              default=Rubric.ACADEMY,
+                              help_text='Про що новина: про саму Академію чи про галузь загалом.')
     slug = models.SlugField('Постійне посилання', max_length=120, unique=True, blank=True,
                             help_text='Латиницею, через дефіс. Порожньо — складеться з назви.')
     cover = models.ImageField('Обкладинка', upload_to='news/', blank=True,

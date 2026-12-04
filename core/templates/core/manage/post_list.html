@@ -19,6 +19,7 @@
             <tr>
                 <th data-sort="false" data-filter="none"></th>
                 <th data-filter="none">Назва</th>
+                <th>Рубрика</th>
                 <th>Стан</th>
                 <th data-filter="none">Дата публікації</th>
                 <th>Автор</th>
@@ -30,6 +31,7 @@
             <tr>
                 <td>{% if post.image_url %}<img class="product-thumb" src="{{ post.image_url }}" alt="" width="56" height="56">{% endif %}</td>
                 <td><a href="{% url 'news_manage:edit' post.pk %}">{{ post.title }}</a></td>
+                <td>{{ post.get_rubric_display }}</td>
                 <td>
                     {% if post.status == 'draft' %}<span class="status-dot status-inactive"></span>чернетка
                     {% elif post.is_scheduled %}<span class="status-dot status-pending"></span>заплановано
@@ -44,7 +46,7 @@
                 </td>
             </tr>
         {% empty %}
-            <tr data-empty><td colspan="6" class="muted">Ще немає жодної новини. Поки їх немає, блоку новин на головній Академії не видно.</td></tr>
+            <tr data-empty><td colspan="7" class="muted">Ще немає жодної новини. Поки їх немає, блоку новин на головній Академії не видно.</td></tr>
         {% endfor %}
         </tbody>
     </table>

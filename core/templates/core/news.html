@@ -8,8 +8,11 @@
 <article class="news-article">
     <div class="container">
         <header class="news-head">
-            <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'core:home' %}">Академія</a> <span aria-hidden="true">›</span> Новини</nav>
-            <time class="news-date" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j E Y" }}</time>
+            <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'core:home' %}">Академія</a> <span aria-hidden="true">›</span> <a href="{% url 'core:home' %}#novyny">Новини</a></nav>
+            <p class="news-item-meta news-meta">
+                <span class="news-rubric news-rubric-{{ post.rubric }}">{{ post.get_rubric_display }}</span>
+                <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j E Y" }}</time>
+            </p>
             <h1>{{ post.title|default:"Без назви" }}</h1>
             {% if post.summary %}<p class="news-lead">{{ post.summary }}</p>{% endif %}
         </header>

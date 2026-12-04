@@ -119,6 +119,9 @@ class NewsFeedTests(TestCase):
         post.save()
         self.assertEqual(post.image_url, '/media/news/text/x.jpg')
 
+    def test_new_post_is_about_the_academy_unless_told_otherwise(self):
+        self.assertEqual(Post.objects.create(title='x').rubric, Post.Rubric.ACADEMY)
+
     def test_slug_is_made_from_the_title_and_kept_unique(self):
         first = Post.objects.create(title='Дегустація')
         second = Post.objects.create(title='Дегустація')
@@ -140,7 +143,7 @@ class NewsroomTests(TestCase):
         shutil.rmtree(MEDIA, ignore_errors=True)
 
     def form(self, **data):
-        return {'title': 'Новий набір', 'body': '<p>Старт <b>15 листопада</b></p>',
+        return {'title': 'Новий набір', 'body': '<p>Старт <b>15 листопада</b></p>', 'rubric': 'academy',
                 'summary': '', 'published_at': '', 'slug': '', **data}
 
     def test_only_admins_and_managers_get_in(self):
@@ -179,6 +182,16 @@ class NewsroomTests(TestCase):
         self.client.post(reverse('news_manage:edit', args=[post.pk]), self.form(action='unpublish'))
         post.refresh_from_db()
         self.assertEqual(post.status, 'draft')
+
+    def test_rubric_is_chosen_in_the_editor_and_shown_on_the_card(self):
+        self.client.force_login(self.manager)
+        self.client.post(reverse('news_manage:add'), self.form(action='publish', rubric='industry',
+                                                               title='Новий закон про крафт'))
+        post = Post.objects.get()
+        self.assertEqual(post.rubric, Post.Rubric.INDUSTRY)
+        home = self.client.get(reverse('core:home'))
+        self.assertContains(home, '<span class="news-rubric news-rubric-industry">Галузь</span>', html=True)
+        self.assertContains(self.client.get(post.get_absolute_url()), 'news-rubric-industry')
 
     def test_future_date_schedules_the_post(self):
         self.client.force_login(self.manager)

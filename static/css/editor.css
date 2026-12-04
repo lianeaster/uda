@@ -93,6 +93,15 @@
 .ed-panel[open] .ed-panel-value { display: none; }
 .ed-panel small { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; }
 .platform .ed-panel textarea { min-height: 0; }
+.ed-choices { display: flex; gap: 8px; }
+.ed-choice {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 10px;
+  font-size: 15.5px; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.ed-choice:hover { background: var(--u-green-50); }
+.ed-choice:has(input:checked) { border-color: var(--u-green); background: var(--u-green-50); color: var(--u-green-900); font-weight: 600; }
+.ed-choice input { margin: 0; }
 .ed-cover[hidden] { display: none; }
 .ed-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--border); }
 .ed-url { margin: 0 0 8px; font-size: 13px; overflow-wrap: anywhere; }

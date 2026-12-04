@@ -106,6 +106,15 @@
             <h2>Налаштування</h2>
 
             <details class="ed-panel" open>
+                <summary>Рубрика</summary>
+                <div class="ed-choices">
+                    {% for choice in form.rubric %}<label class="ed-choice">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+                </div>
+                {{ form.rubric.errors }}
+                <small class="muted">{{ form.rubric.help_text }}</small>
+            </details>
+
+            <details class="ed-panel" open>
                 <summary>Обкладинка</summary>
                 {% if post.cover %}<img class="ed-cover" src="{{ post.cover.url }}" alt="" data-cover-preview>{% else %}<img class="ed-cover" alt="" hidden data-cover-preview>{% endif %}
                 {{ form.cover }}

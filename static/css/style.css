@@ -2011,7 +2011,14 @@ body.modal-open { overflow: hidden; }
   background: linear-gradient(135deg, var(--accent-900) 0%, var(--copper-dark) 100%);
   color: var(--copper-light); font-family: var(--font-head); font-size: 16px;
 }
-.news-item-date { display: block; margin: 14px 16px 0; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--copper-dark); }
+.news-item-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 14px 16px 0;
+  font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted);
+}
+/* Рубрика — мітка: Академія мідна, галузь — патиною, щоб розрізняти з першого погляду. */
+.news-rubric { padding: 3px 8px; border-radius: var(--radius-pill); font-weight: 700; line-height: 1.2; }
+.news-rubric-academy { background: var(--accent-100); color: var(--copper-dark); }
+.news-rubric-industry { background: var(--contrast-50); color: var(--contrast-dark); }
 .news-item h3 {
   margin: 6px 16px 6px; font-size: 18px; line-height: 1.3;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
@@ -2036,7 +2043,7 @@ body.modal-open { overflow: hidden; }
 .news-article { padding: 48px 0 24px; }
 .news-head, .news-body { max-width: 720px; margin: 0 auto; }
 .news-head h1 { font-size: var(--h2); line-height: 1.15; margin: 10px 0 16px; }
-.news-date { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--copper-dark); }
+.news-meta { margin: 0; font-size: 12.5px; }
 .news-lead { font-size: var(--lead); line-height: 1.6; color: var(--ink-soft); font-weight: 300; }
 .news-cover { display: block; width: 100%; max-width: 960px; margin: 32px auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-lg); }
 .news-body { font-size: 18px; line-height: 1.75; color: var(--ink-soft); padding-top: 8px; }

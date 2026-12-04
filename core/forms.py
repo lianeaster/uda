@@ -103,10 +103,11 @@ class PostForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = ['title', 'body', 'cover', 'summary', 'published_at', 'slug']
+        fields = ['title', 'body', 'rubric', 'cover', 'summary', 'published_at', 'slug']
         widgets = {
             'title': forms.TextInput(attrs={'placeholder': 'Назва', 'autocomplete': 'off'}),
             'body': forms.Textarea(attrs={'hidden': True}),
+            'rubric': forms.RadioSelect,
             'summary': forms.Textarea(attrs={'rows': 4}),
             'published_at': forms.DateTimeInput(attrs={'type': 'datetime-local'},
                                                 format='%Y-%m-%dT%H:%M'),
