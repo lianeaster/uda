@@ -458,3 +458,9 @@ html.platform {
 }
 .category-add { max-width: 520px; }
 .category-add:hover { transform: none; }
+
+.order-bulk { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.platform .danger-button:not(:disabled) { color: var(--red); border-color: var(--red); }
+.platform .danger-button:not(:disabled):hover { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+.platform .danger-button:disabled { opacity: .45; cursor: default; transform: none; }
+.order-delete { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; }

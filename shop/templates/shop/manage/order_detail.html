@@ -75,6 +75,12 @@ document.querySelectorAll('[data-copy-from]').forEach(function (button) {
             <h2 class="section-title order-message-title">Текст для клієнта</h2>
             <textarea class="order-message" rows="10" readonly data-copy-source>{{ client_message }}</textarea>
             <button type="button" class="btn btn-secondary btn-small" data-copy-from>Скопіювати</button>
+
+            <form class="order-delete" method="post" action="{% url 'shop_manage:order_delete' order.pk %}"
+                  onsubmit="return confirm('Видалити замовлення №{{ order.pk }} назавжди? Якщо клієнт просто передумав — краще статус «Скасоване».');">
+                {% csrf_token %}
+                <button type="submit" class="link-button danger-link">Видалити замовлення</button>
+            </form>
         </div>
     </div>
 </div>

@@ -1,6 +1,31 @@
 {% extends "platform_base.html" %}
 {% load pricing %}
-{% block title %}Замовлення мерчу{% endblock %}
+{% block title %}Замовлення мерчу<script>
+(function () {
+    var all = document.querySelector('[data-bulk-all]');
+    var button = document.querySelector('[data-bulk-button]');
+    var count = document.querySelector('[data-bulk-count]');
+    function items() { return Array.prototype.slice.call(document.querySelectorAll('[data-bulk-item]')); }
+    function refresh() {
+        var checked = items().filter(function (box) { return box.checked; }).length;
+        button.disabled = !checked;
+        count.textContent = checked ? 'Позначено: ' + checked : '';
+        all.checked = checked > 0 && checked === items().length;
+        all.indeterminate = checked > 0 && checked < items().length;
+    }
+    all.addEventListener('change', function () {
+        items().forEach(function (box) {
+            // Позначаємо лише видимі рядки: фільтр таблиці міг сховати решту.
+            if (box.closest('tr').offsetParent !== null) box.checked = all.checked;
+        });
+        refresh();
+    });
+    document.addEventListener('change', function (event) {
+        if (event.target.matches('[data-bulk-item]')) refresh();
+    });
+})();
+</script>
+{% endblock %}
 {% block content %}
 <div class="container">
     <div class="page-header page-header-row">
@@ -14,10 +39,19 @@
         </div>
     </div>
 
+    {# Пробні замовлення прибирають пачкою: позначити й видалити. #}
+    <form id="order-bulk-delete" class="order-bulk" method="post" action="{% url 'shop_manage:order_bulk_delete' %}" data-bulk-delete
+          onsubmit="return confirm('Видалити позначені замовлення назавжди?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary btn-small danger-button" disabled data-bulk-button>Видалити позначені</button>
+        <span class="muted" data-bulk-count></span>
+    </form>
+
     <div class="table-card">
     <table data-table>
         <thead>
             <tr>
+                <th data-sort="false" data-filter="none"><input type="checkbox" aria-label="Позначити всі" data-bulk-all></th>
                 <th data-filter="none">№</th>
                 <th data-filter="none">Дата</th>
                 <th>Статус</th>
@@ -31,6 +65,7 @@
         <tbody>
         {% for order in orders %}
             <tr>
+                <td><input type="checkbox" name="ids" value="{{ order.pk }}" form="order-bulk-delete" aria-label="Позначити №{{ order.pk }}" data-bulk-item></td>
                 <td data-sort="{{ order.pk }}"><a href="{% url 'shop_manage:order_detail' order.pk %}">№{{ order.pk }}</a></td>
                 <td data-sort="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"d.m.Y H:i" }}</td>
                 <td><span class="order-status order-status-{{ order.status }}">{{ order.get_status_display }}</span></td>
@@ -41,10 +76,35 @@
                 <td>{{ order.get_delivery_display }}{% if order.np_city %}<br><span class="muted">{{ order.np_city }}</span>{% endif %}</td>
             </tr>
         {% empty %}
-            <tr data-empty><td colspan="8" class="muted">Замовлень ще немає.</td></tr>
+            <tr data-empty><td colspan="9" class="muted">Замовлень ще немає.</td></tr>
         {% endfor %}
         </tbody>
     </table>
     </div>
 </div>
+<script>
+(function () {
+    var all = document.querySelector('[data-bulk-all]');
+    var button = document.querySelector('[data-bulk-button]');
+    var count = document.querySelector('[data-bulk-count]');
+    function items() { return Array.prototype.slice.call(document.querySelectorAll('[data-bulk-item]')); }
+    function refresh() {
+        var checked = items().filter(function (box) { return box.checked; }).length;
+        button.disabled = !checked;
+        count.textContent = checked ? 'Позначено: ' + checked : '';
+        all.checked = checked > 0 && checked === items().length;
+        all.indeterminate = checked > 0 && checked < items().length;
+    }
+    all.addEventListener('change', function () {
+        items().forEach(function (box) {
+            // Позначаємо лише видимі рядки: фільтр таблиці міг сховати решту.
+            if (box.closest('tr').offsetParent !== null) box.checked = all.checked;
+        });
+        refresh();
+    });
+    document.addEventListener('change', function (event) {
+        if (event.target.matches('[data-bulk-item]')) refresh();
+    });
+})();
+</script>
 {% endblock %}

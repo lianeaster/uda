@@ -56,6 +56,32 @@ class OrderDetailView(UserManagementRequiredMixin, View):
         return redirect('shop_manage:order_detail', pk=order.pk)
 
 
+class OrderDeleteView(UserManagementRequiredMixin, View):
+    """Видалити замовлення назовсім — разом із його рядками. Поки магазин
+    тестуємо, так прибирають пробні; справжні краще «Скасувати»."""
+
+    def post(self, request, pk):
+        order = get_object_or_404(Order, pk=pk)
+        order.delete()
+        messages.success(request, f'Замовлення №{pk} видалено.')
+        return redirect('shop_manage:order_list')
+
+
+class OrderBulkDeleteView(UserManagementRequiredMixin, View):
+    """Видалити кілька замовлень, позначених у списку."""
+
+    def post(self, request):
+        ids = [int(pk) for pk in request.POST.getlist('ids') if pk.isdigit()]
+        orders = Order.objects.filter(pk__in=ids)
+        numbers = ', '.join(f'№{pk}' for pk in sorted(orders.values_list('pk', flat=True)))
+        if numbers:
+            orders.delete()
+            messages.success(request, f'Видалено замовлення: {numbers}.')
+        else:
+            messages.error(request, 'Не позначено жодного замовлення.')
+        return redirect('shop_manage:order_list')
+
+
 class ProductListView(UserManagementRequiredMixin, ListView):
     template_name = 'shop/manage/product_list.html'
     context_object_name = 'products'

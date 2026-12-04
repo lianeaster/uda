@@ -13,7 +13,7 @@ from accounts.models import User
 from schedule.templatetags.pricing import uah
 
 from . import content, novaposhta
-from .models import Category, Order, Product
+from .models import Category, Order, OrderItem, Product
 
 MEDIA = tempfile.mkdtemp()
 
@@ -230,6 +230,30 @@ class ShopTests(TestCase):
                          {'status': 'sent', 'total': '600', 'manager_note': 'ТТН 2045'})
         order.refresh_from_db()
         self.assertEqual((order.status, order.total, order.manager_note), ('sent', 600, 'ТТН 2045'))
+
+    def test_manager_deletes_a_test_order_with_its_lines(self):
+        self.add(self.shirt, size='M')
+        self.checkout()
+        order = Order.objects.get()
+        self.client.force_login(self.teacher)
+        self.client.post(reverse('shop_manage:order_delete', args=[order.pk]))
+        self.assertTrue(Order.objects.exists())
+        self.client.force_login(self.manager)
+        response = self.client.post(reverse('shop_manage:order_delete', args=[order.pk]))
+        self.assertRedirects(response, reverse('shop_manage:order_list'))
+        self.assertFalse(Order.objects.exists())
+        self.assertFalse(OrderItem.objects.exists())
+        self.assertTrue(Product.objects.filter(pk=self.shirt.pk).exists())
+
+    def test_manager_deletes_marked_orders_at_once(self):
+        first, second, kept = (Order.objects.create(name=n, phone='1') for n in 'abc')
+        self.client.force_login(self.teacher)
+        self.client.post(reverse('shop_manage:order_bulk_delete'), {'ids': [first.pk, second.pk]})
+        self.assertEqual(Order.objects.count(), 3)
+        self.client.force_login(self.manager)
+        self.client.post(reverse('shop_manage:order_bulk_delete'), {'ids': [first.pk, second.pk, 'x']})
+        self.assertEqual(list(Order.objects.all()), [kept])
+        self.assertContains(self.client.get(reverse('shop_manage:order_list')), 'data-bulk-item')
 
     def test_deleting_a_product_keeps_its_orders(self):
         self.add(self.shirt, size='M')
