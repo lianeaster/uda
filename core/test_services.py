@@ -1,6 +1,7 @@
 """Академія як центр компетенцій: «Про Академію», «Послуги», сторінки
 напрямів і заявка «Розкажіть нам про ваш проєкт»."""
 
+from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
 
@@ -55,6 +56,34 @@ class PagesTests(TestCase):
         for _title, slug in services.TASKS:
             self.assertIn(slug, services.DIRECTIONS_BY_SLUG)
         self.assertEqual(len(services.TASKS), 8)
+
+
+class PhotosTests(TestCase):
+    """Фото, які шаблони беруть за назвою з даних: зникне файл — буде дірка."""
+
+    def test_every_compare_pair_has_both_photos(self):
+        folder = settings.BASE_DIR / 'static/img/photo/compare'
+        html = self.client.get(reverse('core:home')).content.decode()
+        for pair in services.COMPARE:
+            with self.subTest(pair=pair['slug']):
+                for side in ('raw', 'product'):
+                    self.assertTrue((folder / f"{side}-{pair['slug']}.jpg").exists())
+                self.assertIn(f'data-pair="{pair["slug"]}"', html)
+
+    def test_every_stage_has_a_photo(self):
+        for title, text, slug, image, alt in services.PATH:
+            with self.subTest(stage=title):
+                self.assertTrue((settings.BASE_DIR / 'static/img' / image).exists())
+                self.assertTrue(alt)
+        html = self.client.get(reverse('core:services')).content.decode()
+        self.assertEqual(html.count('class="u-story-img'), len(services.PATH))
+
+    def test_footer_does_not_print_page_data(self):
+        # У підвалі є місце для гасла сайту (`about`); дані сторінки з тим
+        # самим ім'ям туди не потрапляють.
+        for name in ('core:home', 'core:about'):
+            with self.subTest(page=name):
+                self.assertNotContains(self.client.get(reverse(name)), 'class="uf-about"')
 
 
 class DirectionPageTests(TestCase):

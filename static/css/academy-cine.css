@@ -112,51 +112,179 @@
 .motion .a-scroll-cue i::after { animation: a-cue 1.9s ease-in-out infinite; }
 @keyframes a-cue { 0% { opacity: 0; transform: translateY(-4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(46px); } }
 
-/* --- перший екран головної: кінокадр із грою праворуч -------------------- */
+/* --- конструктор курсів на головній (home.html, #konstruktor) --------------
+   Сцена та, що була в героя (constructor.css, .cc-home): фото з дегустації
+   визирає з-за темної картки, знак Академії — у мідному ореолі з «кометою».
+   Поки гра не почалась — темна смуга горіха; почалась — смуга світлішає, і
+   гра стоїть на кремовому тлі, як на /academy/constructor/. */
 
-.cc-home.a-cine { padding-bottom: 112px; }
-.cc-home.a-cine .hero-kicker { color: var(--a-copper-hi); }
-.cc-home.a-cine .hero-kicker::before { background: var(--a-foil); }
-.cc-home.a-cine h1 { color: var(--cream); font-size: clamp(40px, 5vw, 72px); line-height: 1.02; }
-.cc-home.a-cine h1 em { color: inherit; }
-.cc-home.a-cine .hero-shelf::after { background: var(--a-foil); }
-.cc-home.a-cine .hero-lead { color: rgba(250, 246, 239, .86); }
-.cc-home.a-cine .hero-actions { margin-bottom: 0; }
-/* Фото дегустації в сцені зайве: кадр і так на весь екран. Знак Академії —
-   у мідному ореолі з «кометою», як логотип Центру. */
-.cc-home.a-cine .cc-home-photo { display: none; }
+.cc-home.a-game { min-height: 0; padding: 104px 0; }
+.a-game:not(.is-playing) {
+  color: rgba(250, 246, 239, .8);
+  background:
+    radial-gradient(900px 560px at 92% 10%, rgba(201, 143, 87, .18), transparent 60%),
+    linear-gradient(180deg, var(--a-brown) 0%, var(--a-night) 100%);
+}
+.a-game:not(.is-playing) h2 { color: var(--cream); }
+.a-game:not(.is-playing) .section-kicker { color: var(--a-copper-hi); }
+.a-game:not(.is-playing) .hero-lead { color: rgba(250, 246, 239, .8); }
+.a-game h2 { margin: 0 0 20px; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.08; letter-spacing: -.02em; }
+.a-game h2 .a-foil-text { display: inline-block; }
+.a-game-note { margin: 0; font-size: var(--small); letter-spacing: .02em; color: var(--a-copper-hi); }
+.a-game .cc-start { box-shadow: 0 40px 90px rgba(0, 0, 0, .45), 0 0 0 1px rgba(231, 185, 138, .22); }
+.a-game .cc-home-photo { filter: saturate(.9) brightness(.9); }
 .a-halo { display: none; }
 @media (min-width: 861px) {
-  .cc-home.a-cine .cc-home-play { --peek: 210px; }
-  .cc-home.a-cine .cc-home-seal {
-    left: 10px; top: 8px; width: 150px; height: 150px; padding: 16px;
-    border: 0; box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 0 10px rgba(250, 246, 239, .08);
-  }
-  .cc-home.a-cine .a-halo {
-    display: block; position: absolute; z-index: 1; left: -10px; top: -12px; width: 190px; height: 190px;
+  .cc-home.a-game { padding: 120px 0 104px; }
+  .a-game .cc-home-seal { box-shadow: 0 24px 60px rgba(0, 0, 0, .45), 0 0 0 8px rgba(250, 246, 239, .08); }
+  .a-game .a-halo {
+    display: block; position: absolute; z-index: 1; left: -52px; top: -44px; width: 164px; height: 164px;
     border-radius: 50%; pointer-events: none; border: 1px solid rgba(231, 185, 138, .3);
     background: conic-gradient(from 0deg, transparent 0 6%, #f5d9b8 14%, transparent 24% 52%, rgba(214, 160, 106, .85) 60%, transparent 70%);
     -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
     mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
   }
-  .cc-home.a-cine .a-halo::before {
-    content: ""; position: absolute; inset: -40%; border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(231, 185, 138, .3), transparent);
-  }
-  .motion .cc-home.a-cine .a-halo { animation: a-orbit 9s linear infinite; }
-}
-/* На вузькій сцені бирка «Ваш профіль» наїжджає на знак — ховаємо її. */
-@media (min-width: 861px) and (max-width: 1180px) {
-  .cc-home.a-cine .cc-start-art .cc-label { display: none; }
+  .motion .a-game .a-halo { animation: a-orbit 9s linear infinite; }
 }
 @keyframes a-orbit { to { transform: rotate(360deg); } }
-/* Картка гри на темному кадрі — з мідним обідком і глибокою тінню. */
-.cc-home.a-cine .cc-start { box-shadow: 0 40px 90px rgba(0, 0, 0, .5), 0 0 0 1px rgba(231, 185, 138, .22); }
+.a-game.is-playing { padding: 64px 0; background: var(--cream); }
+.a-game.is-playing .a-halo { display: none; }
 
-/* Гра почалась — кадр гасне, і гра стоїть на звичайному світлому тлі. */
-.cc-home.a-cine.is-playing { background: var(--cream); color: var(--ink); padding-bottom: 48px; }
-.cc-home.a-cine.is-playing::before,
-.cc-home.a-cine.is-playing :is(.a-cine-bg, .a-cine-dust, .a-scroll-cue, .a-halo) { display: none; }
+/* --- перший екран головної — на всю висоту вікна -------------------------- */
+
+.a-cine-home { min-height: clamp(600px, calc(100svh - 116px), 900px); }
+.a-cine-home h1 { max-width: none; font-size: clamp(44px, 6vw, 92px); }
+.a-cine-home h1 .a-foil-text { display: block; width: fit-content; }
+.a-cine-home .a-cine-page-row { padding-bottom: 128px; }
+
+/* --- «Хто ми»: фото з заняття під заголовком -------------------------------- */
+
+.who-photo { position: relative; margin: 36px 0 0; max-width: 440px; }
+.who-photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.who-photo::before {
+  content: ""; position: absolute; z-index: -1; inset: 18px -18px -18px 18px;
+  border: 1px solid rgba(166, 124, 82, .5); border-radius: var(--radius-lg);
+}
+.who-photo figcaption {
+  position: absolute; left: 18px; bottom: 18px; padding: 7px 14px; border-radius: var(--radius-pill);
+  background: rgba(36, 23, 15, .78); color: var(--cream); font-size: 13.5px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.who-head { position: sticky; top: 120px; }
+
+/* --- «Сировина → напій» у кольорі напою (home.html, data-compare) ----------
+   Розмітка й скрипт — як у UFIC (center.js); відтінки пар — у шаблоні з
+   services.COMPARE. Продукт знизу, сировина зверху, обрізана по --pos. */
+
+@property --tone { syntax: "<color>"; inherits: true; initial-value: #8a5418; }
+@property --tone-hi { syntax: "<color>"; inherits: true; initial-value: #b97a2a; }
+@property --tone-lo { syntax: "<color>"; inherits: true; initial-value: #46280a; }
+
+.a-juicy {
+  position: relative; overflow: hidden; padding: 112px 0; color: #fff;
+  background:
+    radial-gradient(900px 620px at 82% 18%, rgba(255, 255, 255, .14), transparent 60%),
+    linear-gradient(150deg, var(--tone-hi) 0%, var(--tone) 52%, var(--tone-lo) 100%);
+  transition: --tone .9s ease, --tone-hi .9s ease, --tone-lo .9s ease;
+}
+.a-juicy h2 { margin: 0 0 18px; color: #fff; font-size: var(--h2); line-height: 1.1; }
+.a-juicy .section-kicker { color: rgba(255, 255, 255, .92); }
+.a-juicy .section-lead { margin: 0; color: rgba(255, 255, 255, .86); }
+.u-juicy-word {
+  position: absolute; left: -.04em; bottom: -.2em; z-index: 0; pointer-events: none;
+  font-family: var(--font-head); font-size: clamp(120px, 19vw, 300px); font-weight: 500; line-height: 1; letter-spacing: -.04em; white-space: nowrap;
+  color: rgba(255, 255, 255, .08); transition: opacity .25s, transform .5s var(--a-ease);
+}
+.u-juicy-word.is-swapping { opacity: 0; transform: translateY(12%); }
+.u-compare-grid { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+.u-compare-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.a-chip {
+  padding: 9px 18px; border: 1px solid rgba(255, 255, 255, .4); border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, .12); color: #fff; font: inherit; font-size: 15px; cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s;
+}
+.a-chip:hover { border-color: #fff; }
+.a-chip[aria-pressed="true"] { border-color: #fff; background: #fff; color: var(--tone); }
+.u-compare-note { margin: 18px 0 0; font-size: 14px; color: rgba(255, 255, 255, .7); }
+.u-compare {
+  position: relative; aspect-ratio: 4 / 3; overflow: hidden; user-select: none;
+  border-radius: var(--radius-lg); background: var(--a-night); box-shadow: 0 40px 90px rgba(0, 0, 0, .35);
+}
+.u-compare-pair { position: absolute; inset: 0; margin: 0; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
+.u-compare-pair.is-on { opacity: 1; visibility: visible; }
+.u-compare-pair img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.u-compare-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.u-compare-tag {
+  position: absolute; z-index: 1; top: 18px; left: 18px; padding: 7px 14px; border-radius: var(--radius-pill);
+  background: rgba(23, 15, 10, .78); color: #fff; font-size: 14px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+/* Підписи по діагоналі: сировина вгорі ліворуч, напій унизу праворуч. */
+.u-compare-tag-after { top: auto; left: auto; right: 18px; bottom: 18px; background: var(--a-foil); color: var(--a-brown); }
+.u-compare-handle {
+  position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px;
+  background: #fff; box-shadow: 0 0 14px rgba(0, 0, 0, .35); pointer-events: none;
+}
+.u-compare-handle i {
+  position: absolute; top: 50%; left: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
+  border-radius: 50%; background: #fff; box-shadow: var(--shadow-lg);
+}
+.u-compare-handle i::before, .u-compare-handle i::after {
+  content: ""; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -5px;
+  border-left: 2.5px solid var(--copper); border-bottom: 2.5px solid var(--copper);
+}
+.u-compare-handle i::before { left: 15px; transform: rotate(45deg); }
+.u-compare-handle i::after { right: 15px; transform: rotate(-135deg); }
+.u-compare:has(.u-compare-range:focus-visible) .u-compare-handle i { outline: 3px solid var(--a-copper-hi); outline-offset: 3px; }
+.u-compare-range {
+  position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0;
+  opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; background: none;
+}
+.u-compare-range::-webkit-slider-thumb { -webkit-appearance: none; width: 64px; height: 100vh; }
+.u-compare-range::-moz-range-thumb { width: 64px; height: 100vh; border: 0; }
+
+/* --- етапи історією (includes/path.html, data-story) ------------------------
+   Фото закріплене ліворуч і «наливається» новим знизу, коли догортаєш до
+   наступного етапу; етапи праворуч — по одному на екран. */
+
+.u-story-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: start; }
+.u-story-media { position: sticky; top: 120px; z-index: 2; }
+.u-story-frame {
+  position: relative; overflow: hidden; height: min(600px, calc(100vh - 180px));
+  border-radius: var(--radius-lg); background: var(--a-night);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .4), 0 0 0 1px rgba(231, 185, 138, .18);
+}
+.u-story-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transform: scale(1.08); clip-path: inset(100% 0 0 0);
+  transition: opacity .6s, transform 1.4s var(--a-ease), clip-path .9s cubic-bezier(.6, 0, .2, 1);
+}
+.u-story-img.is-on { opacity: 1; transform: none; clip-path: inset(0); }
+.u-story-count {
+  position: absolute; left: 20px; bottom: 22px; padding: 6px 16px; border-radius: var(--radius-pill);
+  background: rgba(23, 15, 10, .8); color: var(--cream); font-size: 15px; letter-spacing: .1em;
+}
+.u-story-count b { font-size: 22px; color: var(--a-copper-hi); }
+.u-story-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .15); }
+.u-story-bar i { display: block; height: 100%; background: var(--a-foil); transform: scaleX(.17); transform-origin: left center; transition: transform .6s var(--a-ease); }
+.u-story-steps { list-style: none; margin: 0; padding: 0; }
+.u-story-step {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; min-height: 56vh;
+  padding: 24px 0 24px 32px; border-left: 2px solid rgba(231, 185, 138, .16);
+  transition: opacity .5s, border-color .5s;
+}
+.js .u-story-step { opacity: .32; }
+.js .u-story-step.is-active { opacity: 1; border-left-color: #d6a06a; }
+.u-story-no {
+  font-family: var(--font-head); font-variant-numeric: lining-nums; font-size: 56px; line-height: 1; color: var(--a-copper-hi);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .u-story-no { background: var(--a-foil-v); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.u-story-step h3 { margin: 0; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.1; color: var(--cream); }
+.u-story-step p { margin: 0; max-width: 26em; font-size: 19px; line-height: 1.6; color: rgba(250, 246, 239, .76); }
+.u-story-step .path-link { margin-top: 6px; color: var(--a-copper-hi); }
+.u-story-grid + .path-note { margin-top: 48px; }
 
 /* --- кінокадр сторінки (core/includes/cine_intro.html) ------------------- */
 
@@ -293,11 +421,17 @@ body:has(.a-thread-scope) .uf-footer { margin-top: 0; }
   .a-numbers-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  .cc-home.a-cine { padding-bottom: 56px; }
-  .cc-home.a-cine::before {
-    background: linear-gradient(180deg, rgba(23, 15, 10, .9) 0%, rgba(23, 15, 10, .82) 50%, rgba(23, 15, 10, .9) 80%, var(--a-brown) 100%);
-  }
-  .cc-home.a-cine .cc-home-seal { display: none; }
+  .cc-home.a-game, .a-juicy { padding: 72px 0; }
+  .u-compare-grid { grid-template-columns: 1fr; gap: 32px; }
+  .who-head { position: static; }
+  .who-photo { max-width: 100%; margin-top: 24px; }
+  .who-photo img { aspect-ratio: 4 / 3; }
+  .who-photo::before { display: none; }
+  .u-story-grid { grid-template-columns: 1fr; gap: 0; }
+  .u-story-media { top: 64px; margin: 0 calc(var(--gutter, 20px) * -1); padding: 0 var(--gutter, 20px) 12px; background: var(--a-brown); }
+  .u-story-frame { height: 36vh; }
+  .u-story-step { min-height: 48vh; }
+  .u-story-no { font-size: 40px; }
   section.a-band { padding: 72px 0; }
   .a-thread-scope .project-band .consult-grid { padding: 72px 0; }
 }
@@ -311,6 +445,7 @@ body:has(.a-thread-scope) .uf-footer { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .a-cine-bg img { animation: none; translate: none; }
+  .u-compare-pair, .u-story-img, .u-story-step, .u-story-bar i { transition: none; }
 }
 
 /* Полиця випускників (core/includes/graduates_shelf.html) — світлий розділ

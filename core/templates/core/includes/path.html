@@ -1,16 +1,30 @@
-{% comment %}
-Від ідеї до виробництва — шість етапів (`core.services.PATH`). Етап, за який
-відповідає один напрям, веде на його сторінку. Під етапами — головне:
-можна взяти весь проєкт або один етап.
+{% load static %}{% comment %}
+Від ідеї до виробництва — шість етапів (`core.services.PATH`) історією, як на
+UFIC: фото ліворуч закріплене й «наливається» новим, коли людина догортає до
+наступного етапу праворуч (static/js/center.js, `data-story`; класи u-story-*
+скрипт шукає сам). Етап, за який відповідає один напрям, веде на його
+сторінку. Без скрипта видно перше фото й усі етапи списком. Під етапами —
+головне: можна взяти весь проєкт або один етап.
 {% endcomment %}
-<ol class="path-steps">
-    {% for step in path %}
-    <li class="path-step" data-reveal>
-        <span class="path-num" aria-hidden="true">{{ step.num|stringformat:"02d" }}</span>
-        <h3>{{ step.title }}</h3>
-        <p>{{ step.text }}</p>
-        {% if step.url %}<a class="path-link" href="{{ step.url }}">{{ step.brand }} <span aria-hidden="true">→</span></a>{% endif %}
-    </li>
-    {% endfor %}
-</ol>
+<div class="u-story-grid" data-story>
+    <div class="u-story-media">
+        <div class="u-story-frame">
+            {% for step in path %}
+            <img class="u-story-img{% if forloop.first %} is-on{% endif %}" src="{% static 'img/'|add:step.image %}" alt="{{ step.alt }}" loading="lazy">
+            {% endfor %}
+            <span class="u-story-count" aria-hidden="true"><b data-story-no>01</b> / {{ path|length|stringformat:"02d" }}</span>
+            <span class="u-story-bar" aria-hidden="true"><i data-story-bar></i></span>
+        </div>
+    </div>
+    <ol class="u-story-steps">
+        {% for step in path %}
+        <li class="u-story-step{% if forloop.first %} is-active{% endif %}" data-story-step>
+            <span class="u-story-no">{{ step.num|stringformat:"02d" }}</span>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.text }}</p>
+            {% if step.url %}<a class="path-link" href="{{ step.url }}">{{ step.brand }} <span aria-hidden="true">→</span></a>{% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+</div>
 <p class="path-note" data-reveal><svg class="ic" aria-hidden="true"><use href="#ic-checklist"></use></svg>{{ path_note }}</p>

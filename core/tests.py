@@ -32,10 +32,12 @@ class ConstructorPageTests(TestCase):
         self.assertEqual(scripts, sorted(scripts))
         self.assertContains(page, 'id="cc-catalog"')
 
-    def test_home_starts_with_the_constructor(self):
-        # Віджет стоїть у героя головної — перед усім іншим, що є на сторінці.
+    def test_home_has_the_constructor_after_education(self):
+        # Віджет стоїть у розділі навчання головної: одразу за освітою й
+        # перед курсами («не знаєте, з якого курсу почати?»).
         html = self.client.get(reverse('core:home')).content.decode()
-        self.assertLess(html.index('id="cc-app"'), html.index('id="khto-my"'))
+        self.assertLess(html.index('id="osvita"'), html.index('id="cc-app"'))
+        self.assertLess(html.index('id="cc-app"'), html.index('Що ще можна вивчити'))
         for part in ('js/constructor.js', 'id="cc-catalog"', 'id="zapys"',
                      f'action="{self.url}"'):
             self.assertIn(part, html)

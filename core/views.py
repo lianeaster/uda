@@ -70,10 +70,10 @@ def tasks():
 def path():
     """Шість етапів від ідеї до виробництва; етап, за який відповідає один
     напрям, веде на його сторінку."""
-    return [{'num': i, 'title': title, 'text': text,
+    return [{'num': i, 'title': title, 'text': text, 'image': image, 'alt': alt,
              'url': service_url(slug) if slug else '',
              'brand': services.DIRECTIONS_BY_SLUG[slug]['brand'] if slug else ''}
-            for i, (title, text, slug) in enumerate(services.PATH, 1)]
+            for i, (title, text, slug, image, alt) in enumerate(services.PATH, 1)]
 
 
 def packages(codes=None):
@@ -148,6 +148,7 @@ class HomeView(ProjectFormMixin, View):
             'tasks': tasks(),
             'path': path(),
             'path_note': services.PATH_NOTE,
+            'compare': services.COMPARE,
             # Смуга великих цифр під першим екраном — рахуємо з даних, а не пишемо.
             'numbers': [
                 (len(services.DIRECTIONS), 'напрямів — від консалтингу до освіти'),

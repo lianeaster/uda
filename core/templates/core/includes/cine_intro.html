@@ -6,9 +6,10 @@
 Параметри: photo, kicker, title_before, foil, title_after, lead; необов'язкові —
 motto, tag (пігулка над підписом), crumb_url і crumb_label (хлібні крихти),
 primary_url / primary_label і secondary_url / secondary_label (кнопки),
-next (якір для «Гортайте»), pos (object-position кадру).
+next (якір для «Гортайте»), pos (object-position кадру), home (кадр на всю
+висоту вікна — перший екран головної).
 {% endcomment %}
-<section class="a-cine a-cine-page" data-cine{% if pos %} style="--cine-pos: {{ pos }}"{% endif %}>
+<section class="a-cine a-cine-page{% if home %} a-cine-home{% endif %}" data-cine{% if pos %} style="--cine-pos: {{ pos }}"{% endif %}>
     <div class="a-cine-bg" aria-hidden="true">
         <img src="{% static 'img/photo/cine/'|add:photo|add:'-1400.jpg' %}"
              srcset="{% static 'img/photo/cine/'|add:photo|add:'-1400.jpg' %} 1400w, {% static 'img/photo/cine/'|add:photo|add:'-2400.jpg' %} 2400w"

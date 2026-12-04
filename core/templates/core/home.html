@@ -4,52 +4,17 @@
 {% block content %}
 
 {% comment %}
-Перший екран — кінокадр, як у UFIC, але у фарбах Академії: мідний куб на весь
-екран, поверх — темний горіх, що тане праворуч, і мідні іскри. Ліворуч
-заголовок («індустрії напоїв» — мідною фольгою), праворуч — гра-конструктор:
-знак Академії в мідному ореолі й картка, на якій, мов на полиці, стоїть
-пляшка з рецептом курсу. Коли гра починається, кадр гасне (academy-cine.css).
-Від цифр і до заявки внизу сторінку прошиває мідна нитка.
+Головна — кінокадр, як у UFIC, але у фарбах Академії. Порядок блоків —
+від «хто ми й що вміємо» до «як почати»: перший екран і цифри, хто ми,
+сировина → напій, напрями, завдання, етапи історією, далі освіта з
+конструктором курсів, курси, лектори, відгуки й полиця випускників, партнери,
+новини і форма проєкту. Світлі й темні смуги чергуються; від цифр і до заявки
+сторінку прошиває мідна нитка.
 {% endcomment %}
 <link rel="stylesheet" href="{% static 'css/constructor.css' %}">
 <link rel="stylesheet" href="{% static 'css/services.css' %}">
 <link rel="stylesheet" href="{% static 'css/academy-cine.css' %}">
-<section class="hero cc cc-home a-cine" data-cine style="--cine-pos: 60% 50%">
-    <div class="a-cine-bg" aria-hidden="true">
-        <img src="{% static 'img/photo/cine/still-1400.jpg' %}"
-             srcset="{% static 'img/photo/cine/still-1400.jpg' %} 1400w, {% static 'img/photo/cine/still-2400.jpg' %} 2400w"
-             sizes="100vw" alt="" width="2400" height="1500" fetchpriority="high">
-    </div>
-    <div class="a-cine-dust" aria-hidden="true" data-dust></div>
-
-    <div class="container hero-split">
-        <div class="cc-home-text" id="cc-intro" data-reveal>
-            <span class="hero-kicker">Центр професійних компетенцій</span>
-            {# На широкому екрані кожен span — свій рядок; останній стоїть «на полиці». #}
-            <h1><span>Створюємо майбутнє</span> <em><span class="a-foil-text">індустрії</span> <span><span class="hero-shelf a-foil-text">напоїв</span></span></em></h1>
-            <p class="hero-lead">Об'єднуємо освіту, науку, технології, інженерію та підприємницький досвід. Допомагаємо створювати нові продукти, проєктувати виробництва, впроваджувати технологічні рішення та розвивати бізнес у сфері напоїв.</p>
-            <p class="hero-motto">{{ motto }}</p>
-            <div class="hero-actions">
-                <a class="btn a-btn-foil" href="#proekt">Обговорити проєкт</a>
-                <a class="btn a-btn-ghost" href="#napryamy">Напрями діяльності</a>
-            </div>
-        </div>
-        <div class="cc-home-play" data-reveal>
-            <span class="a-halo" aria-hidden="true"></span>
-            <img class="cc-home-seal" src="{% static 'img/brand/logo.png' %}" alt="" width="124" height="124">
-            <noscript>
-                <a class="btn btn-primary btn-lg" href="{% url 'core:lecturers' %}#zayavka">Підібрати курс із менеджером</a>
-            </noscript>
-            {# Усі екрани гри малює static/js/constructor.js — той самий, що й на /academy/constructor/. #}
-            <div class="cc-app" id="cc-app" data-courses-url="{% url 'core:courses' %}" data-title="Зберіть свій курс за хвилину"></div>
-        </div>
-    </div>
-    <div class="container">
-        {% include "core/includes/constructor_enroll.html" %}
-    </div>
-    <a class="a-scroll-cue" href="#chysla"><span>Гортайте</span><i aria-hidden="true"></i></a>
-</section>
-{% include "core/includes/constructor_scripts.html" %}
+{% include "core/includes/cine_intro.html" with photo="still" pos="62% 50%" home=True kicker="Центр професійних компетенцій" title_before="Створюємо майбутнє " foil="індустрії напоїв" title_after="" lead="Об'єднуємо освіту, науку, технології, інженерію та підприємницький досвід. Допомагаємо створювати нові продукти, проєктувати виробництва, впроваджувати технологічні рішення та розвивати бізнес у сфері напоїв." motto=motto primary_url="#proekt" primary_label="Обговорити проєкт" secondary_url="#konstruktor" secondary_label="Зібрати свій курс" next="chysla" %}
 
 <div class="a-thread-scope" data-thread>
 {% include "core/includes/thread.html" %}
@@ -70,13 +35,59 @@
         <div class="who-head" data-reveal>
             <span class="section-kicker">Хто ми</span>
             <h2>{{ about.title }}</h2>
+            <figure class="who-photo">
+                <img src="{% static 'img/lecturers/ivan-bachurin/2.jpg' %}" alt="Дегустація на занятті Академії: технолог оцінює дистилят біля дубових бочок" loading="lazy" width="640" height="640">
+                <figcaption>Заняття в Академії</figcaption>
+            </figure>
         </div>
         <div class="who-text" data-reveal>
+            <p class="who-promise">{{ about.promise }}</p>
             {% for paragraph in about.text|slice:":3" %}<p>{{ paragraph }}</p>{% endfor %}
             <p class="who-clients-label">Працюємо з</p>
             <ul class="who-clients" role="list">{% for client in about.clients %}<li>{{ client }}</li>{% endfor %}</ul>
             <p class="who-goal">{{ about.goal }}</p>
             <a class="btn btn-ghost" href="{% url 'core:about' %}">Місія, бачення й цінності →</a>
+        </div>
+    </div>
+</section>
+
+{% comment %}
+«Сировина → напій», як «томати й гарбузи» в UFIC: продукт знизу, сировина
+зверху, повзунок відкриває одне з-під іншого (static/js/center.js,
+`data-compare`). Тло фарбується в колір напою обраної пари (`data-tone`,
+відтінки — `services.COMPARE`), за кадром велетенським написом — назва
+сировини. Без скрипта — перша пара навпіл.
+{% endcomment %}
+<style>{% for pair in compare %}.a-juicy[data-tone="{{ pair.slug }}"] { --tone: {{ pair.tone.0 }}; --tone-hi: {{ pair.tone.1 }}; --tone-lo: {{ pair.tone.2 }}; }{% endfor %}</style>
+<section class="a-juicy" id="syrovyna" data-tone="{{ compare.0.slug }}">
+    <span class="u-juicy-word" aria-hidden="true" data-juicy-word>{{ compare.0.raw }}</span>
+    <div class="container u-compare-grid">
+        <div data-reveal>
+            <span class="section-kicker">Сировина → напій</span>
+            <h2>Що може стати з вашої сировини</h2>
+            <p class="section-lead">Потягніть повзунок. Між урожаєм і пляшкою — рецептура, технологія, обладнання й люди, які вміють з ними працювати. З усім цим ми допомагаємо.</p>
+            <div class="u-compare-tabs" role="group" aria-label="Оберіть сировину" data-compare-tabs hidden>
+                {% for pair in compare %}
+                <button type="button" class="a-chip" data-pair="{{ pair.slug }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ pair.raw }}</button>
+                {% endfor %}
+            </div>
+            <p class="u-compare-note">Фото — ілюстрації, а не продукти Академії.</p>
+        </div>
+        <div class="u-compare" data-compare data-reveal style="--pos: 50%">
+            {% for pair in compare %}
+            <figure class="u-compare-pair{% if forloop.first %} is-on{% endif %}" data-pair="{{ pair.slug }}">
+                <img src="{% static 'img/photo/compare/product-'|add:pair.slug|add:'.jpg' %}" alt="{{ pair.product }}" width="1600" height="1200" loading="lazy">
+                <div class="u-compare-before">
+                    <img src="{% static 'img/photo/compare/raw-'|add:pair.slug|add:'.jpg' %}" alt="{{ pair.raw }}" width="1600" height="1200" loading="lazy">
+                </div>
+                <figcaption>
+                    <span class="u-compare-tag">Сировина · <b>{{ pair.raw }}</b></span>
+                    <span class="u-compare-tag u-compare-tag-after">Напій · <b>{{ pair.product }}</b></span>
+                </figcaption>
+            </figure>
+            {% endfor %}
+            <span class="u-compare-handle" aria-hidden="true"><i></i></span>
+            <input class="u-compare-range" type="range" min="0" max="100" value="50" aria-label="Сировина чи напій: потягніть" data-compare-range>
         </div>
     </div>
 </section>
@@ -147,6 +158,38 @@
             </div>
         </div>
         <p class="fine-print" data-reveal>Членам Асоціації крафтових дистилерів України та випускникам Академії — знижка 20%.</p>
+    </div>
+</section>
+
+{% comment %}
+Конструктор курсів — одразу за освітою: «не знаєте, який курс обрати — зберіть
+свій». Сцена та сама, що була в героя: фото з дегустації визирає з-за темної
+картки, на якій, мов на полиці, стоїть пляшка з рецептом курсу. Гру малює
+static/js/constructor.js (той самий, що й на /academy/constructor/); коли вона
+стартує, клас `is-playing` гасить темну смугу, і гра займає всю ширину на
+світлому тлі.
+{% endcomment %}
+<section class="cc cc-home a-game" id="konstruktor">
+    <div class="container hero-split">
+        <div class="cc-home-text" id="cc-intro" data-reveal>
+            <span class="section-kicker">Конструктор курсів</span>
+            <h2>Не знаєте, з якого курсу <span class="a-foil-text">почати?</span></h2>
+            <p class="hero-lead">Три запитання — і ви бачите програму, складену саме під вас, та готові курси Академії з відсотком, наскільки кожен вам підходить.</p>
+            <p class="a-game-note">Без реєстрації · хвилина часу · ні до чого не зобов'язує</p>
+        </div>
+        <div class="cc-home-play" data-reveal>
+            <img class="cc-home-photo" src="{% static 'img/photo/academy-hero.jpg' %}" alt="" width="1600" height="1067" loading="lazy">
+            <span class="a-halo" aria-hidden="true"></span>
+            <img class="cc-home-seal" src="{% static 'img/brand/logo.png' %}" alt="" width="124" height="124" loading="lazy">
+            <noscript>
+                <a class="btn btn-primary btn-lg" href="{% url 'core:lecturers' %}#zayavka">Підібрати курс із менеджером</a>
+            </noscript>
+            {# Усі екрани гри малює static/js/constructor.js — той самий, що й на /academy/constructor/. #}
+            <div class="cc-app" id="cc-app" data-courses-url="{% url 'core:courses' %}" data-title="Зберіть свій курс за хвилину"></div>
+        </div>
+    </div>
+    <div class="container">
+        {% include "core/includes/constructor_enroll.html" %}
     </div>
 </section>
 
@@ -267,6 +310,7 @@
 
 {% include "core/includes/project_form.html" %}
 </div>
+{% include "core/includes/constructor_scripts.html" %}
 {% endblock %}
 
 {% block scripts %}<script src="{% static 'js/center.js' %}"></script>{% endblock %}
