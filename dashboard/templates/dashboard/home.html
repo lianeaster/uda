@@ -167,6 +167,23 @@
 
         {% if user.can_manage_users %}
         <section class="tile-group">
+            <h2 class="tile-group-title">Сайт Академії</h2>
+            <div class="tile-group-list">
+                <a class="tile" href="{% url 'news_manage:list' %}">
+                    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-news"></use></svg></span>
+                    <div class="tile-body">
+                        <h3>Новини</h3>
+                        <p class="tile-meta">у стрічці на сайті</p>
+                        {% if news_drafts %}
+                            <p class="tile-news">Чернеток: {{ news_drafts }}</p>
+                        {% endif %}
+                    </div>
+                    <p class="tile-count"><strong>{{ news_in_feed }}</strong> / {{ news_feed_size }}</p>
+                </a>
+            </div>
+        </section>
+
+        <section class="tile-group">
             <h2 class="tile-group-title">Магазин мерча</h2>
             <div class="tile-group-list">
                 <a class="tile" href="{% url 'shop_manage:order_list' %}">

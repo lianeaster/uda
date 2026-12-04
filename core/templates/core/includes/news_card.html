@@ -1,0 +1,14 @@
+{% comment %}
+Картка новини в стрічці. Фото — обкладинка або перше з тексту; без жодного —
+плашка з назвою Академії, щоб ряд карток не «провалювався».
+{% endcomment %}
+<a class="news-item" data-reveal href="{{ item.get_absolute_url }}">
+    {% if item.image_url %}
+    <img src="{{ item.image_url }}" alt="" loading="lazy" width="640" height="360">
+    {% else %}
+    <span class="news-item-blank" aria-hidden="true">Академія дистиляції</span>
+    {% endif %}
+    <time class="news-item-date" datetime="{{ item.published_at|date:'c' }}">{{ item.published_at|date:"j E Y" }}</time>
+    <h3>{{ item.title }}</h3>
+    <p>{{ item.excerpt }}</p>
+</a>

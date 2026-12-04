@@ -25,6 +25,8 @@ urlpatterns = [
     path('accounting/', include('accounting.urls')),
     # Керування магазином поки живе на платформі; потім — у своїй адмінці.
     path('shop/', include('shop.backoffice_urls')),
+    # Новини сайту Академії пишуть тут же, на платформі.
+    path('academy-news/', include('core.newsroom_urls')),
 ]
 
 # Фото карток лежать у MEDIA_ROOT. На проді їх віддає веб-сервер, у DEBUG —

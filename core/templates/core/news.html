@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+{% if preview %}
+<div class="news-preview-bar" role="status">Попередній перегляд — так новина виглядатиме на сайті. Тут нічого не збережено; закрийте вкладку, щоб повернутися до редактора.</div>
+{% endif %}
+
+<article class="news-article">
+    <div class="container">
+        <header class="news-head">
+            <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'core:home' %}">Академія</a> <span aria-hidden="true">›</span> Новини</nav>
+            <time class="news-date" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j E Y" }}</time>
+            <h1>{{ post.title|default:"Без назви" }}</h1>
+            {% if post.summary %}<p class="news-lead">{{ post.summary }}</p>{% endif %}
+        </header>
+        {% if post.cover %}
+        <img class="news-cover" src="{{ post.cover.url }}" alt="" width="1200" height="675">
+        {% endif %}
+        {# Текст очищено при збереженні (core/richtext.py) — тому |safe. #}
+        <div class="news-body">{{ post.body|safe }}</div>
+    </div>
+</article>
+
+{% if others %}
+<section class="page-section news-more">
+    <div class="container">
+        <h2 data-reveal>Ще новини</h2>
+        <div class="grid-cards cols-280">
+            {% for item in others %}{% include "core/includes/news_card.html" %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

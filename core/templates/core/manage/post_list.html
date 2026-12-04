@@ -1,0 +1,53 @@
+{% extends "platform_base.html" %}
+{% block title %}Новини Академії{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-header page-header-row">
+        <div>
+            <h1>Новини Академії</h1>
+            <p class="muted">У стрічці на сайті Академії дистиляції — {{ feed_size }} найсвіжіші опубліковані. Старші зі стрічки сходять самі, але за посиланням відкриваються.</p>
+        </div>
+        <div class="page-header-actions">
+            <a href="{% url 'core:home' %}#novyny" class="btn btn-secondary" target="_blank" rel="noopener">Стрічка на сайті ↗</a>
+            <a href="{% url 'news_manage:add' %}" class="btn">+ Нова новина</a>
+        </div>
+    </div>
+
+    <div class="table-card">
+    <table data-table>
+        <thead>
+            <tr>
+                <th data-sort="false" data-filter="none"></th>
+                <th data-filter="none">Назва</th>
+                <th>Стан</th>
+                <th data-filter="none">Дата публікації</th>
+                <th>Автор</th>
+                <th data-sort="false" data-filter="none"></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for post in posts %}
+            <tr>
+                <td>{% if post.image_url %}<img class="product-thumb" src="{{ post.image_url }}" alt="" width="56" height="56">{% endif %}</td>
+                <td><a href="{% url 'news_manage:edit' post.pk %}">{{ post.title }}</a></td>
+                <td>
+                    {% if post.status == 'draft' %}<span class="status-dot status-inactive"></span>чернетка
+                    {% elif post.is_scheduled %}<span class="status-dot status-pending"></span>заплановано
+                    {% elif post.pk in feed_ids %}<span class="status-dot status-active"></span>у стрічці
+                    {% else %}<span class="status-dot status-muted"></span>поза стрічкою{% endif %}
+                </td>
+                <td data-sort="{{ post.published_at|date:'U'|default:'9999999999' }}">{{ post.published_at|date:"d.m.Y H:i"|default:"—" }}</td>
+                <td>{{ post.author|default:"—" }}</td>
+                <td class="row-actions">
+                    <a href="{% url 'news_manage:edit' post.pk %}">Редагувати</a>
+                    {% if post.status == 'published' and not post.is_scheduled %}<a href="{{ post.get_absolute_url }}" target="_blank" rel="noopener">На сайті</a>{% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr data-empty><td colspan="6" class="muted">Ще немає жодної новини. Поки їх немає, блоку новин на головній Академії не видно.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

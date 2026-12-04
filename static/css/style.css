@@ -2010,6 +2010,39 @@ body.modal-open { overflow: hidden; }
 .news-item:hover img { transform: scale(1.04); }
 .news-item h3 { margin: 20px 24px 8px; font-size: var(--h3); }
 .news-item p { font-size: var(--small); color: var(--ink-muted); margin: 0 24px 24px; line-height: 1.6; }
+.news-item-blank {
+  display: flex; align-items: flex-end; aspect-ratio: 16 / 9; padding: 20px 24px;
+  background: linear-gradient(135deg, var(--accent-900) 0%, var(--copper-dark) 100%);
+  color: var(--copper-light); font-family: var(--font-head); font-size: 20px;
+}
+.news-item-date { display: block; margin: 20px 24px 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--copper-dark); }
+.news-item-date + h3 { margin-top: 8px; }
+
+/* — сторінка новини: вузька колонка тексту, як у статті — */
+.news-preview-bar {
+  position: sticky; top: 0; z-index: 50; padding: 10px 20px; text-align: center;
+  background: var(--contrast); color: #fff; font-size: var(--small);
+}
+.news-article { padding: 48px 0 24px; }
+.news-head, .news-body { max-width: 720px; margin: 0 auto; }
+.news-head h1 { font-size: var(--h2); line-height: 1.15; margin: 10px 0 16px; }
+.news-date { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--copper-dark); }
+.news-lead { font-size: var(--lead); line-height: 1.6; color: var(--ink-soft); font-weight: 300; }
+.news-cover { display: block; width: 100%; max-width: 960px; margin: 32px auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-lg); }
+.news-body { font-size: 18px; line-height: 1.75; color: var(--ink-soft); padding-top: 8px; }
+.news-body > * { margin: 0 0 1.1em; }
+.news-body h2 { font-size: var(--h3); margin-top: 1.6em; color: var(--ink); }
+.news-body h3 { font-size: 21px; margin-top: 1.4em; color: var(--ink); }
+.news-body a { color: var(--copper-dark); text-decoration: underline; text-underline-offset: 3px; }
+.news-body ul, .news-body ol { padding-left: 1.4em; }
+.news-body li + li { margin-top: .35em; }
+.news-body blockquote { border-left: 3px solid var(--copper); padding: 4px 0 4px 22px; font-family: var(--font-head); font-style: italic; font-size: 21px; color: var(--ink); }
+.news-body hr { border: 0; border-top: 1px solid var(--border-strong); margin: 2em 0; }
+.news-body img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 12px; }
+.news-body figure { margin-left: 0; margin-right: 0; }
+.news-body figcaption { font-size: var(--small); color: var(--ink-muted); text-align: center; margin-top: 8px; }
+.news-body iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 12px; }
+.news-more { border-top: 1px solid var(--border); }
 
 /* — consultation band: dark, split, cream form card — */
 .consult-band { background: var(--accent-900); color: var(--neutral-100); margin-top: 56px; }

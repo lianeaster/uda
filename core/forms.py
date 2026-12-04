@@ -1,6 +1,40 @@
-from django import forms
+import io
+import os
+import uuid
 
-from .models import ContactRequest
+from django import forms
+from django.core.files.base import ContentFile
+from PIL import Image, ImageOps
+
+from . import richtext
+from .models import ContactRequest, Post
+
+# Фото з телефона — 4000 px і кілька мегабайтів; сайтові досить 1600.
+MAX_SIDE = 1600
+
+
+def web_image(upload):
+    """Фото, зменшене для сайту, під новим випадковим іменем (без теки).
+
+    Повертає ContentFile; GIF лишається як є, бо зменшення вбило б анімацію.
+    Поворот із EXIF застосовуємо до пікселів: інакше фото з телефона лягло б
+    на бік.
+    """
+    ext = os.path.splitext(upload.name)[1].lower()
+    name = uuid.uuid4().hex[:12]
+    if ext == '.gif':
+        return ContentFile(upload.read(), name=name + '.gif')
+    upload.seek(0)
+    image = ImageOps.exif_transpose(Image.open(upload))
+    image.thumbnail((MAX_SIDE, MAX_SIDE))
+    buffer = io.BytesIO()
+    if image.mode in ('RGBA', 'LA', 'P') and ext == '.png':
+        image.save(buffer, 'PNG', optimize=True)
+        name += '.png'
+    else:
+        image.convert('RGB').save(buffer, 'JPEG', quality=85, optimize=True, progressive=True)
+        name += '.jpg'
+    return ContentFile(buffer.getvalue(), name=name)
 
 
 class ContactRequestForm(forms.ModelForm):
@@ -58,3 +92,42 @@ class ConstructorRequestForm(ContactRequestForm):
         if not self.instance.interest:
             self.instance.interest = 'Конструктор курсів'
         return super().save(commit)
+
+
+class PostForm(forms.ModelForm):
+    """Новина в редакторі: назва зверху, текст на «аркуші», решта — збоку.
+
+    `body` — приховане поле: його заповнює редактор (`static/js/editor.js`)
+    перед відправкою.
+    """
+
+    class Meta:
+        model = Post
+        fields = ['title', 'body', 'cover', 'summary', 'published_at', 'slug']
+        widgets = {
+            'title': forms.TextInput(attrs={'placeholder': 'Назва', 'autocomplete': 'off'}),
+            'body': forms.Textarea(attrs={'hidden': True}),
+            'summary': forms.Textarea(attrs={'rows': 4}),
+            'published_at': forms.DateTimeInput(attrs={'type': 'datetime-local'},
+                                                format='%Y-%m-%dT%H:%M'),
+            'slug': forms.TextInput(attrs={'placeholder': 'з назви'}),
+        }
+
+    def clean_body(self):
+        return richtext.clean_html(self.cleaned_data['body'])
+
+    def clean_slug(self):
+        slug = self.cleaned_data['slug']
+        return slug and richtext.slug_from(slug)
+
+    def save(self, commit=True):
+        cover = self.cleaned_data.get('cover')
+        if cover and 'cover' in self.changed_data:
+            self.instance.cover = web_image(cover)
+        return super().save(commit)
+
+
+class PostImageForm(forms.Form):
+    """Фото, вставлене в текст новини."""
+
+    image = forms.ImageField()

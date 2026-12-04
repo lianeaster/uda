@@ -1239,9 +1239,7 @@ PARTNERS = [
     {'logo': 'partners/jmj-logo.png', 'name': 'Bousinage Oak Alternative'},
 ]
 
-# --- послуги та блог -------------------------------------------------------
-
-SITE = 'https://distillingacademy.com.ua'
+# --- послуги ---------------------------------------------------------------
 
 SERVICES = [
     {'image': 'articles/article-distillery.jpg', 'icon': 'ic-factory',
@@ -1252,17 +1250,6 @@ SERVICES = [
      'title': 'Лабораторія напоїв',
      'text': 'Розробка рецептури під ваш смаковий профіль: від ідеї напою до '
              'готової технології виробництва.'},
-]
-
-NEWS = [
-    {'image': 'articles/konsultatsiyi-vyrobnytstva-dystylyativ.jpg',
-     'url': SITE + '/services/konsultatsiyi-vyrobnytstva-dystylyativ',
-     'title': 'Консультації з виробництва дистилятів',
-     'text': 'Викладачі Академії відповідають на питання виробників — від сировини до фасування.'},
-    {'image': 'articles/craft-distilling.jpg',
-     'url': SITE + '/blog/pidpilnyy-kraft-abo-butlehery-ukrayinsky',
-     'title': 'Підпільний крафт, або бутлегери по-українськи',
-     'text': 'Що насправді означає «craft distillery» і чому легалізація вигідна виробнику.'},
 ]
 
 AUDIENCE = [

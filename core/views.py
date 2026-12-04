@@ -10,6 +10,7 @@ from schedule import programs
 from schedule.pricing import public_prices
 
 from . import content
+from .models import FEED_SIZE, Post
 from .forms import ConstructorRequestForm, ContactRequestForm
 
 
@@ -66,13 +67,34 @@ class HomeView(View):
             'testimonial_videos': content.TESTIMONIAL_VIDEOS,
             'services': content.SERVICES,
             'partners': content.PARTNERS,
-            'news': content.NEWS,
+            # Стрічка — три найсвіжіші новини; старші сходять самі.
+            'news': Post.objects.feed(),
             # Герой головної — конструктор курсів; заявку з нього приймає
             # ConstructorView, тут лише форма й картки.
             'catalog': constructor_catalog(),
             'prices': public_prices(),
             'form': ConstructorRequestForm(),
             'graduates': graduate_photos(),
+        })
+
+
+class NewsView(View):
+    """Сторінка новини. Відкривається, доки новина опублікована, — і тоді,
+    коли зі стрічки на головній вона вже зійшла."""
+
+    template_name = 'core/news.html'
+
+    def get(self, request, slug):
+        post = Post.objects.published().filter(slug=slug).first()
+        if post is None:
+            raise Http404
+        return render(request, self.template_name, {
+            'post': post,
+            'page_title': f'{post.title} — Українська Академія Дистиляції',
+            'page_description': post.excerpt,
+            # У прев'ю посилання — лише своє фото: base.html дописує до нього домен.
+            'page_image': post.image_url if post.image_url.startswith('/') else '',
+            'others': Post.objects.published().exclude(pk=post.pk)[:FEED_SIZE - 1],
         })
 
 

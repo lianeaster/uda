@@ -6,6 +6,7 @@ from django.views.generic import TemplateView
 from accounting import payroll
 from accounts.mixins import UserManagementRequiredMixin
 from accounts.models import User
+from core.models import FEED_SIZE, Post
 from schedule.models import Course, Enrollment, Group, ScheduleEntry, Subject
 from shop.models import Order, Product
 from tasks.models import Task
@@ -46,6 +47,10 @@ class DashboardView(LoginRequiredMixin, View):
                 'orders_to_ship': Order.objects.filter(status=Order.Status.PAID).count(),
                 'products_published': Product.objects.published().count(),
                 'products_total': Product.objects.count(),
+                # Новини Академії: скільки зараз у стрічці й скільки лежить у чернетках.
+                'news_in_feed': Post.objects.feed().count(),
+                'news_drafts': Post.objects.filter(status=Post.Status.DRAFT).count(),
+                'news_feed_size': FEED_SIZE,
             })
 
         if user.is_student and not (user.can_manage_users or user.is_teacher):

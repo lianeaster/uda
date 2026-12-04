@@ -224,24 +224,18 @@
     </div>
 </section>
 
-<section class="page-section">
+{% if news %}
+<section class="page-section" id="novyny">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Новини</span>
-            <h2 data-reveal>Новини галузі</h2>
+            <h2 data-reveal>Що нового в Академії</h2>
         </div>
+        {# Не більше трьох найсвіжіших (core.models.FEED_SIZE); пишуть їх на платформі. #}
         <div class="grid-cards cols-280">
-            {% for item in news %}
-            <a class="news-item" data-reveal href="{{ item.url }}" target="_blank" rel="noopener">
-                <img src="{% static 'img/'|add:item.image %}" alt="{{ item.title }}" loading="lazy" width="640" height="360">
-                <h3>{{ item.title }}</h3>
-                <p>{{ item.text }}</p>
-            </a>
-            {% endfor %}
-        </div>
-        <div style="text-align: center; margin-top: 32px;" data-reveal>
-            <a class="btn btn-ghost" href="https://distillingacademy.com.ua/blog" target="_blank" rel="noopener">Весь блог →</a>
+            {% for item in news %}{% include "core/includes/news_card.html" %}{% endfor %}
         </div>
     </div>
 </section>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,155 @@
+{% extends "platform_base.html" %}
+{% load static %}
+{% block title %}{% if post.pk %}{{ post.title }}{% else %}Нова новина{% endif %} — новини Академії{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/editor.css' %}">
+
+{# Значки панелі — Lucide (ISC). #}
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="ed-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="ed-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+    <symbol id="ed-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="ed-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+    <symbol id="ed-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+    <symbol id="ed-ul" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="ed-ol" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></symbol>
+    <symbol id="ed-left" viewBox="0 0 24 24"><path d="M21 6H3M15 12H3M17 18H3"/></symbol>
+    <symbol id="ed-center" viewBox="0 0 24 24"><path d="M21 6H3M17 12H7M19 18H5"/></symbol>
+    <symbol id="ed-right" viewBox="0 0 24 24"><path d="M21 6H3M21 12H9M21 18H7"/></symbol>
+    <symbol id="ed-hr" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="ed-clear" viewBox="0 0 24 24"><path d="M4 7V4h16v3M5 20h6M13 4 8 20M15 15l5 5M20 15l-5 5"/></symbol>
+    <symbol id="ed-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="ed-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="ed-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+</svg>
+
+<form class="editor" id="post-form" method="post" enctype="multipart/form-data"
+      data-editor-form data-upload-url="{% url 'news_manage:image_upload' %}">
+    {% csrf_token %}
+    <header class="editor-top">
+        <a class="editor-back" href="{% url 'news_manage:list' %}" aria-label="До списку новин" title="До списку новин"><svg class="ed-ic" aria-hidden="true"><use href="#ed-back"/></svg></a>
+        <div class="editor-title">
+            <label for="{{ form.title.id_for_label }}">Назва</label>
+            {{ form.title }}
+            {{ form.title.errors }}
+        </div>
+        <div class="editor-actions">
+            <span class="editor-state">
+                {% if not post.pk %}Нова, ще не збережена
+                {% elif post.status == 'draft' %}Чернетка
+                {% elif post.is_scheduled %}Заплановано на {{ post.published_at|date:"d.m.Y H:i" }}
+                {% elif in_feed %}На сайті, у стрічці
+                {% else %}На сайті, поза стрічкою{% endif %}
+            </span>
+            <span class="editor-status" data-editor-status role="status" aria-live="polite"></span>
+            <button type="submit" class="btn btn-secondary editor-preview" formnovalidate formtarget="_blank"
+                    formaction="{% if post.pk %}{% url 'news_manage:preview' post.pk %}{% else %}{% url 'news_manage:preview_new' %}{% endif %}">
+                <svg class="ed-ic" aria-hidden="true"><use href="#ed-eye"/></svg>Попередній перегляд
+            </button>
+            {% if post.status == 'published' %}
+            <button type="submit" class="btn btn-secondary" name="action" value="unpublish" data-leave
+                    onclick="return confirm('Зняти новину з сайту? Вона стане чернеткою, і її можна буде опублікувати знову.');">Повернути в чернетки</button>
+            <button type="submit" class="btn editor-publish" name="action" value="save" data-save data-leave>
+                <svg class="ed-ic" aria-hidden="true"><use href="#ed-send"/></svg>Оновити
+            </button>
+            {% else %}
+            <button type="submit" class="btn btn-secondary" name="action" value="save" data-save data-leave>Зберегти</button>
+            <button type="submit" class="btn editor-publish" name="action" value="publish" data-leave>
+                <svg class="ed-ic" aria-hidden="true"><use href="#ed-send"/></svg>Опублікувати
+            </button>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="editor-toolbar" role="toolbar" aria-label="Форматування" data-editor-toolbar>
+        <button type="button" data-cmd="undo" title="Скасувати (Ctrl+Z)" aria-label="Скасувати"><svg class="ed-ic" aria-hidden="true"><use href="#ed-undo"/></svg></button>
+        <button type="button" data-cmd="redo" title="Повторити (Ctrl+Shift+Z)" aria-label="Повторити"><svg class="ed-ic" aria-hidden="true"><use href="#ed-redo"/></svg></button>
+        <span class="ed-sep"></span>
+        <select data-block aria-label="Стиль абзацу" title="Стиль абзацу">
+            <option value="p">Звичайний текст</option>
+            <option value="h2">Заголовок</option>
+            <option value="h3">Підзаголовок</option>
+        </select>
+        <span class="ed-sep"></span>
+        <button type="button" data-cmd="bold" title="Жирний (Ctrl+B)" aria-label="Жирний" aria-pressed="false"><b>B</b></button>
+        <button type="button" data-cmd="italic" title="Курсив (Ctrl+I)" aria-label="Курсив" aria-pressed="false"><i>I</i></button>
+        <button type="button" data-cmd="underline" title="Підкреслений (Ctrl+U)" aria-label="Підкреслений" aria-pressed="false"><u>U</u></button>
+        <button type="button" data-cmd="strikeThrough" title="Закреслений" aria-label="Закреслений" aria-pressed="false"><s>S</s></button>
+        <span class="ed-sep"></span>
+        <button type="button" data-action="link" title="Посилання (Ctrl+K)" aria-label="Посилання"><svg class="ed-ic" aria-hidden="true"><use href="#ed-link"/></svg></button>
+        <button type="button" data-action="image" title="Фото" aria-label="Фото"><svg class="ed-ic" aria-hidden="true"><use href="#ed-image"/></svg></button>
+        <button type="button" data-action="video" title="Відео з YouTube" aria-label="Відео з YouTube"><svg class="ed-ic" aria-hidden="true"><use href="#ed-video"/></svg></button>
+        <span class="ed-sep"></span>
+        <button type="button" data-cmd="justifyLeft" title="Ліворуч" aria-label="Ліворуч" aria-pressed="false"><svg class="ed-ic" aria-hidden="true"><use href="#ed-left"/></svg></button>
+        <button type="button" data-cmd="justifyCenter" title="По центру" aria-label="По центру" aria-pressed="false"><svg class="ed-ic" aria-hidden="true"><use href="#ed-center"/></svg></button>
+        <button type="button" data-cmd="justifyRight" title="Праворуч" aria-label="Праворуч" aria-pressed="false"><svg class="ed-ic" aria-hidden="true"><use href="#ed-right"/></svg></button>
+        <span class="ed-sep"></span>
+        <button type="button" data-cmd="insertUnorderedList" title="Маркований список" aria-label="Маркований список" aria-pressed="false"><svg class="ed-ic" aria-hidden="true"><use href="#ed-ul"/></svg></button>
+        <button type="button" data-cmd="insertOrderedList" title="Нумерований список" aria-label="Нумерований список" aria-pressed="false"><svg class="ed-ic" aria-hidden="true"><use href="#ed-ol"/></svg></button>
+        <button type="button" data-action="quote" title="Цитата" aria-label="Цитата" aria-pressed="false"><span class="ed-quote">“</span></button>
+        <button type="button" data-cmd="insertHorizontalRule" title="Лінія" aria-label="Лінія"><svg class="ed-ic" aria-hidden="true"><use href="#ed-hr"/></svg></button>
+        <span class="ed-sep"></span>
+        <button type="button" data-action="clear" title="Прибрати форматування" aria-label="Прибрати форматування"><svg class="ed-ic" aria-hidden="true"><use href="#ed-clear"/></svg></button>
+        <input type="file" accept="image/*" multiple hidden data-image-input>
+    </div>
+
+    <div class="editor-main">
+        <div class="editor-desk">
+            {{ form.body.errors }}
+            {# Текст уже очищено (core/richtext.py) — тому |safe. #}
+            <div class="editor-paper news-body" contenteditable="true" role="textbox" aria-multiline="true"
+                 aria-label="Текст новини" data-editor data-placeholder="Пишіть тут. Фото можна перетягнути або вставити з буфера.">{{ body_html|safe }}</div>
+            {{ form.body }}
+        </div>
+
+        <aside class="editor-side" aria-label="Налаштування новини">
+            <h2>Налаштування</h2>
+
+            <details class="ed-panel" open>
+                <summary>Обкладинка</summary>
+                {% if post.cover %}<img class="ed-cover" src="{{ post.cover.url }}" alt="" data-cover-preview>{% else %}<img class="ed-cover" alt="" hidden data-cover-preview>{% endif %}
+                {{ form.cover }}
+                {{ form.cover.errors }}
+                <small class="muted">{{ form.cover.help_text }}</small>
+            </details>
+
+            <details class="ed-panel" open>
+                <summary>Анонс</summary>
+                {{ form.summary }}
+                {{ form.summary.errors }}
+                <small class="muted">{{ form.summary.help_text }}</small>
+            </details>
+
+            <details class="ed-panel"{% if form.published_at.errors or post.published_at %} open{% endif %}>
+                <summary>Опубліковано{% if post.published_at %}<span class="ed-panel-value">{{ post.published_at|date:"d.m.Y H:i" }}</span>{% endif %}</summary>
+                {{ form.published_at }}
+                {{ form.published_at.errors }}
+                <small class="muted">{{ form.published_at.help_text }}</small>
+            </details>
+
+            <details class="ed-panel"{% if form.slug.errors %} open{% endif %}>
+                <summary>Постійне посилання</summary>
+                {% if post.slug %}<p class="ed-url"><a href="{{ post.get_absolute_url }}" target="_blank" rel="noopener">{{ request.scheme }}://{{ request.get_host }}{{ post.get_absolute_url }}</a></p>{% endif %}
+                {{ form.slug }}
+                {{ form.slug.errors }}
+                <small class="muted">{{ form.slug.help_text }}</small>
+            </details>
+
+            <p class="ed-note muted">У стрічці на сайті — {{ feed_size }} найсвіжіші опубліковані новини. Старші сходять зі стрічки самі.</p>
+
+            {% if post.pk %}
+            <button type="submit" form="delete-form" class="link-button danger-link">Видалити новину</button>
+            {% endif %}
+        </aside>
+    </div>
+</form>
+
+{% if post.pk %}
+<form id="delete-form" method="post" action="{% url 'news_manage:delete' post.pk %}" data-leave
+      onsubmit="return confirm('Видалити новину «{{ post.title|escapejs }}» назавжди? Щоб лише прибрати її з сайту — «Повернути в чернетки».');">
+    {% csrf_token %}
+</form>
+{% endif %}
+
+<script src="{% static 'js/editor.js' %}"></script>
+{% endblock %}
