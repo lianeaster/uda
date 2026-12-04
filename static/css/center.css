@@ -1227,8 +1227,8 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
     linear-gradient(90deg, rgba(5, 36, 26, .95) 0%, rgba(5, 36, 26, .9) 42%, rgba(5, 36, 26, .55) 64%, rgba(5, 36, 26, .12) 88%),
     linear-gradient(180deg, rgba(5, 36, 26, .3) 0%, transparent 22%, transparent 70%, rgba(11, 59, 43, .9) 100%);
 }
-.u-cine-page .u-cine-bg img { object-position: 85% 50%; }
-.u-cine-page-row { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; padding-top: 88px; padding-bottom: 96px; }
+.u-cine-page .u-cine-bg img { object-position: var(--cine-pos, 85% 50%); }
+.u-cine-page-row { position: relative; z-index: 1; flex: 1; width: 100%; display: flex; align-items: center; padding-top: 88px; padding-bottom: 96px; }
 .u-cine-page-text { max-width: 720px; }
 .u-cine-page h1 { margin-top: 4px; font-size: clamp(40px, 5.2vw, 78px); line-height: 1.02; color: #fff; }
 .u-cine-page .u-lead { margin-top: 24px; max-width: 34em; }

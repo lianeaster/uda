@@ -2,9 +2,10 @@
 Кінокадр на початку сторінки Центру, як перший екран головної: фото на весь
 екран (`page.cine`), глибокий зелений під текст, золотий пил у світлі й
 слова `page.title_gold` у заголовку — золотом. Стилі — розділ «кінокадр»
-у center.css. Золота нитка сторінки починається під ним.
+у center.css. `page.cine_pos` — куди дивиться кадр (object-position),
+якщо головне на фото не посередині. Золота нитка починається під ним.
 {% endcomment %}
-<section class="u-cine u-cine-page" data-cine>
+<section class="u-cine u-cine-page" data-cine{% if page.cine_pos %} style="--cine-pos: {{ page.cine_pos }}"{% endif %}>
     <div class="u-cine-bg" aria-hidden="true">
         <img src="{% static 'img/center/photos/'|add:page.cine|add:'-1400.jpg' %}"
              srcset="{% static 'img/center/photos/'|add:page.cine|add:'-1400.jpg' %} 1400w, {% static 'img/center/photos/'|add:page.cine|add:'-2400.jpg' %} 2400w"
