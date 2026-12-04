@@ -19,3 +19,6 @@
 | stage-preserves.jpg | Ray Shrewsberry | https://unsplash.com/photos/bhni1zsPiio |
 | garden-basket.jpg | Bade Saba | https://unsplash.com/photos/0ZlbO-dJ3Zw |
 | hero-wheat-1400.jpg, hero-wheat-2400.jpg | Dominik Kempf | https://unsplash.com/photos/aZA3OQrZAMk |
+| intro-path-1400.jpg, intro-path-2400.jpg | heino eisner | https://unsplash.com/photos/y6dUxc66kAs |
+| intro-market-1400.jpg, intro-market-2400.jpg | Lumin Osity | https://unsplash.com/photos/GPxxXAbzsXU |
+| intro-crate-1400.jpg, intro-crate-2400.jpg | Shelley Pauls | https://unsplash.com/photos/kuR1Kwo4my4 |

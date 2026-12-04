@@ -1,6 +1,5 @@
 {% extends "center/base.html" %}
 {% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
 {% block content %}
 
 {% comment %}
@@ -8,7 +7,7 @@
 глибокий зелений, що тане праворуч, золотий пил піднімається в сонці
 (static/js/center.js, `data-dust`), а логотип збирається в золотому ореолі.
 Слово «цінність» — справжнім золотом із відблиском, що пробігає по літерах.
-Тексти — `center.pages.HOME`, стилі — `static/css/landing.css`.
+Тексти — `center.pages.HOME`, стилі — розділ «кінокадри» в center.css.
 {% endcomment %}
 <section class="u-hero u-cine" data-cine>
     <div class="u-cine-bg" aria-hidden="true">
@@ -44,22 +43,11 @@
 </section>
 
 {% comment %}
-Від цифр і до заклику внизу сторінку прошиває золота нитка — лінія
-«нескінченності» з логотипа. Вона малюється, поки людина гортає, і
-перетинає сторінку на межах розділів: сировина → лабораторія → продукт.
-Лінію будує static/js/center.js (`data-thread`) за справжніми межами
-секцій; без скрипта її немає, без руху — видно одразу всю.
+Від цифр і до заклику внизу сторінку прошиває золота нитка
+(`includes/thread.html`): сировина → лабораторія → продукт.
 {% endcomment %}
 <div class="u-thread-scope" data-thread>
-<svg class="u-thread" aria-hidden="true" focusable="false">
-    <defs>
-        <linearGradient id="u-thread-foil" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#a2741f"/><stop offset=".45" stop-color="#f2d68c"/><stop offset="1" stop-color="#bf8c2f"/>
-        </linearGradient>
-    </defs>
-    <path class="u-thread-line" d=""/>
-    <circle class="u-thread-tip" r="5" cx="-20" cy="-20"/>
-</svg>
+{% include "center/includes/thread.html" %}
 
 {% comment %}
 Великі цифри: масштаб Центру одним поглядом. Рахують від нуля, коли їх

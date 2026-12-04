@@ -4,17 +4,13 @@
 «Новини та події». Матеріали пишуть в адмінці (`center.models.News`);
 сторінка показує лише опубліковані. Рубрики — підпис на картці, а не
 фільтр: порожніх розділів на сайті не буває. Тексти — `center.pages.NEWS`.
+Відкривається кінокадром, сторінку прошиває золота нитка.
 {% endcomment %}
 
 {% block content %}
-<section class="u-intro">
-    <div class="u-wrap">
-        <span class="u-kicker" data-reveal>{{ page.kicker }}</span>
-        <h1 data-reveal>{{ page.title }}</h1>
-        <p class="u-lead" data-reveal>{{ page.lead }}</p>
-        {% for p in page.paragraphs %}<p class="u-intro-text" data-reveal>{{ p }}</p>{% endfor %}
-    </div>
-</section>
+{% include "center/includes/cine-intro.html" %}
+<div class="u-thread-scope" data-thread>
+{% include "center/includes/thread.html" %}
 
 <section class="u-section u-section-tint" id="materialy">
     <div class="u-wrap">
@@ -50,4 +46,10 @@
         </div>
     </div>
 </section>
+
+{% include "center/includes/closing.html" %}
+</div>
 {% endblock %}
+
+{# Заклик — усередині нитки, вище. #}
+{% block closing %}{% endblock %}

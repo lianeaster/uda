@@ -440,7 +440,13 @@ body.ufic {
 .u-room-dir .ic { width: 16px; height: 16px; }
 
 /* Заявка */
-.u-contact { padding: 96px 0; background: var(--green); color: #fff; }
+.u-contact { padding: 96px 0; color: #fff;
+  background:
+    var(--grain),
+    radial-gradient(800px 480px at 92% 0%, rgba(214, 170, 85, .22), transparent 62%),
+    radial-gradient(720px 560px at 0% 100%, rgba(46, 122, 92, .45), transparent 62%),
+    linear-gradient(160deg, #0d4232 0%, #082f22 55%, #05241a 100%);
+}
 .u-contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
 .u-contact h2 { color: #fff; }
 .u-contact-grid > div:first-child > p { margin-top: 18px; font-size: 20px; font-weight: 300; color: var(--green-100); max-width: 30em; }
@@ -564,7 +570,8 @@ a.u-card:hover { transform: translateY(-3px); border-color: var(--green-200); bo
 .u-steps li::before {
   content: counter(step, decimal-leading-zero); display: grid; place-items: center;
   width: 44px; height: 44px; margin-bottom: 6px; border-radius: 50%;
-  background: var(--green); color: #fff; font-size: 16px; font-weight: 600;
+  background: var(--gold-foil); color: var(--green-900); font-size: 16px; font-weight: 600;
+  box-shadow: 0 6px 16px rgba(191, 140, 47, .3);
 }
 .u-steps strong { font-size: 19px; font-weight: 600; line-height: 1.25; color: var(--green); }
 .u-steps span { font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
@@ -590,10 +597,20 @@ a.u-card:hover { transform: translateY(-3px); border-color: var(--green-200); bo
 }
 
 /* Спільний заклик унизу сторінок і «Маєте ідею?» на головній. */
-.u-closing { padding: 80px 0; background: var(--green); color: #fff; }
+/* Заклик унизу сторінок — золотою смугою, як на головній. */
+.u-closing {
+  padding: 88px 0; color: var(--green-900);
+  background:
+    var(--grain),
+    radial-gradient(700px 420px at 85% 0%, rgba(255, 246, 214, .75), transparent 60%),
+    linear-gradient(115deg, #a8781f 0%, #d4a547 32%, #f0d38a 52%, #cf9d3e 74%, #9c6e1c 100%);
+}
 .u-closing-row { display: flex; align-items: center; justify-content: space-between; gap: 28px 64px; }
 .u-closing h2, .u-contact .u-closing-row h2 { max-width: 18em; font-size: clamp(28px, 3.2vw, 42px); color: #fff; }
-.u-closing-lead { margin-top: 16px; font-size: 21px; color: #fff; }
+.u-closing .u-closing-row h2 { color: var(--green-900); }
+.u-closing-lead { margin-top: 16px; font-size: 21px; color: var(--green-900); }
+.u-closing .u-closing-row p { color: #24382f; }
+.u-closing .u-closing-row .u-closing-lead { color: var(--green-900); }
 .u-closing-row p { max-width: 38em; margin-top: 10px; font-size: 18px; color: var(--green-100); }
 .u-closing-row .u-btn { flex: none; }
 
@@ -973,6 +990,295 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 @keyframes u-pulse {
   0% { box-shadow: 0 0 0 0 rgba(191, 140, 47, .6); }
   70%, 100% { box-shadow: 0 0 0 10px rgba(191, 140, 47, 0); }
+}
+
+/* === кінокадри, цифри, нитка ===============================================
+   Перший екран головної й шапки сторінок Центру з `cine` (center.pages):
+   фото на весь екран, великі цифри, соковитий «Сировина → продукт», золота
+   нитка через сторінку й золотий заклик. Поведінку дає static/js/center.js
+   (data-cine, data-dust, data-thread, data-tone). Без руху все стоїть у
+   кінцевому стані. */
+
+/* --- кінокадр ------------------------------------------------------------- */
+
+.u-cine {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; padding: 0;
+  min-height: clamp(680px, calc(100svh - 80px), 980px);
+  background: #05241a; color: #fff;
+}
+.u-cine-bg { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.u-cine-bg img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%;
+  transform: scale(1.06); translate: 0 var(--cine-y, 0px);
+}
+.motion .u-cine-bg img { animation: u-cine-zoom 24s cubic-bezier(.2, .6, .3, 1) both; }
+@keyframes u-cine-zoom { from { transform: scale(1.2); } to { transform: scale(1.06); } }
+
+/* Глибокий зелений зліва, під текст; праворуч сонце лишається сонцем. */
+.u-cine::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 36, 26, .95) 0%, rgba(5, 36, 26, .86) 30%, rgba(5, 36, 26, .3) 52%, rgba(5, 36, 26, 0) 72%),
+    linear-gradient(180deg, rgba(5, 36, 26, .3) 0%, transparent 22%, transparent 68%, #0b3b2b 100%);
+}
+
+.u-cine-grid {
+  position: relative; z-index: 1; flex: 1;
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 56px; align-items: center;
+  padding-top: 72px; padding-bottom: 128px;
+}
+.u-cine h1 { color: #fff; font-size: clamp(48px, 6.4vw, 98px); line-height: .96; }
+.u-cine .u-lead { color: rgba(255, 255, 255, .86); max-width: 30em; }
+.u-cine .u-motto { color: #fff; }
+
+/* Кікер — фольгою по літерах, як на темних секціях. */
+.u-cine .u-kicker { color: var(--gold-light); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .u-cine .u-kicker {
+    background: linear-gradient(100deg, #d6aa55 0%, #f4dc9b 45%, #d9ae58 70%, #c99a3c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+
+/* «цінність» — золото з відблиском, що повільно пробігає по літерах. */
+.u-gold-text { color: #e3b75c; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .u-gold-text {
+    background: linear-gradient(100deg, #b5852c 0%, #e9c46f 25%, #fff3cc 40%, #e3b75c 52%, #b5852c 70%, #e9c46f 85%, #c99a3c 100%);
+    background-size: 250% 100%; background-position: 100% 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding-bottom: .06em;
+  }
+  .motion .u-gold-text { animation: u-shine 7s ease-in-out 1.2s infinite; }
+}
+@keyframes u-shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: -50% 0; } }
+
+/* Рядок перетворень — скляна «пігулка» на фото. */
+.u-cine .u-morph li {
+  background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); box-shadow: none;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.u-cine .u-morph-icon { background: var(--gold-foil); color: var(--green-900); }
+.u-cine .u-morph-from { color: rgba(255, 255, 255, .78); }
+.u-cine .u-morph-arrow { color: var(--gold-light); }
+.u-cine .u-morph-to { color: #fff; }
+.u-cine .u-morph-dir { color: rgba(255, 255, 255, .66); border-left-color: rgba(255, 255, 255, .25); }
+
+/* Кнопки на темному: головна — золота, друга — прозора з білим контуром. */
+.u-btn-gold {
+  border-color: transparent; background: var(--gold-foil); color: var(--green-900) !important;
+  box-shadow: 0 12px 34px rgba(191, 140, 47, .38);
+}
+.u-btn-gold:hover { border-color: transparent; background: var(--gold-foil); filter: brightness(1.07) saturate(1.05); }
+.u-btn-ghost { border-color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .06); color: #fff !important; }
+.u-btn-ghost:hover { border-color: #fff; background: rgba(255, 255, 255, .14); }
+
+/* Логотип у золотому ореолі: м'яке сяйво й «комета», що кружляє колом. */
+.u-cine-seal { position: relative; justify-self: center; width: min(340px, 28vw); aspect-ratio: 1; }
+.u-cine-seal::before {
+  content: ""; position: absolute; inset: -45%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(242, 214, 140, .38), rgba(242, 214, 140, .1) 55%, transparent);
+}
+.u-cine .u-hero-seal {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 0 12px rgba(255, 255, 255, .1);
+}
+.u-cine-halo {
+  position: absolute; inset: -11%; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(242, 214, 140, .3);
+  background: conic-gradient(from 0deg, transparent 0 6%, #f2d68c 14%, transparent 24% 52%, rgba(214, 170, 85, .8) 60%, transparent 70%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+}
+.motion .u-cine-halo { animation: u-orbit 9s linear infinite; }
+@keyframes u-orbit { to { transform: rotate(360deg); } }
+
+/* Золотий пил: частинки створює center.js. */
+.u-cine-dust { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.u-cine-dust i {
+  position: absolute; bottom: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle, #fff6d6 0%, rgba(242, 206, 120, .7) 40%, transparent 70%);
+  filter: blur(var(--b)); opacity: 0;
+  animation: u-dust var(--d) linear var(--delay) infinite;
+}
+@keyframes u-dust {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12% { opacity: var(--o); }
+  80% { opacity: var(--o); }
+  100% { opacity: 0; transform: translate(var(--dx), -78vh); }
+}
+
+/* «Гортайте»: золота крапля біжить донизу. */
+.u-scroll-cue {
+  position: absolute; left: 50%; bottom: 26px; z-index: 1; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 12px; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; color: rgba(255, 255, 255, .72);
+}
+.u-scroll-cue:hover { color: #fff; }
+.u-scroll-cue i { position: relative; width: 1px; height: 46px; background: linear-gradient(rgba(242, 214, 140, 0), rgba(242, 214, 140, .8)); }
+.u-scroll-cue i::after {
+  content: ""; position: absolute; left: -2px; top: 0; width: 5px; height: 5px; border-radius: 50%;
+  background: #f2d68c; box-shadow: 0 0 10px #f2d68c;
+}
+.motion .u-scroll-cue i::after { animation: u-cue 1.9s ease-in-out infinite; }
+@keyframes u-cue { 0% { opacity: 0; transform: translateY(-4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(46px); } }
+
+/* --- золота нитка ---------------------------------------------------------- */
+
+.u-thread-scope { position: relative; }
+.u-thread { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.u-thread-scope > section > .u-wrap { position: relative; z-index: 2; }
+.u-thread-line {
+  fill: none; stroke: url(#u-thread-foil); stroke-width: 2.5; stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(242, 214, 140, .6));
+}
+.u-thread-tip { fill: #fff6d8; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 0 6px #f2d68c) drop-shadow(0 0 16px rgba(242, 214, 140, .9)); }
+.motion .u-thread-tip.is-on { opacity: 1; }
+
+/* --- великі цифри ---------------------------------------------------------- */
+
+.u-numbers { padding: 84px 0 96px; }
+.u-numbers-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; margin: 0; }
+.u-numbers-list > div { padding-top: 22px; border-top: 1px solid rgba(242, 214, 140, .35); }
+/* Цифри — не з Gill Sans: у ньому одиниця — та сама риска, що «І». */
+.u-numbers dt {
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  font-size: clamp(56px, 7.2vw, 112px); font-weight: 600; line-height: .95; letter-spacing: -.03em;
+  color: var(--gold-light);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .u-numbers dt {
+    background: linear-gradient(170deg, #fff3cc 0%, #e9c46f 35%, #c99a3c 70%, #a2741f 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+.u-numbers dt small { margin-left: .1em; font-size: .36em; letter-spacing: 0; }
+.u-numbers dd { max-width: 15em; margin: 14px 0 0; font-size: 17px; line-height: 1.4; color: var(--green-100); }
+.motion .u-numbers-list:not(.is-playing) > div { opacity: 0; }
+.motion .u-numbers-list.is-playing > div { animation: u-rise .7s var(--ease) calc(var(--i) * .12s) both; }
+
+/* --- «Сировина → продукт» у кольорі продукту ------------------------------ */
+
+@property --tone { syntax: "<color>"; inherits: true; initial-value: #b04a12; }
+@property --tone-hi { syntax: "<color>"; inherits: true; initial-value: #d9731f; }
+@property --tone-lo { syntax: "<color>"; inherits: true; initial-value: #6e2608; }
+
+/* Тони темні настільки, щоб білий текст на них читався. */
+.u-juicy[data-tone="pumpkin"] { --tone: #b04a12; --tone-hi: #d9731f; --tone-lo: #6e2608; }
+.u-juicy[data-tone="tomato"] { --tone: #9b1f17; --tone-hi: #c9372a; --tone-lo: #5a0f0b; }
+.u-juicy[data-tone="apple"] { --tone: #4f6b16; --tone-hi: #7d9a24; --tone-lo: #2b3d0a; }
+.u-juicy[data-tone="strawberry"] { --tone: #a1173a; --tone-hi: #d0335a; --tone-lo: #5c0a20; }
+
+.u-juicy {
+  position: relative; overflow: hidden; color: #fff;
+  background:
+    var(--grain),
+    radial-gradient(900px 620px at 82% 18%, rgba(255, 255, 255, .16), transparent 60%),
+    linear-gradient(150deg, var(--tone-hi) 0%, var(--tone) 52%, var(--tone-lo) 100%);
+  transition: --tone .9s ease, --tone-hi .9s ease, --tone-lo .9s ease;
+}
+.u-juicy h2 { color: #fff; }
+.u-juicy .u-lead { color: rgba(255, 255, 255, .88); }
+.u-juicy .u-kicker { color: rgba(255, 255, 255, .9); }
+.u-juicy .u-compare-note { color: rgba(255, 255, 255, .7); }
+.u-juicy .u-plan-chip { border-color: rgba(255, 255, 255, .4); background: rgba(255, 255, 255, .12); color: #fff; }
+.u-juicy .u-plan-chip:hover { border-color: #fff; }
+.u-juicy .u-plan-chip[aria-pressed="true"] { border-color: #fff; background: #fff; color: var(--tone); }
+.u-juicy .u-compare { box-shadow: 0 40px 90px rgba(0, 0, 0, .35); }
+
+/* Назва сировини велетенськими літерами за кадром. */
+.u-juicy-word {
+  position: absolute; left: -.04em; bottom: -.2em; z-index: 0; pointer-events: none;
+  font-size: clamp(120px, 19vw, 300px); font-weight: 700; line-height: 1; letter-spacing: -.04em; white-space: nowrap;
+  color: rgba(255, 255, 255, .09); transition: opacity .25s, transform .5s var(--ease);
+}
+.u-juicy-word.is-swapping { opacity: 0; transform: translateY(12%); }
+
+/* --- світлі розділи між темними ------------------------------------------- */
+
+.u-white { background: #fff; }
+.u-white .u-who li { background: var(--green-50); }
+.u-caps { background: var(--green-50); }
+.u-caps .u-card { border-color: transparent; box-shadow: var(--shadow); }
+.u-caps a.u-card:hover { border-color: transparent; box-shadow: var(--shadow-lg); }
+.u-caps .u-card-media { background: var(--green-100); }
+.u-caps .u-card-photo .u-card-icon { border: 3px solid #fff; background: var(--green); color: #fff; }
+.u-caps .u-more { color: var(--green); }
+
+/* --- заклик золотою смугою ------------------------------------------------- */
+
+.u-cta-gold {
+  color: var(--green-900);
+  background:
+    var(--grain),
+    radial-gradient(700px 420px at 85% 0%, rgba(255, 246, 214, .75), transparent 60%),
+    linear-gradient(115deg, #a8781f 0%, #d4a547 32%, #f0d38a 52%, #cf9d3e 74%, #9c6e1c 100%);
+}
+.u-cta-gold .u-closing-row h2 { color: var(--green-900); }
+.u-cta-gold .u-closing-row p { color: #24382f; }
+
+/* --- кінокадр сторінки (includes/cine-intro.html) ------------------------ */
+
+.u-cine-page { min-height: clamp(560px, 80svh, 860px); }
+/* Тексту на сторінках більше, ніж на головній, — зелений тримає ширше. */
+.u-cine-page::before {
+  background:
+    linear-gradient(90deg, rgba(5, 36, 26, .95) 0%, rgba(5, 36, 26, .9) 42%, rgba(5, 36, 26, .55) 64%, rgba(5, 36, 26, .12) 88%),
+    linear-gradient(180deg, rgba(5, 36, 26, .3) 0%, transparent 22%, transparent 70%, rgba(11, 59, 43, .9) 100%);
+}
+.u-cine-page .u-cine-bg img { object-position: 85% 50%; }
+.u-cine-page-row { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; padding-top: 88px; padding-bottom: 96px; }
+.u-cine-page-text { max-width: 720px; }
+.u-cine-page h1 { margin-top: 4px; font-size: clamp(40px, 5.2vw, 78px); line-height: 1.02; color: #fff; }
+.u-cine-page .u-lead { margin-top: 24px; max-width: 34em; }
+.u-cine-page .u-intro-text { max-width: 40em; margin-top: 14px; font-size: 18px; color: rgba(255, 255, 255, .78); }
+.u-cine .u-jump a {
+  border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .1); color: #fff;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.u-cine .u-jump a:hover { border-color: #f2d68c; color: #fff; background: rgba(242, 214, 140, .18); }
+.motion .u-cine-page-text > * { animation: u-rise .8s var(--ease) both; }
+.motion .u-cine-page-text > :nth-child(2) { animation-delay: .1s; }
+.motion .u-cine-page-text > :nth-child(3) { animation-delay: .2s; }
+.motion .u-cine-page-text > :nth-child(n+4) { animation-delay: .3s; }
+
+/* Номер послуги на «Що ми робимо» — великою золотою цифрою над назвою. */
+.u-part-no {
+  display: block; margin-bottom: 14px;
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  font-size: clamp(72px, 8.6vw, 132px); font-weight: 600; line-height: .82; letter-spacing: -.04em;
+  color: var(--gold-light);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .u-part-no {
+    background: linear-gradient(170deg, #fff3cc 0%, #e9c46f 35%, #c99a3c 70%, #a2741f 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+
+/* --- вужчі екрани ----------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+  .u-cine-grid { grid-template-columns: 1fr; gap: 48px; padding-top: 56px; }
+  .u-cine-seal { width: 220px; }
+  .u-cine::before {
+    background: linear-gradient(180deg, rgba(5, 36, 26, .92) 0%, rgba(5, 36, 26, .8) 45%, rgba(5, 36, 26, .25) 75%, #0b3b2b 100%);
+  }
+  /* На сторінках текст іде майже до низу кадру — зелений тримає весь кадр. */
+  .u-cine-page::before {
+    background: linear-gradient(180deg, rgba(5, 36, 26, .9) 0%, rgba(5, 36, 26, .82) 60%, rgba(5, 36, 26, .9) 100%);
+  }
+  .u-numbers-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .u-thread { display: none; }
+  .u-scroll-cue { display: none; }
+}
+@media (max-width: 560px) {
+  .u-cine-seal { width: 170px; }
+  .u-numbers-list { gap: 28px 20px; }
+  .u-numbers dd { font-size: 15px; }
 }
 
 /* --- поява при прокручуванні (static/js/reveal.js) ----------------------- */

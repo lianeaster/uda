@@ -1,0 +1,16 @@
+{% comment %}
+Золота нитка — лінія «нескінченності» з логотипа, що прошиває сторінку.
+Стоїть першою в обгортці `<div class="u-thread-scope" data-thread>`; лінію
+будує static/js/center.js за межами секцій-сусідів: малює, поки гортають,
+і на межах розділів перетинає сторінку плавною «S»; остання секція —
+заклик, до нього нитка й сходиться.
+{% endcomment %}
+<svg class="u-thread" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="u-thread-foil" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a2741f"/><stop offset=".45" stop-color="#f2d68c"/><stop offset="1" stop-color="#bf8c2f"/>
+        </linearGradient>
+    </defs>
+    <path class="u-thread-line" d=""/>
+    <circle class="u-thread-tip" r="5" cx="-20" cy="-20"/>
+</svg>

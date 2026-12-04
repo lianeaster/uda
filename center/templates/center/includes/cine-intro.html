@@ -1,0 +1,27 @@
+{% load static center_extras %}{% comment %}
+Кінокадр на початку сторінки Центру, як перший екран головної: фото на весь
+екран (`page.cine`), глибокий зелений під текст, золотий пил у світлі й
+слова `page.title_gold` у заголовку — золотом. Стилі — розділ «кінокадр»
+у center.css. Золота нитка сторінки починається під ним.
+{% endcomment %}
+<section class="u-cine u-cine-page" data-cine>
+    <div class="u-cine-bg" aria-hidden="true">
+        <img src="{% static 'img/center/photos/'|add:page.cine|add:'-1400.jpg' %}"
+             srcset="{% static 'img/center/photos/'|add:page.cine|add:'-1400.jpg' %} 1400w, {% static 'img/center/photos/'|add:page.cine|add:'-2400.jpg' %} 2400w"
+             sizes="100vw" alt="" fetchpriority="high">
+    </div>
+    <div class="u-cine-dust" aria-hidden="true" data-dust></div>
+    <div class="u-wrap u-cine-page-row">
+        <div class="u-cine-page-text">
+            <span class="u-kicker">{{ page.kicker }}</span>
+            <h1>{{ page.title|gold:page.title_gold }}</h1>
+            <p class="u-lead">{{ page.lead }}</p>
+            {% for p in page.paragraphs %}<p class="u-intro-text">{{ p }}</p>{% endfor %}
+            {% if page.parts %}
+            <nav class="u-jump" aria-label="Послуги на цій сторінці" data-play="a">
+                {% for part in page.parts %}<a href="#{{ part.id }}">{{ part.kicker }}</a>{% endfor %}
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</section>

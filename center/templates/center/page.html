@@ -7,9 +7,18 @@
 сторінки (`page.cta`) стоїть наприкінці останньої й веде на «Контакти» з
 обраною темою звернення. «Що ми робимо» має ще й `parts` — чотири послуги
 блоками, кожна зі своїми секціями й кнопкою.
+
+Сторінка з `page.cine` відкривається кінокадром (`includes/cine-intro.html`),
+а її секції разом із заклику внизу прошиває золота нитка. Без `cine`
+(«Академія та навчання») — звичайне інтро з фото збоку.
 {% endcomment %}
 
 {% block content %}
+{% if page.cine %}
+{% include "center/includes/cine-intro.html" %}
+<div class="u-thread-scope" data-thread>
+{% include "center/includes/thread.html" %}
+{% else %}
 <section class="u-intro u-page-intro">
     <div class="u-wrap u-page-intro-grid">
         <div data-reveal>
@@ -30,6 +39,7 @@
         {% endif %}
     </div>
 </section>
+{% endif %}
 
 {% for section in page.sections %}
 <section class="u-section{% if section.tone == 'dark' %} u-dark{% else %}{% cycle ' u-section-tint' '' %}{% endif %}"{% if section.id %} id="{{ section.id }}"{% endif %}>
@@ -45,6 +55,7 @@
 <section class="u-section u-part" id="{{ part.id }}">
     <div class="u-wrap u-page-intro-grid">
         <div data-reveal>
+            <span class="u-part-no" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
             <span class="u-kicker">{{ part.kicker }}</span>
             <h2>{{ part.title }}</h2>
             <p class="u-lead">{{ part.lead }}</p>
@@ -61,4 +72,12 @@
 </section>
 {% endfor %}
 {% endfor %}
+
+{% if page.cine %}
+{% include "center/includes/closing.html" %}
+</div>
+{% endif %}
 {% endblock %}
+
+{# Зі `cine` заклик стоїть усередині нитки — вона сходиться саме до нього. #}
+{% block closing %}{% if not page.cine %}{% include "center/includes/closing.html" %}{% endif %}{% endblock %}

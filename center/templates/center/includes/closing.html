@@ -1,4 +1,4 @@
-{# Спільний блок унизу сторінок Центру. Тексти — `center.pages.CLOSING`. #}
+{# Спільний блок унизу сторінок Центру — золотою смугою. Тексти — `center.pages.CLOSING`. #}
 <section class="u-closing">
     <div class="u-wrap u-closing-row" data-reveal>
         <div>
@@ -6,6 +6,6 @@
             <p class="u-closing-lead">{{ center_closing.lead }}</p>
             <p>{{ center_closing.text }}</p>
         </div>
-        <a class="u-btn u-btn-light" href="{% url 'center:contacts' %}">{{ center_closing.label }}</a>
+        <a class="u-btn" href="{% url 'center:contacts' %}">{{ center_closing.label }}</a>
     </div>
 </section>
