@@ -18,12 +18,12 @@
   --text: var(--ink);
   --accent: var(--copper-dark);
   --on-copper: var(--cream);
-  --shadow: 0 10px 26px rgba(31, 47, 24, 0.14);
+  --shadow: 0 10px 26px rgba(9, 54, 39, 0.14);
 
   /* Напрями: фарба + форма маркера (задає скрипт), тож близькі відтінки
      зеленого не плутаються. */
   --d-base: var(--ink);
-  --d-raw: var(--u-orange);
+  --d-raw: var(--u-gold);
   --d-cats: var(--accent-400);
   --d-quality: var(--u-blue);
   --d-biz: var(--accent-600);

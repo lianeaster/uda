@@ -1,8 +1,9 @@
 /* Навчальна платформа UFIC — тема поверх style.css.
 
    Платформа одна на обидві академії Центру, тож і виглядає як Центр, а не
-   як Академія дистиляції. Гайдлайн той самий, що в center.css: зелений,
-   помаранчевий, синій і білий; шрифт Gill Sans.
+   як Академія дистиляції. Гайдлайн той самий, що в center.css: темно-зелений,
+   золотий і білий; шрифт Gill Sans. Синій лишився службовим — для статусів
+   і ролей, де колір несе зміст; з логотипа він пішов разом зі старим знаком.
 
    Розмітка й компоненти лишаються спільними з сайтом Академії. Тут лише
    дві речі: (1) змінні style.css переозначено у фарби Центру — цим
@@ -29,31 +30,32 @@
 
 html.platform {
   /* Фарби гайдлайну UFIC — ті самі значення, що в center.css. */
-  --u-green: #39552d;
-  --u-green-900: #1f2f18;
-  --u-green-800: #2b4122;
-  --u-green-500: #587a48;
-  --u-green-200: #c9d6c0;
-  --u-green-100: #e2eadc;
-  --u-green-50: #f1f5ee;
-  --u-orange: #fcb040;
-  --u-orange-100: #feebc8;
+  --u-green: #093627;
+  --u-green-900: #05241a;
+  --u-green-800: #0f4533;
+  --u-green-500: #3f6a59;
+  --u-green-200: #c3d4cb;
+  --u-green-100: #dde8e2;
+  --u-green-50: #eff5f1;
+  --u-gold: #bf8c2f;
+  --u-gold-100: #f3e7cd;
+  /* Службовий синій — не з логотипа. */
   --u-blue: #0f75bd;
   --u-blue-100: #d6e8f5;
 
   /* Змінні style.css. Назви лишилися від Академії («мідь», «пергамент»):
      компоненти спільні, тож міняємо значення, а не імена. Мідь тут —
      зелений Центру: ним кнопки, посилання й усе головне. */
-  --ink: #1e2a19;
+  --ink: #0d241b;
   --charcoal: var(--u-green-900);
-  --ink-soft: #4b5845;
-  --ink-muted: #5f6b59;
+  --ink-soft: #47574f;
+  --ink-muted: #5b6b63;
 
   --copper: var(--u-green);
   --copper-dark: var(--u-green-800);
   --copper-light: var(--u-green-200);
 
-  /* Контрастна фарба — синій листок. */
+  /* Контрастна фарба — службовий синій. */
   --contrast: var(--u-blue);
   --contrast-dark: #0b5a92;
   --contrast-deep: #083f67;
@@ -64,18 +66,18 @@ html.platform {
   /* Сторінка — теплий білий, картки на ній — чисто білі. */
   --cream: #fbfaf6;
   --paper: #fff;
-  --border: #dde4d6;
+  --border: #dce4df;
   --border-strong: var(--u-green-200);
 
   /* Шкала зеленого замість мідної. */
-  --accent-50: #f6f9f3;
-  --accent-100: #e9f0e4;
-  --accent-200: #d6e1ce;
-  --accent-300: #b9cbad;
-  --accent-400: #93ad83;
-  --accent-500: #6f8f5e;
-  --accent-600: #587a48;
-  --accent-700: #47683a;
+  --accent-50: #f4f8f6;
+  --accent-100: #e6eee9;
+  --accent-200: #cfddd6;
+  --accent-300: #adc3b9;
+  --accent-400: #86a597;
+  --accent-500: #5e8574;
+  --accent-600: #3f6a59;
+  --accent-700: #1f5642;
   --accent-800: var(--u-green-800);
   --accent-900: var(--u-green-900);
 
@@ -85,7 +87,7 @@ html.platform {
   --neutral-300: var(--u-green-200);
 
   /* Статуси розкладу несуть зміст, тож лишаються трьома різними фарбами;
-     синій — фірмовий, решта підтягнуті до нього й до зеленого Центру. */
+     синій — службовий, решта підтягнуті до нього й до зеленого Центру. */
   --sky: #7db8e3;
   --sky-bg: #eaf3fb;
   --blue: var(--u-blue);
@@ -110,29 +112,29 @@ html.platform {
   --radius-lg: 18px;
   --radius-xl: 28px;
 
-  --shadow-xs: 0 1px 2px rgba(31, 47, 24, 0.04);
-  --shadow-sm: 0 2px 8px rgba(31, 47, 24, 0.05);
-  --shadow: 0 10px 30px rgba(31, 47, 24, 0.08);
-  --shadow-lg: 0 24px 60px rgba(31, 47, 24, 0.14);
-  --shadow-xl: 0 32px 64px rgba(31, 47, 24, 0.16);
+  --shadow-xs: 0 1px 2px rgba(9, 54, 39, 0.04);
+  --shadow-sm: 0 2px 8px rgba(9, 54, 39, 0.05);
+  --shadow: 0 10px 30px rgba(9, 54, 39, 0.08);
+  --shadow-lg: 0 24px 60px rgba(9, 54, 39, 0.14);
+  --shadow-xl: 0 32px 64px rgba(9, 54, 39, 0.16);
 
   --glass-bg: rgba(255, 255, 255, 0.9);
   --glass-border: var(--border);
 
-  /* Піктограми: зелений контур, помаранчевий акцент — як листок над колбою. */
-  --ic-accent: var(--u-orange);
+  /* Піктограми: зелений контур, золотий акцент — як знаки в колі логотипа. */
+  --ic-accent: var(--u-gold);
 
   /* У Gill Sans дрібне вічко — піднімаємо базовий кегль, а з ним і всі rem. */
   font-size: 17px;
 }
 
-/* Тло — два відсвіти фірмових кольорів, як у героя на сайті Центру. */
+/* Тло — золотий і зелений відсвіти, як у героя на сайті Центру. */
 .platform body {
   font-size: var(--body);
   line-height: 1.55;
   background:
-    radial-gradient(900px 600px at 92% -8%, rgba(252, 176, 64, 0.13), transparent 62%),
-    radial-gradient(800px 700px at -6% 106%, rgba(88, 122, 72, 0.12), transparent 60%),
+    radial-gradient(900px 600px at 92% -8%, rgba(191, 140, 47, 0.13), transparent 62%),
+    radial-gradient(800px 700px at -6% 106%, rgba(9, 54, 39, 0.07), transparent 60%),
     var(--cream);
   background-attachment: fixed;
 }
@@ -140,9 +142,9 @@ html.platform {
 .platform :is(h1, h2, h3, h4) { font-weight: 600; color: var(--u-green); letter-spacing: -0.005em; }
 .platform h1 { line-height: 1.06; }
 
-/* Підкреслення посилань — помаранчеве. Через :where(), щоб не перебити
+/* Підкреслення посилань — золоте. Через :where(), щоб не перебити
    власні кольори на кшталт .danger-link. */
-:where(.platform) a { text-decoration-color: var(--u-orange); }
+:where(.platform) a { text-decoration-color: var(--u-gold); }
 .platform :focus-visible { outline: 3px solid var(--u-blue); outline-offset: 3px; }
 /* Поля мають власний фокус — рамку й ореол; другий контур їм зайвий. */
 .platform :is(input:not([type=checkbox], [type=radio], [type=file]), select, textarea):focus-visible { outline: none; }
@@ -160,7 +162,7 @@ html.platform {
 .platform .main-nav { gap: 26px; }
 .platform .main-nav a { font-size: 17px; font-weight: 400; }
 .platform .main-nav a:hover { color: var(--u-green); }
-.platform .main-nav a::after { background: var(--u-orange); }
+.platform .main-nav a::after { background: var(--u-gold); }
 
 .platform .nav-toggle,
 .platform .account-menu-toggle { color: var(--u-green); }
@@ -233,7 +235,7 @@ html.platform {
 .platform .tile-news { color: var(--u-green); }
 .platform .tile-news::before {
   content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px;
-  border-radius: 100% 0; background: var(--u-orange);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--u-gold);
 }
 
 .platform .card:hover { transform: none; }
@@ -248,14 +250,14 @@ html.platform {
 .platform .month-grid,
 .platform .table-card { border-color: var(--border); }
 
-/* Ролі — трьома фарбами логотипа. На помаранчевому текст темний: білий
-   на ньому не читається. */
+/* Ролі — трьома фарбами: зеленим і золотом логотипа та службовим синім.
+   На золоті текст темний: білий на ньому не читається. */
 .platform .role-badge { background: var(--u-green); color: #fff; font-size: 13.5px; }
 .platform .role-super_admin { background: var(--u-green-900); }
 .platform .role-manager { background: var(--u-blue); }
 .platform .role-teacher { background: var(--u-green); }
 .platform .role-student,
-.platform .news-badge { background: var(--u-orange); color: var(--u-green-900); }
+.platform .news-badge { background: var(--u-gold); color: var(--u-green-900); }
 
 .platform .chip { background: var(--u-green-50); border-color: var(--border); }
 .platform .alert-success { color: var(--u-green); }
@@ -267,9 +269,9 @@ html.platform {
 .platform .filter-row td { background: var(--u-green-50); }
 .platform th { letter-spacing: 0.06em; color: var(--ink-soft); }
 .platform th.is-sorted, .platform th.is-sortable:hover { color: var(--u-green); }
-.platform tbody tr:nth-child(even) { background: rgba(57, 85, 45, 0.03); }
-.platform tbody tr:hover { background: rgba(57, 85, 45, 0.07); }
-.platform .row-news { background: rgba(252, 176, 64, 0.16); }
+.platform tbody tr:nth-child(even) { background: rgba(9, 54, 39, 0.03); }
+.platform tbody tr:hover { background: rgba(9, 54, 39, 0.07); }
+.platform .row-news { background: rgba(191, 140, 47, 0.16); }
 
 /* --- розклад ------------------------------------------------------------- */
 
@@ -280,13 +282,13 @@ html.platform {
 .platform .day-cell-out:hover { background-color: transparent; }
 .platform .day-bar-track { background: var(--u-green-50); }
 .platform .day-cell:hover .day-bar-track { background: var(--u-green-100); }
-/* Сьогодні: тепла клітинка, число — зеленим. Помаранчевим число не робимо:
+/* Сьогодні: тепла клітинка, число — зеленим. Золотим число не робимо:
    у розкладі колір несе зміст, а помаранчевий колись значив перетин. */
-.platform .day-cell-today { background: rgba(252, 176, 64, 0.12); }
+.platform .day-cell-today { background: rgba(191, 140, 47, 0.12); }
 .platform .day-cell-today .day-number { color: #fff; }
 .platform .booking-row.color-green { color: var(--u-green); }
 .platform .booking-row.color-rejected { background: var(--u-green-50); }
-.platform .modal-backdrop { background: rgba(31, 47, 24, 0.5); }
+.platform .modal-backdrop { background: rgba(9, 54, 39, 0.5); }
 
 @media (max-width: 900px) {
   .platform .header-row { min-height: 0; }
@@ -398,7 +400,7 @@ html.platform {
 
 /* --- магазин мерча ------------------------------------------------------- */
 
-/* Статус замовлення: нове кличе до дії (помаранчевий логотипа), чекає на
+/* Статус замовлення: нове кличе до дії (золото логотипа), чекає на
    оплату чи в дорозі — синій, оплачене — зелений, скасоване — приглушене. */
 .order-status {
     display: inline-block;
@@ -410,7 +412,7 @@ html.platform {
     background: var(--u-green-100);
     color: var(--u-green-800);
 }
-.order-status-new { background: var(--u-orange); color: var(--u-green-900); }
+.order-status-new { background: var(--u-gold); color: var(--u-green-900); }
 .order-status-confirmed, .order-status-sent { background: var(--u-blue-100); color: var(--u-blue); }
 .order-status-paid { background: var(--u-green); color: #fff; }
 .order-status-cancelled { background: var(--paper); color: var(--muted); }

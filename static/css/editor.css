@@ -25,7 +25,7 @@
   border-radius: 0; background: transparent; box-shadow: none;
   font-family: "Lora", Georgia, serif; font-size: 26px; color: var(--ink);
 }
-#post-form .editor-title input:focus { border-bottom-color: var(--u-orange); box-shadow: none; outline: none; }
+#post-form .editor-title input:focus { border-bottom-color: var(--u-gold); box-shadow: none; outline: none; }
 .editor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .editor-actions .btn { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .editor-state { font-size: 14px; color: var(--ink-muted); margin-right: 6px; }
@@ -70,7 +70,7 @@
 .editor-paper a { color: #7a5538; }
 .editor-paper blockquote { border-left-color: #a67c52; }
 .editor-paper img { cursor: default; }
-.editor-paper img:hover { outline: 2px solid var(--u-orange); }
+.editor-paper img:hover { outline: 2px solid var(--u-gold); }
 .editor-paper iframe { pointer-events: none; background: #000; }
 .editor-paper.is-empty::before {
   content: attr(data-placeholder); position: absolute; color: var(--ink-muted); pointer-events: none;

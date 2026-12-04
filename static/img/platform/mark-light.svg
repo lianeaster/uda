@@ -11,22 +11,22 @@
   <path d="M32 12.5V40.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
   <!-- стільник: мед -->
   <g transform="translate(8.6 31.2) rotate(-8)">
-    <polygon points="0.00,-5.50 4.76,-2.75 4.76,2.75 0.00,5.50 -4.76,2.75 -4.76,-2.75" fill="#fcb040" stroke="#fcb040" stroke-width="1.2" stroke-linejoin="round"/>
-    <polygon points="0.00,-2.31 2.00,-1.16 2.00,1.15 0.00,2.31 -2.00,1.16 -2.00,-1.16" fill="#1f2f18"/>
+    <polygon points="0.00,-5.50 4.76,-2.75 4.76,2.75 0.00,5.50 -4.76,2.75 -4.76,-2.75" fill="#bf8c2f" stroke="#bf8c2f" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="0.00,-2.31 2.00,-1.16 2.00,1.15 0.00,2.31 -2.00,1.16 -2.00,-1.16" fill="#05241a"/>
   </g>
   <!-- крапля: напої, олії, дистиляти -->
   <g transform="translate(19.4 20.2) rotate(-14) scale(0.86)">
-    <path d="M0-10.5C4.6-4.3 7-.6 7 3a7 7 0 0 1-14 0C-7-.6-4.6-4.3 0-10.5Z" fill="#0f75bd"/>
-    <circle cx="-2.6" cy="3.6" r="1.7" fill="#1f2f18"/>
+    <path d="M0-10.5C4.6-4.3 7-.6 7 3a7 7 0 0 1-14 0C-7-.6-4.6-4.3 0-10.5Z" fill="#d6aa55"/>
+    <circle cx="-2.6" cy="3.6" r="1.7" fill="#05241a"/>
   </g>
   <!-- плід: ягоди й овочі — соуси, ферментація, суперфуди -->
   <g transform="translate(44.6 21.2)">
-    <circle cy="1.2" r="5.4" fill="#fcb040"/>
+    <circle cy="1.2" r="5.4" fill="#bf8c2f"/>
     <path d="M0-3.7C.3-7.1 2.8-8.7 5.8-8.4 5.6-5.4 3.3-3.5 0-3.700Z" fill="#ffffff"/>
   </g>
   <!-- листок: трави й ботаніка -->
   <g transform="translate(55.6 30.6) rotate(24) scale(.72)">
     <path d="M0 9.5C-7.5 4-7.5-4.5 0-10 7.5-4.5 7.5 4 0 9.5Z" fill="#ffffff"/>
-    <path d="M0 9.5V-3.5" stroke="#1f2f18" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M0 9.5V-3.5" stroke="#05241a" stroke-width="1.4" stroke-linecap="round"/>
   </g>
 </svg>

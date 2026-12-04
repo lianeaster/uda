@@ -5,12 +5,12 @@
    (.uf-footer--academy). */
 
 .uf-footer {
-  --uf-bg: #1f2f18;
+  --uf-bg: #05241a;
   --uf-text: rgba(255, 255, 255, 0.82);
   --uf-muted: rgba(255, 255, 255, 0.58);
   --uf-strong: #fff;
   --uf-line: rgba(255, 255, 255, 0.14);
-  --uf-accent: #fcb040;
+  --uf-accent: #d6aa55;
   --uf-font: "Gill Sans", "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
   --uf-font-big: var(--uf-font);
   padding: 64px 0 0;
