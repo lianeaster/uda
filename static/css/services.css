@@ -199,3 +199,6 @@
   .dir-card, .dir-media img, .task-tile { transition: none; }
   .dir-card:hover, .task-tile:hover { transform: none; }
 }
+
+/* «Про Академію»: обіцянка — першим рядком «Хто ми», крупніше за абзаци. */
+.who-text .who-promise { font-family: var(--font-head); font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; color: var(--ink); }

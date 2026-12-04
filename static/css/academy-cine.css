@@ -1,0 +1,319 @@
+/* Кінокадри Академії дистиляції — стиль сайту UFIC у фарбах Академії.
+
+   Те саме, що на UFIC: перший екран — фото на весь кадр, поверх — темне тло,
+   що тане праворуч; слова заголовка — фольгою з відблиском; темна смуга з
+   великими цифрами; нитка через усю сторінку; темні й світлі розділи по
+   черзі. Лише замість зеленого й золота — темний горіх, мідь і патина.
+
+   Поведінку дає той самий static/js/center.js, що й Центру (data-cine,
+   data-dust, data-thread, data-count, data-play); клас `motion` на <html>
+   ставить templates/base.html. Без руху все стоїть у кінцевому стані.
+   Підключають головна, «Про Академію», «Послуги» й сторінки напрямів. */
+
+:root {
+  --a-night: #170f0a;
+  --a-brown: #24170f;
+  --a-brown-hi: #3d281a;
+  --a-patina: #133836;
+  --a-patina-deep: #0a2321;
+  --a-copper-hi: #e7b98a;
+  /* Мідна фольга: темна мідь — світлий відблиск — мідь. */
+  --a-foil: linear-gradient(100deg, #8a5a2e 0%, #c98f57 26%, #f5d9b8 44%, #d6a06a 60%, #9a6435 82%, #c98f57 100%);
+  --a-foil-v: linear-gradient(170deg, #fbe7cf 0%, #e3b07c 34%, #c08048 68%, #8a5a2e 100%);
+  --a-ease: cubic-bezier(.2, .7, .3, 1);
+}
+
+@keyframes a-rise { from { opacity: 0; transform: translateY(18px); } }
+
+/* --- кінокадр -------------------------------------------------------------- */
+
+.a-cine {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: var(--a-night); color: var(--cream);
+}
+.a-cine-bg { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.a-cine-bg img {
+  width: 100%; height: 100%; object-fit: cover; object-position: var(--cine-pos, 70% 50%);
+  transform: scale(1.06); translate: 0 var(--cine-y, 0px);
+}
+.motion .a-cine-bg img { animation: a-cine-zoom 24s cubic-bezier(.2, .6, .3, 1) both; }
+@keyframes a-cine-zoom { from { transform: scale(1.2); } to { transform: scale(1.06); } }
+
+/* Темний горіх зліва, під текст; праворуч кадр лишається кадром. Унизу —
+   у колір смуги з цифрами, щоб шву не було. */
+.a-cine::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(23, 15, 10, .96) 0%, rgba(23, 15, 10, .88) 32%, rgba(23, 15, 10, .5) 56%, rgba(23, 15, 10, .2) 80%),
+    linear-gradient(180deg, rgba(23, 15, 10, .4) 0%, transparent 22%, transparent 66%, var(--a-brown) 100%);
+}
+
+/* Підпис над заголовком — фольгою, з мідною краплею. */
+.a-kicker {
+  display: inline-flex; align-items: center; gap: 14px; margin-bottom: 18px;
+  font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--a-copper-hi);
+}
+.a-kicker::before {
+  content: ""; flex: none; width: 10px; height: 10px; background: var(--a-foil);
+  border-radius: 0 50% 50% 50%; transform: rotate(45deg);
+}
+
+/* Слова заголовка — міддю з відблиском, що повільно пробігає по літерах. */
+.a-foil-text { color: var(--a-copper-hi); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .a-foil-text {
+    background: var(--a-foil); background-size: 250% 100%; background-position: 100% 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding-bottom: .06em;
+  }
+  .motion .a-foil-text { animation: a-shine 7s ease-in-out 1.2s infinite; }
+}
+@keyframes a-shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: -50% 0; } }
+
+/* Кнопки на темному: головна — мідна фольга, друга — прозора з контуром. */
+.btn.a-btn-foil {
+  border: 0; background: var(--a-foil); background-size: 140% 100%; color: var(--a-brown) !important;
+  box-shadow: 0 12px 34px rgba(201, 143, 87, .38);
+}
+.btn.a-btn-foil:hover { background: var(--a-foil); background-size: 140% 100%; filter: brightness(1.08) saturate(1.05); transform: translateY(-1px); }
+.btn.a-btn-ghost { border: 1px solid rgba(250, 246, 239, .7); background: rgba(250, 246, 239, .06); color: var(--cream) !important; }
+.btn.a-btn-ghost:hover { border-color: var(--cream); background: rgba(250, 246, 239, .14); }
+
+/* Гасло на темному. */
+.a-cine .hero-motto { color: var(--cream); border-left-color: #d6a06a; }
+
+/* Мідні іскри піднімаються в кадрі: частинки створює center.js (data-dust). */
+.a-cine-dust { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.a-cine-dust i {
+  position: absolute; bottom: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle, #fff1df 0%, rgba(230, 168, 106, .75) 40%, transparent 70%);
+  filter: blur(var(--b)); opacity: 0;
+  animation: a-dust var(--d) linear var(--delay) infinite;
+}
+@keyframes a-dust {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12% { opacity: var(--o); }
+  80% { opacity: var(--o); }
+  100% { opacity: 0; transform: translate(var(--dx), -78vh); }
+}
+
+/* «Гортайте»: мідна крапля біжить донизу. */
+.a-scroll-cue {
+  position: absolute; left: 50%; bottom: 24px; z-index: 2; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 12px; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; color: rgba(250, 246, 239, .72);
+}
+.a-scroll-cue:hover { color: var(--cream); }
+.a-scroll-cue i { position: relative; width: 1px; height: 46px; background: linear-gradient(rgba(231, 185, 138, 0), rgba(231, 185, 138, .85)); }
+.a-scroll-cue i::after {
+  content: ""; position: absolute; left: -2px; top: 0; width: 5px; height: 5px; border-radius: 50%;
+  background: #f5d9b8; box-shadow: 0 0 10px #e7b98a;
+}
+.motion .a-scroll-cue i::after { animation: a-cue 1.9s ease-in-out infinite; }
+@keyframes a-cue { 0% { opacity: 0; transform: translateY(-4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(46px); } }
+
+/* --- перший екран головної: кінокадр із грою праворуч -------------------- */
+
+.cc-home.a-cine { padding-bottom: 112px; }
+.cc-home.a-cine .hero-kicker { color: var(--a-copper-hi); }
+.cc-home.a-cine .hero-kicker::before { background: var(--a-foil); }
+.cc-home.a-cine h1 { color: var(--cream); font-size: clamp(40px, 5vw, 72px); line-height: 1.02; }
+.cc-home.a-cine h1 em { color: inherit; }
+.cc-home.a-cine .hero-shelf::after { background: var(--a-foil); }
+.cc-home.a-cine .hero-lead { color: rgba(250, 246, 239, .86); }
+.cc-home.a-cine .hero-actions { margin-bottom: 0; }
+/* Фото дегустації в сцені зайве: кадр і так на весь екран. Знак Академії —
+   у мідному ореолі з «кометою», як логотип Центру. */
+.cc-home.a-cine .cc-home-photo { display: none; }
+.a-halo { display: none; }
+@media (min-width: 861px) {
+  .cc-home.a-cine .cc-home-play { --peek: 210px; }
+  .cc-home.a-cine .cc-home-seal {
+    left: 10px; top: 8px; width: 150px; height: 150px; padding: 16px;
+    border: 0; box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 0 10px rgba(250, 246, 239, .08);
+  }
+  .cc-home.a-cine .a-halo {
+    display: block; position: absolute; z-index: 1; left: -10px; top: -12px; width: 190px; height: 190px;
+    border-radius: 50%; pointer-events: none; border: 1px solid rgba(231, 185, 138, .3);
+    background: conic-gradient(from 0deg, transparent 0 6%, #f5d9b8 14%, transparent 24% 52%, rgba(214, 160, 106, .85) 60%, transparent 70%);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  }
+  .cc-home.a-cine .a-halo::before {
+    content: ""; position: absolute; inset: -40%; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(231, 185, 138, .3), transparent);
+  }
+  .motion .cc-home.a-cine .a-halo { animation: a-orbit 9s linear infinite; }
+}
+/* На вузькій сцені бирка «Ваш профіль» наїжджає на знак — ховаємо її. */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .cc-home.a-cine .cc-start-art .cc-label { display: none; }
+}
+@keyframes a-orbit { to { transform: rotate(360deg); } }
+/* Картка гри на темному кадрі — з мідним обідком і глибокою тінню. */
+.cc-home.a-cine .cc-start { box-shadow: 0 40px 90px rgba(0, 0, 0, .5), 0 0 0 1px rgba(231, 185, 138, .22); }
+
+/* Гра почалась — кадр гасне, і гра стоїть на звичайному світлому тлі. */
+.cc-home.a-cine.is-playing { background: var(--cream); color: var(--ink); padding-bottom: 48px; }
+.cc-home.a-cine.is-playing::before,
+.cc-home.a-cine.is-playing :is(.a-cine-bg, .a-cine-dust, .a-scroll-cue, .a-halo) { display: none; }
+
+/* --- кінокадр сторінки (core/includes/cine_intro.html) ------------------- */
+
+.a-cine-page { display: flex; flex-direction: column; min-height: clamp(540px, 78svh, 820px); }
+.a-cine-page::before {
+  background:
+    linear-gradient(90deg, rgba(23, 15, 10, .96) 0%, rgba(23, 15, 10, .9) 40%, rgba(23, 15, 10, .58) 64%, rgba(23, 15, 10, .2) 88%),
+    linear-gradient(180deg, rgba(23, 15, 10, .4) 0%, transparent 22%, transparent 70%, rgba(23, 15, 10, .92) 100%);
+}
+.a-cine-page-row { position: relative; z-index: 1; flex: 1; width: 100%; display: flex; align-items: center; padding-top: 72px; padding-bottom: 112px; }
+.a-cine-page-text { max-width: 760px; }
+.a-cine-page h1 { margin: 4px 0 0; max-width: 15ch; font-size: clamp(40px, 5.4vw, 80px); line-height: 1.02; letter-spacing: -.02em; font-weight: 500; color: var(--cream); }
+.a-cine-lead { max-width: 36em; margin: 24px 0 0; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.6; color: rgba(250, 246, 239, .86); }
+.a-cine-page .hero-motto { margin: 22px 0 0; }
+.a-cine-page .hero-actions { margin: 34px 0 0; }
+.a-crumbs { margin: 0 0 26px; font-size: var(--small); color: rgba(250, 246, 239, .66); }
+.a-crumbs a { color: inherit; }
+.a-cine-tag {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 7px 16px;
+  border: 1px solid rgba(231, 185, 138, .45); border-radius: var(--radius-pill); background: rgba(250, 246, 239, .06);
+  font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--a-copper-hi);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.motion .a-cine-page-text > * { animation: a-rise .8s var(--a-ease) both; }
+.motion .a-cine-page-text > :nth-child(2) { animation-delay: .1s; }
+.motion .a-cine-page-text > :nth-child(3) { animation-delay: .2s; }
+.motion .a-cine-page-text > :nth-child(n + 4) { animation-delay: .3s; }
+
+/* --- великі цифри ----------------------------------------------------------- */
+
+.a-numbers {
+  padding: 80px 0 92px; color: var(--cream);
+  background:
+    radial-gradient(900px 480px at 88% 0%, rgba(201, 143, 87, .14), transparent 60%),
+    linear-gradient(180deg, var(--a-brown) 0%, var(--a-night) 100%);
+}
+.a-numbers-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; margin: 0; }
+.a-numbers-list > div { padding-top: 22px; border-top: 1px solid rgba(231, 185, 138, .35); }
+.a-numbers dt {
+  font-family: var(--font-head); font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(56px, 7vw, 108px); font-weight: 500; line-height: .95; letter-spacing: -.03em;
+  color: var(--a-copper-hi);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .a-numbers dt { background: var(--a-foil-v); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.a-numbers dd { max-width: 15em; margin: 14px 0 0; font-size: 17px; line-height: 1.4; color: rgba(250, 246, 239, .78); }
+.motion .a-numbers-list:not(.is-playing) > div { opacity: 0; }
+.motion .a-numbers-list.is-playing > div { animation: a-rise .7s var(--a-ease) calc(var(--i) * .12s) both; }
+
+/* --- нитка через сторінку --------------------------------------------------- */
+/* Лінію будує center.js у кожній обгортці data-thread: уздовж полів, на межах
+   розділів перетинає сторінку плавною «S» і сходиться до заявки внизу. */
+
+.a-thread-scope { position: relative; }
+.a-thread-scope .u-thread { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.a-thread-scope > section > .container,
+.a-thread-scope .lecturer-reel { position: relative; z-index: 2; }
+.a-thread-scope .u-thread-line {
+  fill: none; stroke: url(#a-thread-foil); stroke-width: 2.5; stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(231, 185, 138, .55));
+}
+.a-thread-scope .u-thread-tip {
+  fill: #fff1df; opacity: 0; transition: opacity .3s;
+  filter: drop-shadow(0 0 6px #e7b98a) drop-shadow(0 0 16px rgba(231, 185, 138, .9));
+}
+.motion .a-thread-scope .u-thread-tip.is-on { opacity: 1; }
+
+/* --- розділи: темні й світлі по черзі ------------------------------------- */
+
+section.a-band { padding: 104px 0; margin: 0; border-radius: 0; border: 0; }
+section.a-band > .container { padding-top: 0; padding-bottom: 0; }
+.a-paper { background: #f4ecdf; }
+.a-dark {
+  color: rgba(250, 246, 239, .8);
+  background:
+    radial-gradient(900px 520px at 86% 0%, rgba(201, 143, 87, .16), transparent 60%),
+    linear-gradient(180deg, var(--a-brown) 0%, var(--a-night) 100%);
+}
+.a-patina {
+  color: rgba(250, 246, 239, .8);
+  background:
+    radial-gradient(900px 600px at 8% 0%, rgba(169, 205, 196, .14), transparent 60%),
+    linear-gradient(160deg, var(--a-patina) 0%, var(--a-patina-deep) 100%);
+}
+:is(.a-dark, .a-patina) :is(h2, h3) { color: var(--cream); }
+:is(.a-dark, .a-patina) .section-kicker { color: var(--a-copper-hi); }
+:is(.a-dark, .a-patina) .section-lead { color: rgba(250, 246, 239, .74); }
+:is(.a-dark, .a-patina) .btn-ghost { color: var(--a-copper-hi); }
+
+/* Етапи на темному. */
+.a-dark .path-step { border-top-color: rgba(231, 185, 138, .3); }
+.a-dark .path-step::before { background: var(--a-foil); }
+.a-dark .path-num { color: var(--a-copper-hi); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .a-dark .path-num { background: var(--a-foil-v); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.a-dark .path-step p { color: rgba(250, 246, 239, .74); }
+.a-dark .path-link { color: var(--a-copper-hi); }
+.a-dark .path-note { background: rgba(250, 246, 239, .06); border: 1px solid rgba(231, 185, 138, .35); }
+
+/* Відгуки на патині. */
+.a-patina .video-card { background: rgba(250, 246, 239, .06); border-color: rgba(250, 246, 239, .12); }
+.a-patina .video-meta p { color: var(--contrast-light); }
+
+/* Картки на пергаменті — білі, без рамки, з тінню. */
+.a-paper :is(.dir-card, .course-card, .pkg, .task-tile) { background: #fffdf9; border-color: transparent; box-shadow: var(--shadow); }
+.a-paper :is(.dir-card, .course-card, .pkg):hover { box-shadow: var(--shadow-lg); }
+
+/* Місія й бачення на темному. */
+.a-dark .mv { background: rgba(250, 246, 239, .06); border-color: rgba(231, 185, 138, .28); }
+.a-dark .mv p { color: rgba(250, 246, 239, .86); }
+.a-dark .mv .section-kicker { color: var(--a-copper-hi); }
+
+/* Заявка внизу — фінал сторінки: нитка сходиться сюди. */
+.a-thread-scope .project-band {
+  margin-top: 0;
+  background:
+    radial-gradient(800px 460px at 90% 0%, rgba(201, 143, 87, .2), transparent 60%),
+    linear-gradient(180deg, var(--a-brown) 0%, var(--a-night) 100%);
+}
+.a-thread-scope .project-band .consult-grid { padding: 104px 0; }
+.a-thread-scope .project-band .btn-primary { border: 0; background: var(--a-foil); background-size: 140% 100%; color: var(--a-brown); box-shadow: 0 12px 30px rgba(201, 143, 87, .35); }
+.a-thread-scope .project-band .btn-primary:hover { filter: brightness(1.08); }
+/* Підвал одразу за заявкою — без пергаментної щілини між темними. */
+body:has(.a-thread-scope) .uf-footer { margin-top: 0; }
+
+/* --- вужчі екрани ------------------------------------------------------------ */
+
+@media (max-width: 1000px) {
+  .a-cine-page::before {
+    background: linear-gradient(180deg, rgba(23, 15, 10, .9) 0%, rgba(23, 15, 10, .84) 60%, rgba(23, 15, 10, .94) 100%);
+  }
+  .a-numbers-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .cc-home.a-cine { padding-bottom: 56px; }
+  .cc-home.a-cine::before {
+    background: linear-gradient(180deg, rgba(23, 15, 10, .9) 0%, rgba(23, 15, 10, .82) 50%, rgba(23, 15, 10, .9) 80%, var(--a-brown) 100%);
+  }
+  .cc-home.a-cine .cc-home-seal { display: none; }
+  section.a-band { padding: 72px 0; }
+  .a-thread-scope .project-band .consult-grid { padding: 72px 0; }
+}
+@media (max-width: 760px) {
+  .a-thread-scope .u-thread, .a-scroll-cue { display: none; }
+}
+@media (max-width: 560px) {
+  .a-numbers-list { gap: 28px 20px; }
+  .a-numbers dd { font-size: 15px; }
+  .a-cine-page-row { padding-top: 48px; padding-bottom: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a-cine-bg img { animation: none; translate: none; }
+}
+
+/* Полиця випускників (core/includes/graduates_shelf.html) — світлий розділ
+   між патиною відгуків і пергаментом партнерів. */
+.a-thread-scope .grad-shelf { padding: 104px 0; }
+@media (max-width: 860px) { .a-thread-scope .grad-shelf { padding: 72px 0; } }

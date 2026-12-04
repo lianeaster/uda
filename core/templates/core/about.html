@@ -3,25 +3,22 @@
 {% block title %}{{ page_title }}{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/services.css' %}">
+<link rel="stylesheet" href="{% static 'css/academy-cine.css' %}">
 
 {# Про Академію: хто ми, місія, бачення, цінності (`core.services.ABOUT`). #}
-<section class="page-intro svc-intro">
-    <div class="container">
-        <span class="hero-kicker" data-reveal>Українська Академія Дистиляції. Новий етап</span>
-        <h1 data-reveal>{{ about.title }}</h1>
-        <p class="lead svc-lead" data-reveal>{{ about.lead }}</p>
-        <p class="lead svc-lead" data-reveal>{{ about.promise }}</p>
-        <p class="hero-motto" data-reveal>{{ motto }}</p>
-    </div>
-</section>
+{% include "core/includes/cine_intro.html" with photo="tasting" pos="62% 40%" kicker="Українська Академія Дистиляції. Новий етап" title_before="Більше, ніж " foil="Академія" title_after="" lead=about.lead motto=motto next="khto-my" %}
 
-<section class="page-section" id="khto-my">
+<div class="a-thread-scope" data-thread>
+{% include "core/includes/thread.html" %}
+
+<section class="page-section a-band" id="khto-my">
     <div class="container who">
         <div class="who-head" data-reveal>
             <span class="section-kicker">Хто ми</span>
             <h2>Професійна платформа для розвитку індустрії напоїв</h2>
         </div>
         <div class="who-text" data-reveal>
+            <p class="who-promise">{{ about.promise }}</p>
             {% for paragraph in about.text %}<p>{{ paragraph }}</p>{% endfor %}
             <p class="who-clients-label">Працюємо з</p>
             <ul class="who-clients" role="list">{% for client in about.clients %}<li>{{ client }}</li>{% endfor %}</ul>
@@ -30,7 +27,7 @@
     </div>
 </section>
 
-<section class="page-section">
+<section class="page-section a-band a-dark" id="misiya">
     <div class="container mv-grid">
         <div class="mv" data-reveal>
             <span class="section-kicker">Місія</span>
@@ -43,7 +40,7 @@
     </div>
 </section>
 
-<section class="page-section" id="tsinnosti">
+<section class="page-section a-band a-paper" id="tsinnosti">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Цінності</span>
@@ -61,7 +58,7 @@
     </div>
 </section>
 
-<section class="page-section" id="napryamy">
+<section class="page-section a-band" id="napryamy">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Напрями діяльності</span>
@@ -71,7 +68,7 @@
     </div>
 </section>
 
-<section class="page-section">
+<section class="page-section a-band a-paper">
     <div class="container">
         <div class="section-header section-bar">
             <div>
@@ -90,4 +87,7 @@
 </section>
 
 {% include "core/includes/project_form.html" %}
+</div>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/center.js' %}"></script>{% endblock %}

@@ -3,22 +3,15 @@
 {% block title %}{{ page_title }}{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/services.css' %}">
+<link rel="stylesheet" href="{% static 'css/academy-cine.css' %}">
 
 {# Послуги Академії: напрями, завдання, шлях від ідеї до виробництва, пакети. #}
-<section class="page-intro svc-intro">
-    <div class="container">
-        <span class="hero-kicker" data-reveal>Послуги Академії</span>
-        <h1 data-reveal>Від ідеї до виробництва</h1>
-        <p class="lead svc-lead" data-reveal>Консалтинг, технологічне проєктування, підбір обладнання, розробка напоїв і професійна освіта. Супроводжуємо весь проєкт або підключаємося на окремому етапі.</p>
-        <p class="hero-motto" data-reveal>{{ motto }}</p>
-        <div class="hero-actions" data-reveal>
-            <a class="btn btn-dark" href="#proekt">Обговорити проєкт</a>
-            <a class="btn btn-outline" href="#pakety">Пакети послуг</a>
-        </div>
-    </div>
-</section>
+{% include "core/includes/cine_intro.html" with photo="cellar" pos="50% 60%" kicker="Послуги Академії" title_before="Від ідеї до " foil="виробництва" title_after="" lead="Консалтинг, технологічне проєктування, підбір обладнання, розробка напоїв і професійна освіта. Супроводжуємо весь проєкт або підключаємося на окремому етапі." motto=motto primary_url="#proekt" primary_label="Обговорити проєкт" secondary_url="#pakety" secondary_label="Пакети послуг" next="napryamy" %}
 
-<section class="page-section" id="napryamy">
+<div class="a-thread-scope" data-thread>
+{% include "core/includes/thread.html" %}
+
+<section class="page-section a-band" id="napryamy">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Напрями діяльності</span>
@@ -28,7 +21,7 @@
     </div>
 </section>
 
-<section class="section-surface" id="zavdannya">
+<section class="page-section a-band a-paper" id="zavdannya">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Ваше завдання</span>
@@ -39,7 +32,7 @@
     </div>
 </section>
 
-<section class="page-section" id="shlyakh">
+<section class="page-section a-band a-dark" id="shlyakh">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Від ідеї до виробництва</span>
@@ -49,7 +42,7 @@
     </div>
 </section>
 
-<section class="page-section" id="pakety">
+<section class="page-section a-band" id="pakety">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Пакети</span>
@@ -61,4 +54,7 @@
 </section>
 
 {% include "core/includes/project_form.html" %}
+</div>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/center.js' %}"></script>{% endblock %}

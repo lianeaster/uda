@@ -45,6 +45,8 @@
     {% block theme %}{% endblock %}
     {# Зі скриптом меню на вузькому екрані згортається під сендвіч — ще до першого кадру. #}
     <script>document.documentElement.classList.add('js');</script>
+    {# Рух у кінокадрах (static/js/center.js) вмикає клас `motion` — ще до першого кадру й лише тим, хто не просив менше руху. #}
+    <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
     {% block favicon %}
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/brand/favicon-32.png' %}">
     <link rel="icon" type="image/png" sizes="192x192" href="{% static 'img/brand/icon-192.png' %}">
@@ -137,5 +139,7 @@
     <script src="{% static 'js/images.js' %}"></script>
     <script src="{% static 'js/stack.js' %}"></script>
     <script src="{% static 'js/vitrine.js' %}"></script>
+    {# Сторінки з кінокадрами додають тут static/js/center.js. #}
+    {% block scripts %}{% endblock %}
 </body>
 </html>

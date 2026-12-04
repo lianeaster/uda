@@ -311,6 +311,7 @@ img { max-width: 100%; height: auto; }
 }
 .main-nav a:hover { color: var(--copper); }
 .main-nav a:hover::after { width: 100%; }
+@media (max-width: 1240px) { .main-nav[data-nav] { gap: 20px; } .main-nav[data-nav] .cta-link { padding: 12px 20px; } }
 /* Лічильник кошика біля «Мерчу» в меню Академії (`shop.context.cart`). */
 .nav-count {
   display: inline-grid;
@@ -2508,8 +2509,12 @@ picture img { width: 100%; height: auto; display: block; }
    Діє лише зі скриптом (клас `js` на <html>): шапка лишається в один рядок,
    меню [data-nav] ховається під кнопку й відкривається панеллю під шапкою.
    Без скрипта працюють правила вище — меню просто переноситься рядком. */
-@media (max-width: 900px) {
-  .js .header-row { flex-wrap: nowrap; gap: 14px; }
+/* Меню сайту Академії — шість розділів і кнопка платформи — у рядок уміщається
+   лише ширше за 1100px; вужче воно ховається під сендвіч, а шапка лишається
+   в один рядок. Платформа після входу має своє меню (без data-nav) — для неї
+   межа нижче, 900px. */
+@media (max-width: 1100px) {
+  .js .header-row:has(> .main-nav[data-nav]) { flex-wrap: nowrap; gap: 14px; }
   .js .nav-toggle { display: grid; }
   .js .main-nav[data-nav] { display: none; }
   .js .main-nav[data-nav].is-open {
@@ -2522,7 +2527,10 @@ picture img { width: 100%; height: auto; display: block; }
   .js .main-nav[data-nav] a { padding: 15px 2px; font-size: 17px; border-bottom: 1px solid var(--border); }
   .js .main-nav[data-nav] a::after { content: none; }
   .js .main-nav[data-nav] .cta-link { justify-content: center; margin-top: 18px; padding: 13px 20px; border-bottom: 0; }
+}
 
+@media (max-width: 900px) {
+  .js .header-row { flex-wrap: nowrap; gap: 14px; }
   /* Платформа після входу: сендвіч акаунту один на все, розділи — в його панелі. */
   .js .main-nav:not([data-nav]) { width: auto; flex-wrap: nowrap; margin-left: auto; }
   .js .main-nav .nav-wide { display: none; }

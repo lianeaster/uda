@@ -1,0 +1,15 @@
+{% comment %}
+Мідна нитка через сторінку — як золота в UFIC (center/includes/thread.html).
+Стоїть першою в `<div class="a-thread-scope" data-thread>`; лінію будує
+static/js/center.js уздовж полів розділів, і вона сходиться до заявки внизу.
+Класи `u-thread*` — ті, які шукає скрипт; фарби — static/css/academy-cine.css.
+{% endcomment %}
+<svg class="u-thread" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="a-thread-foil" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8a5a2e"/><stop offset=".45" stop-color="#f5d9b8"/><stop offset="1" stop-color="#c08048"/>
+        </linearGradient>
+    </defs>
+    <path class="u-thread-line" d=""/>
+    <circle class="u-thread-tip" r="5" cx="-20" cy="-20"/>
+</svg>

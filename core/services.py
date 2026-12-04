@@ -123,6 +123,8 @@ ORDER_STEPS = [
 DIRECTIONS = [
     {
         'slug': 'consulting',
+        # Кадр першого екрана: static/img/photo/cine/<cine>-1400|2400.jpg.
+        'cine': 'meeting', 'cine_pos': '60% 40%',
         'num': '01',
         'code': 'Consulting',
         'brand': 'Academy Consulting',
@@ -178,6 +180,8 @@ DIRECTIONS = [
     },
     {
         'slug': 'engineering',
+        # Кадр першого екрана: static/img/photo/cine/<cine>-1400|2400.jpg.
+        'cine': 'documents', 'cine_pos': '55% 50%',
         'num': '02',
         'code': 'Engineering',
         'brand': 'Academy Engineering',
@@ -233,6 +237,8 @@ DIRECTIONS = [
     },
     {
         'slug': 'equipment',
+        # Кадр першого екрана: static/img/photo/cine/<cine>-1400|2400.jpg.
+        'cine': 'tanks', 'cine_pos': '50% 55%',
         'num': '03',
         'code': 'Equipment',
         'brand': 'Academy Equipment',
@@ -284,6 +290,8 @@ DIRECTIONS = [
     },
     {
         'slug': 'beverage-development',
+        # Кадр першого екрана: static/img/photo/cine/<cine>-1400|2400.jpg.
+        'cine': 'decanter', 'cine_pos': '55% 55%',
         'num': '04',
         'code': 'Research & Development',
         'brand': 'Academy R&D — Beverage Development',
@@ -338,6 +346,8 @@ DIRECTIONS = [
     },
     {
         'slug': 'education',
+        # Кадр першого екрана: static/img/photo/cine/<cine>-1400|2400.jpg.
+        'cine': 'class', 'cine_pos': '60% 40%',
         'num': '05',
         'code': 'Education',
         'brand': 'Academy Education',

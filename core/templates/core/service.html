@@ -3,32 +3,22 @@
 {% block title %}{{ page_title }}{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/services.css' %}">
+<link rel="stylesheet" href="{% static 'css/academy-cine.css' %}">
 
 {% comment %}
 Сторінка напряму — повноцінна сторінка послуги, на яку можна вести рекламу.
 Відповідає на п'ять запитань: що ви робите, для кого, як працюєте, що я
 отримаю, як замовити. Дані — `core.services.DIRECTIONS`.
 {% endcomment %}
-<section class="page-intro course-intro">
-    <div class="container">
-        <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'core:services' %}">Послуги</a> <span aria-hidden="true">›</span> {{ direction.brand }}</nav>
-        <div class="flagship course-hero svc-hero" data-reveal>
-            <div class="flagship-body">
-                <span class="tag tag-lg">{{ direction.num }} / {{ direction.code|upper }}</span>
-                <p class="svc-brand">{{ direction.brand }}</p>
-                <h1>{{ direction.heading }}</h1>
-                <p class="lead">{{ direction.lead }}</p>
-                <div class="flagship-actions">
-                    <a class="btn btn-primary" href="#proekt">Обговорити проєкт</a>
-                    <a class="btn btn-outline" href="#yak-pratsyuyemo">Як ми працюємо</a>
-                </div>
-            </div>
-            <img class="flagship-media" src="{% static 'img/'|add:direction.image %}" alt="{{ direction.title }}" width="640" height="400">
-        </div>
-    </div>
-</section>
+{% url 'core:services' as services_url %}
+{% with tag=direction.num|add:" / "|add:direction.code %}
+{% include "core/includes/cine_intro.html" with photo=direction.cine pos=direction.cine_pos crumb_url=services_url crumb_label="Послуги" here=direction.brand tag=tag kicker=direction.brand title_before="" foil=direction.title title_after=heading_rest lead=direction.lead primary_url="#proekt" primary_label="Обговорити проєкт" secondary_url="#yak-pratsyuyemo" secondary_label="Як ми працюємо" next="shcho-robymo" %}
+{% endwith %}
 
-<section class="page-section" id="shcho-robymo">
+<div class="a-thread-scope" data-thread>
+{% include "core/includes/thread.html" %}
+
+<section class="page-section a-band" id="shcho-robymo">
     <div class="container course-about">
         <div class="course-text" data-reveal>
             <h2>Що ми робимо</h2>
@@ -43,7 +33,7 @@
 </section>
 
 {% if programs %}
-<section class="page-section" id="programy">
+<section class="page-section a-band a-paper" id="programy">
     <div class="container">
         <h2 data-reveal>Освітні програми й для кого вони</h2>
         <div class="table-card edu-table" data-reveal>
@@ -63,7 +53,7 @@
     </div>
 </section>
 
-<section class="page-section">
+<section class="page-section a-band">
     <div class="container">
         <div class="flagship" data-reveal>
             <div class="flagship-body">
@@ -82,7 +72,7 @@
 {% endif %}
 
 {% if direction.for_whom %}
-<section class="page-section" id="dlya-kogo">
+<section class="page-section a-band a-paper" id="dlya-kogo">
     <div class="container">
         <h2 data-reveal>Для кого</h2>
         <div class="grid-cards cols-230">
@@ -98,7 +88,7 @@
 </section>
 {% endif %}
 
-<section class="page-section" id="yak-pratsyuyemo">
+<section class="page-section a-band a-dark" id="yak-pratsyuyemo">
     <div class="container">
         <h2 data-reveal>Як ми працюємо</h2>
         <ol class="path-steps path-steps-4">
@@ -113,7 +103,7 @@
     </div>
 </section>
 
-<section class="section-surface" id="rezultat">
+<section class="page-section a-band" id="rezultat">
     <div class="container">
         <h2 data-reveal>Що ви отримаєте</h2>
         <ul class="check-list" data-reveal>
@@ -123,7 +113,7 @@
 </section>
 
 {% if packages %}
-<section class="page-section" id="pakety">
+<section class="page-section a-band a-paper" id="pakety">
     <div class="container">
         <h2 data-reveal>Пакети послуг</h2>
         <p class="section-lead" data-reveal>Можна взяти один пакет або весь проєкт — обсяг робіт узгодимо разом.</p>
@@ -132,9 +122,7 @@
 </section>
 {% endif %}
 
-{% include "core/includes/project_form.html" %}
-
-<section class="page-section">
+<section class="page-section a-band" id="inshi-napryamy">
     <div class="container">
         <h2 data-reveal>Інші напрями</h2>
         <ul class="svc-others" role="list">
@@ -144,4 +132,11 @@
         </ul>
     </div>
 </section>
+
+{% include "core/includes/project_form.html" %}
+</div>
+
+
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/center.js' %}"></script>{% endblock %}

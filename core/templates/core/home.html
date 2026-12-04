@@ -4,41 +4,38 @@
 {% block content %}
 
 {% comment %}
-Герой — це й є конструктор курсів: гра стартує просто з першого екрана.
-Композиція — як у Центру, але у фарбах Академії: ліворуч заголовок, праворуч
-сцена — фото з дегустації, печатка й картка гри, на якій, мов на полиці,
-стоїть пляшка з рецептом курсу. Тлом — кільце напису логотипа й мідні краплі.
+Перший екран — кінокадр, як у UFIC, але у фарбах Академії: мідний куб на весь
+екран, поверх — темний горіх, що тане праворуч, і мідні іскри. Ліворуч
+заголовок («індустрії напоїв» — мідною фольгою), праворуч — гра-конструктор:
+знак Академії в мідному ореолі й картка, на якій, мов на полиці, стоїть
+пляшка з рецептом курсу. Коли гра починається, кадр гасне (academy-cine.css).
+Від цифр і до заявки внизу сторінку прошиває мідна нитка.
 {% endcomment %}
 <link rel="stylesheet" href="{% static 'css/constructor.css' %}">
 <link rel="stylesheet" href="{% static 'css/services.css' %}">
-<section class="hero cc cc-home">
-    <div class="hero-deco" aria-hidden="true">
-        <svg class="hero-ring" viewBox="0 0 500 500">
-            <path id="hero-ring-path" fill="none" d="M250 250m-205 0a205 205 0 1 1 410 0a205 205 0 1 1-410 0"/>
-            <text><textPath href="#hero-ring-path" textLength="1270" lengthAdjust="spacing">УКРАЇНСЬКА АКАДЕМІЯ ДИСТИЛЯЦІЇ •</textPath></text>
-        </svg>
-        <i class="hero-drop hero-drop-1"></i><i class="hero-drop hero-drop-2"></i><i class="hero-drop hero-drop-3"></i><i class="hero-drop hero-drop-4"></i>
+<link rel="stylesheet" href="{% static 'css/academy-cine.css' %}">
+<section class="hero cc cc-home a-cine" data-cine style="--cine-pos: 60% 50%">
+    <div class="a-cine-bg" aria-hidden="true">
+        <img src="{% static 'img/photo/cine/still-1400.jpg' %}"
+             srcset="{% static 'img/photo/cine/still-1400.jpg' %} 1400w, {% static 'img/photo/cine/still-2400.jpg' %} 2400w"
+             sizes="100vw" alt="" width="2400" height="1500" fetchpriority="high">
     </div>
+    <div class="a-cine-dust" aria-hidden="true" data-dust></div>
 
     <div class="container hero-split">
         <div class="cc-home-text" id="cc-intro" data-reveal>
             <span class="hero-kicker">Центр професійних компетенцій</span>
             {# На широкому екрані кожен span — свій рядок; останній стоїть «на полиці». #}
-            <h1><span>Створюємо майбутнє</span> <em><span>індустрії</span> <span><span class="hero-shelf">напоїв</span></span></em></h1>
+            <h1><span>Створюємо майбутнє</span> <em><span class="a-foil-text">індустрії</span> <span><span class="hero-shelf a-foil-text">напоїв</span></span></em></h1>
             <p class="hero-lead">Об'єднуємо освіту, науку, технології, інженерію та підприємницький досвід. Допомагаємо створювати нові продукти, проєктувати виробництва, впроваджувати технологічні рішення та розвивати бізнес у сфері напоїв.</p>
             <p class="hero-motto">{{ motto }}</p>
             <div class="hero-actions">
-                <a class="btn btn-dark" href="#proekt">Обговорити проєкт</a>
-                <a class="btn btn-outline" href="#napryamy">Напрями діяльності</a>
-            </div>
-            <div class="hero-stats" data-reveal>
-                <div class="hero-stat"><div class="stat-number">5</div><div class="stat-label">напрямів діяльності</div></div>
-                <div class="hero-stat"><div class="stat-number">8</div><div class="stat-label">курсів і майстерень</div></div>
-                <div class="hero-stat"><div class="stat-number">12</div><div class="stat-label">партнерів галузі</div></div>
+                <a class="btn a-btn-foil" href="#proekt">Обговорити проєкт</a>
+                <a class="btn a-btn-ghost" href="#napryamy">Напрями діяльності</a>
             </div>
         </div>
         <div class="cc-home-play" data-reveal>
-            <img class="cc-home-photo" src="{% static 'img/photo/hero-glass.jpg' %}" alt="Келих дистиляту на дегустації в Академії" width="800" height="1200" loading="eager">
+            <span class="a-halo" aria-hidden="true"></span>
             <img class="cc-home-seal" src="{% static 'img/brand/logo.png' %}" alt="" width="124" height="124">
             <noscript>
                 <a class="btn btn-primary btn-lg" href="{% url 'core:lecturers' %}#zayavka">Підібрати курс із менеджером</a>
@@ -50,10 +47,25 @@
     <div class="container">
         {% include "core/includes/constructor_enroll.html" %}
     </div>
+    <a class="a-scroll-cue" href="#chysla"><span>Гортайте</span><i aria-hidden="true"></i></a>
 </section>
 {% include "core/includes/constructor_scripts.html" %}
 
-<section class="page-section" id="khto-my">
+<div class="a-thread-scope" data-thread>
+{% include "core/includes/thread.html" %}
+
+{# Великі цифри: масштаб Академії одним поглядом; рахують від нуля, коли їх видно. #}
+<section class="a-numbers" id="chysla">
+    <div class="container">
+        <dl class="a-numbers-list" data-play="div">
+            {% for number, label in numbers %}
+            <div><dt><span data-count>{{ number }}</span></dt><dd>{{ label }}</dd></div>
+            {% endfor %}
+        </dl>
+    </div>
+</section>
+
+<section class="page-section a-band" id="khto-my">
     <div class="container who">
         <div class="who-head" data-reveal>
             <span class="section-kicker">Хто ми</span>
@@ -69,7 +81,7 @@
     </div>
 </section>
 
-<section class="page-section" id="napryamy">
+<section class="page-section a-band a-paper" id="napryamy">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Напрями діяльності</span>
@@ -79,7 +91,7 @@
     </div>
 </section>
 
-<section class="section-surface" id="zavdannya">
+<section class="page-section a-band" id="zavdannya">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Ваше завдання</span>
@@ -90,7 +102,7 @@
     </div>
 </section>
 
-<section class="page-section" id="shlyakh">
+<section class="page-section a-band a-dark" id="shlyakh">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Від ідеї до виробництва</span>
@@ -100,7 +112,7 @@
     </div>
 </section>
 
-<section class="page-section" id="osvita">
+<section class="page-section a-band" id="osvita">
     <div class="container">
         <div class="section-header section-bar">
             <div>
@@ -138,7 +150,7 @@
     </div>
 </section>
 
-<section class="page-section">
+<section class="page-section a-band a-paper">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Навчання</span>
@@ -165,7 +177,7 @@
     </div>
 </section>
 
-<section class="page-section">
+<section class="page-section a-band">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Експерти</span>
@@ -188,7 +200,7 @@
     </div>
 </section>
 
-<section class="section-surface">
+<section class="page-section a-band a-patina">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Відгуки</span>
@@ -215,7 +227,7 @@
 {# Полиця випускників — одразу за їхніми відгуками: разом це блок результатів. #}
 {% include "core/includes/graduates_shelf.html" %}
 
-<section class="page-section">
+<section class="page-section a-band a-paper">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Партнери</span>
@@ -239,7 +251,7 @@
 </section>
 
 {% if news %}
-<section class="page-section" id="novyny">
+<section class="page-section a-band" id="novyny">
     <div class="container">
         <div class="section-header">
             <span class="section-kicker" data-reveal>Новини</span>
@@ -254,4 +266,7 @@
 {% endif %}
 
 {% include "core/includes/project_form.html" %}
+</div>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/center.js' %}"></script>{% endblock %}

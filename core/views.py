@@ -148,6 +148,13 @@ class HomeView(ProjectFormMixin, View):
             'tasks': tasks(),
             'path': path(),
             'path_note': services.PATH_NOTE,
+            # Смуга великих цифр під першим екраном — рахуємо з даних, а не пишемо.
+            'numbers': [
+                (len(services.DIRECTIONS), 'напрямів — від консалтингу до освіти'),
+                (len(services.PATH), 'етапів від ідеї до виробництва'),
+                (len(content.COURSES), 'майстерень і курсів — і флагманський «Майстер дистиляції»'),
+                (len(content.PARTNERS), 'партнерів галузі'),
+            ],
             'next_intake': _next_intake(),
             'flagship': linked([content.FLAGSHIP])[0],
             'promo_video': content.PROMO_VIDEO,
@@ -234,6 +241,8 @@ class ServiceView(ProjectFormMixin, View):
             'page_description': f'{direction["lead"]} {direction["short"]}',
             'page_image': static('img/' + direction['image']),
             'direction': direction,
+            # Заголовок — назва напряму мідною фольгою і решта звичайним текстом.
+            'heading_rest': direction['heading'][len(direction['title']):],
             'packages': packages(direction['packages']),
             'others': [d for d in directions() if d['slug'] != slug],
         }

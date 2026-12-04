@@ -1,0 +1,35 @@
+{% load static %}{% comment %}
+Кінокадр на початку сторінки Академії, як у UFIC: фото на весь екран
+(`static/img/photo/cine/<photo>-1400|2400.jpg`), темний горіх під текст,
+мідні іскри й слова `foil` у заголовку — мідною фольгою.
+
+Параметри: photo, kicker, title_before, foil, title_after, lead; необов'язкові —
+motto, tag (пігулка над підписом), crumb_url і crumb_label (хлібні крихти),
+primary_url / primary_label і secondary_url / secondary_label (кнопки),
+next (якір для «Гортайте»), pos (object-position кадру).
+{% endcomment %}
+<section class="a-cine a-cine-page" data-cine{% if pos %} style="--cine-pos: {{ pos }}"{% endif %}>
+    <div class="a-cine-bg" aria-hidden="true">
+        <img src="{% static 'img/photo/cine/'|add:photo|add:'-1400.jpg' %}"
+             srcset="{% static 'img/photo/cine/'|add:photo|add:'-1400.jpg' %} 1400w, {% static 'img/photo/cine/'|add:photo|add:'-2400.jpg' %} 2400w"
+             sizes="100vw" alt="" width="2400" height="1500" fetchpriority="high">
+    </div>
+    <div class="a-cine-dust" aria-hidden="true" data-dust></div>
+    <div class="container a-cine-page-row">
+        <div class="a-cine-page-text">
+            {% if crumb_url %}<nav class="a-crumbs" aria-label="Ви тут"><a href="{{ crumb_url }}">{{ crumb_label }}</a> <span aria-hidden="true">›</span> {{ here }}</nav>{% endif %}
+            {% if tag %}<span class="a-cine-tag">{{ tag }}</span>{% endif %}
+            <span class="a-kicker">{{ kicker }}</span>
+            <h1>{{ title_before }}<span class="a-foil-text">{{ foil }}</span>{{ title_after }}</h1>
+            <p class="a-cine-lead">{{ lead }}</p>
+            {% if motto %}<p class="hero-motto">{{ motto }}</p>{% endif %}
+            {% if primary_url %}
+            <div class="hero-actions">
+                <a class="btn a-btn-foil" href="{{ primary_url }}">{{ primary_label }}</a>
+                {% if secondary_url %}<a class="btn a-btn-ghost" href="{{ secondary_url }}">{{ secondary_label }}</a>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% if next %}<a class="a-scroll-cue" href="#{{ next }}"><span>Гортайте</span><i aria-hidden="true"></i></a>{% endif %}
+</section>
