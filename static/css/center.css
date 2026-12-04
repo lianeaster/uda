@@ -256,7 +256,11 @@ body.ufic {
 .u-hero-deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .u-hero-ring {
   position: absolute; right: -16%; top: 46%; width: min(1040px, 84vw); max-width: none; transform: translateY(-50%);
-  filter: blur(1.6px) drop-shadow(0 0 10px rgba(201, 154, 60, .45));
+  /* Тло, а не малюнок: розмите, притишене й тане до країв — лінії лише
+     вгадуються за текстом і колажем. */
+  filter: blur(4px); opacity: .45;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
 }
 .u-float { position: absolute; width: 16px; height: 19px; clip-path: var(--rhomb); background: var(--gold-foil); }
 .u-float-1 { left: 5%; top: 16%; }
