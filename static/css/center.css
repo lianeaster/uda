@@ -8,7 +8,11 @@
    Золото — лише декор, як чотири знаки всередині кола (колба, ромб,
    шеврон, коло): на білому воно не тягне контрасту для тексту, тож ним
    нічого не пишемо. На темно-зеленому пишемо світлішим золотом
-   (--gold-light), звичайне там — для плям і рисок. */
+   (--gold-light), звичайне там — для плям і рисок.
+
+   Пласке золото поруч із кремовим тлом читається як бежевий, тож плями
+   й риски заливаються «фольгою» (--gold-foil) — градієнтом із відблиском,
+   а тло сторінки — нейтральне біле з ледь зеленим відтінком, без крему. */
 
 :root {
   --green: #093627;
@@ -21,9 +25,10 @@
 
   --gold: #bf8c2f;
   --gold-light: #d6aa55;
-  --gold-100: #f3e7cd;
+  --gold-100: #f6e4b5;
+  --gold-foil: linear-gradient(135deg, #8f6416 0%, #c3923a 26%, #f2d68c 46%, #d4a547 60%, #a2741f 100%);
 
-  --paper: #fbfaf6;
+  --paper: #f8faf9;
   --white: #fff;
   --ink: #0d241b;
   --ink-soft: #47574f;
@@ -117,7 +122,7 @@ body.ufic {
 }
 .u-kicker::before {
   content: ""; width: 10px; height: 12px;
-  clip-path: var(--rhomb); background: var(--gold);
+  clip-path: var(--rhomb); background: var(--gold-foil);
   margin-right: 2px;
 }
 .u-kicker-light { color: var(--green-100); }
@@ -128,7 +133,7 @@ body.ufic {
 
 .u-header {
   position: sticky; top: 0; z-index: 20;
-  background: rgba(251, 250, 246, 0.92);
+  background: rgba(248, 250, 249, 0.92);
   -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -187,7 +192,7 @@ body.ufic {
   position: relative; overflow: hidden; display: flex; flex-direction: column;
   min-height: clamp(640px, calc(100svh - 80px), 940px); padding-top: 48px;
   background:
-    radial-gradient(900px 600px at 88% 8%, rgba(191, 140, 47, .1), transparent 62%),
+    radial-gradient(900px 600px at 88% 8%, rgba(255, 255, 255, .9), transparent 62%),
     radial-gradient(800px 700px at -5% 105%, rgba(9, 54, 39, .09), transparent 60%),
     var(--paper);
 }
@@ -203,7 +208,7 @@ body.ufic {
 .u-h1-accent { position: relative; white-space: nowrap; }
 .u-h1-accent::after {
   content: ""; position: absolute; z-index: -1; left: -.04em; right: -.04em; bottom: .04em; height: .2em;
-  border-radius: 999px; background: var(--gold); opacity: .85; transform-origin: left center;
+  border-radius: 999px; background: var(--gold-foil); transform-origin: left center;
 }
 .u-hero .u-lead { margin-top: 22px; max-width: 32em; }
 
@@ -242,19 +247,22 @@ body.ufic {
   font-size: 14px; font-weight: 600; color: var(--green);
 }
 .u-collage-raw .u-collage-tag { top: 14px; bottom: auto; left: 14px; }
-.u-collage-tag b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: var(--green-900); font-size: 12px; }
+.u-collage-tag b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--gold-foil); color: var(--green-900); font-size: 12px; }
 /* .u-collage у селекторі — щоб перебити position: relative з .u-emblem нижче. */
 .u-collage .u-hero-seal { position: absolute; z-index: 2; left: -3%; bottom: 3%; width: 200px; height: 200px; }
 
 /* Тло: велике золоте коло з «нескінченністю» ледь обертається, пливуть
    знаки логотипа — ромби й кола. */
 .u-hero-deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.u-hero-ring { position: absolute; right: -8%; top: 46%; width: min(760px, 64vw); max-width: none; opacity: .5; transform: translateY(-50%); }
-.u-float { position: absolute; width: 16px; height: 19px; clip-path: var(--rhomb); background: var(--gold); opacity: .85; }
+.u-hero-ring {
+  position: absolute; right: -16%; top: 46%; width: min(1040px, 84vw); max-width: none; transform: translateY(-50%);
+  filter: blur(1.6px) drop-shadow(0 0 10px rgba(201, 154, 60, .45));
+}
+.u-float { position: absolute; width: 16px; height: 19px; clip-path: var(--rhomb); background: var(--gold-foil); }
 .u-float-1 { left: 5%; top: 16%; }
-.u-float-2 { left: 47%; top: 9%; width: 12px; height: 12px; clip-path: none; border-radius: 50%; opacity: .5; }
+.u-float-2 { left: 47%; top: 9%; width: 12px; height: 12px; clip-path: none; border-radius: 50%; }
 .u-float-3 { left: 51%; bottom: 30%; width: 12px; height: 14px; }
-.u-float-4 { right: 3%; top: 70%; width: 14px; height: 14px; clip-path: none; border-radius: 50%; opacity: .5; }
+.u-float-4 { right: 3%; top: 70%; width: 14px; height: 14px; clip-path: none; border-radius: 50%; }
 
 .u-stats {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
@@ -309,7 +317,7 @@ body.ufic {
 .u-topic-card li { position: relative; padding-left: 20px; font-size: 15.5px; line-height: 1.4; }
 .u-topic-card li::before {
   content: ""; position: absolute; left: 0; top: .36em; width: 9px; height: 11px;
-  clip-path: var(--rhomb); background: var(--gold);
+  clip-path: var(--rhomb); background: var(--gold-foil);
 }
 .u-topic-card .u-more { margin-top: auto; padding-top: 12px; text-decoration: none; }
 .u-topic-card .u-more:hover { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
@@ -347,7 +355,7 @@ body.ufic {
 .u-who-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .u-who li {
   display: flex; flex-direction: column; gap: 8px; padding: 22px;
-  border-top: 4px solid var(--gold); border-radius: 0 0 var(--radius) var(--radius); background: var(--green-50);
+  border-top: 4px solid; border-image: var(--gold-foil) 1; border-radius: 0 0 var(--radius) var(--radius); background: var(--green-50);
 }
 .u-who strong { font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--green); }
 .u-who span { font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
@@ -480,7 +488,6 @@ body.ufic {
    послуги одну від одної. */
 .u-part { color: #fff; }
 .u-part h2 { font-size: clamp(32px, 3.8vw, 50px); line-height: 1.08; color: #fff; }
-.u-part .u-kicker { color: var(--gold-light); }
 .u-part .u-lead { margin-top: 20px; color: var(--green-100); }
 .u-part .u-intro-text { color: var(--green-200); }
 
@@ -496,11 +503,11 @@ body.ufic {
 .u-prose p + p { margin-top: 16px; }
 .u-prose .u-note { margin-top: 28px; font-size: 17px; }
 
-.u-quote { margin: 28px 0 0; padding-left: 20px; border-left: 4px solid var(--gold); font-size: 24px; line-height: 1.3; color: var(--green); }
+.u-quote { margin: 28px 0 0; padding-left: 20px; border-left: 4px solid; border-image: var(--gold-foil) 1; font-size: 24px; line-height: 1.3; color: var(--green); }
 /* Застереження: що не обіцяємо і що перевіряється окремо. */
 .u-note {
   margin-top: 32px; padding: 16px 20px; font-size: 17px;
-  border-left: 4px solid var(--gold); border-radius: 0 12px 12px 0; background: rgba(191, 140, 47, 0.08);
+  border-left: 4px solid; border-image: var(--gold-foil) 1; background: var(--green-50);
 }
 
 /* Абзаци, застереження й кнопка під вмістом секції. */
@@ -560,7 +567,7 @@ a.u-card:hover { transform: translateY(-3px); border-color: var(--green-200); bo
 .u-bullets li { position: relative; padding-left: 26px; font-size: 18px; line-height: 1.45; }
 .u-bullets li::before {
   content: ""; position: absolute; left: 0; top: .36em; width: 11px; height: 13px;
-  clip-path: var(--rhomb); background: var(--gold);
+  clip-path: var(--rhomb); background: var(--gold-foil);
 }
 
 /* Запити клієнтів «своїми словами» й запитання на головній. */
@@ -572,7 +579,7 @@ a.u-card:hover { transform: translateY(-3px); border-color: var(--green-200); bo
 .u-asks li::before { content: "«"; position: absolute; left: 22px; top: 10px; font-size: 44px; font-weight: 600; line-height: 1; color: var(--gold); }
 .u-asks-questions li::before {
   content: "?"; display: grid; place-items: center; left: 18px; top: 19px; width: 28px; height: 28px;
-  border-radius: 50%; background: var(--gold); color: var(--green-900); font-size: 17px;
+  border-radius: 50%; background: var(--gold-foil); color: var(--green-900); font-size: 17px;
 }
 
 /* Спільний заклик унизу сторінок і «Маєте ідею?» на головній. */
@@ -597,7 +604,14 @@ a.u-card:hover { transform: translateY(-3px); border-color: var(--green-200); bo
 .u-dark { color: var(--green-100); }
 .u-dark :is(h2, h3) { color: #fff; }
 .u-dark .u-lead { color: var(--green-200); }
-.u-dark .u-kicker { color: var(--gold-light); }
+/* Кікер на темному — фольгою по літерах; без підтримки — світле золото. */
+.u-dark .u-kicker, .u-part .u-kicker { color: var(--gold-light); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .u-dark .u-kicker, .u-part .u-kicker {
+    background: linear-gradient(100deg, #d6aa55 0%, #f4dc9b 45%, #d9ae58 70%, #c99a3c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
 .u-dark .u-prose, .u-dark .u-after p { color: var(--green-100); }
 .u-dark .u-quote { color: #fff; }
 .u-dark .u-note { border-left-color: var(--gold); background: rgba(255, 255, 255, .06); color: var(--green-100); }
@@ -605,7 +619,7 @@ a.u-card:hover { transform: translateY(-3px); border-color: var(--green-200); bo
 .u-dark .u-who li { background: rgba(255, 255, 255, .05); }
 .u-dark :is(.u-card p, .u-steps span, .u-who span, .u-row-body p) { color: var(--green-200); }
 .u-dark :is(.u-asks li, .u-bullets li, .u-steps strong, .u-who strong) { color: #fff; }
-.u-dark .u-steps li::before { background: var(--gold); color: var(--green-900); }
+.u-dark .u-steps li::before { background: var(--gold-foil); color: var(--green-900); }
 .u-dark :is(.u-card-icon, .u-row-icon) { background: rgba(255, 255, 255, .08); color: var(--gold); }
 .u-dark .u-row + .u-row { border-top-color: rgba(255, 255, 255, .12); }
 .u-dark .u-more { color: var(--gold-light); }
@@ -641,14 +655,14 @@ a.u-card:hover { transform: translateY(-3px); border-color: var(--green-200); bo
 .u-bubbles li::before {
   content: "?"; position: absolute; left: 12px; top: 50%; display: grid; place-items: center;
   width: 26px; height: 26px; margin-top: -13px; border-radius: 50%;
-  background: var(--gold); color: var(--green-900); font-size: 15px; font-weight: 600;
+  background: var(--gold-foil); color: var(--green-900); font-size: 15px; font-weight: 600;
 }
 .u-bubbles li:nth-child(1) { top: 7%; left: -14%; }
 .u-bubbles li:nth-child(2) { top: 25%; right: -12%; }
 .u-bubbles li:nth-child(3) { top: 45%; left: -18%; }
 .u-bubbles li:nth-child(4) { top: 64%; right: -14%; }
 .u-bubbles li:nth-child(5) { bottom: 6%; left: -8%; }
-.u-bubbles li.is-on { scale: 1.06; background: var(--gold-100); box-shadow: 0 0 0 2px var(--gold), 0 20px 46px rgba(9, 54, 39, .24); }
+.u-bubbles li.is-on { scale: 1.06; background: #fff; box-shadow: 0 0 0 2px var(--gold), 0 20px 46px rgba(9, 54, 39, .24); }
 
 /* Картки можливостей з фото: фото на всю ширину згори, піктограма
    стоїть на його краю. */
@@ -674,7 +688,7 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 .u-compare-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 .u-dark .u-plan-chip { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .2); color: #fff; }
 .u-dark .u-plan-chip:hover { border-color: var(--gold); }
-.u-dark .u-plan-chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--green-900); }
+.u-dark .u-plan-chip[aria-pressed="true"] { background: var(--gold-foil); border-color: var(--gold); color: var(--green-900); }
 .u-compare-note { margin-top: 18px; font-size: 14px; color: var(--green-200); }
 
 .u-compare {
@@ -692,7 +706,7 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 }
 /* Підписи по діагоналі: сировина вгорі ліворуч, продукт унизу праворуч —
    так не налазять один на одного й на вузькому екрані. */
-.u-compare-tag-after { top: auto; left: auto; right: 18px; bottom: 18px; background: rgba(191, 140, 47, .94); color: var(--green-900); }
+.u-compare-tag-after { top: auto; left: auto; right: 18px; bottom: 18px; background: var(--gold-foil); color: var(--green-900); }
 .u-compare-handle {
   position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px;
   background: #fff; box-shadow: 0 0 14px rgba(0, 0, 0, .35); pointer-events: none;
@@ -738,7 +752,7 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 }
 .u-story-count b { font-size: 22px; color: var(--gold-light); }
 .u-story-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .15); }
-.u-story-bar i { display: block; height: 100%; background: var(--gold); transform: scaleX(.25); transform-origin: left center; transition: transform .6s var(--ease); }
+.u-story-bar i { display: block; height: 100%; background: var(--gold-foil); transform: scaleX(.25); transform-origin: left center; transition: transform .6s var(--ease); }
 
 .u-story-steps { list-style: none; margin: 0; padding: 0; }
 .u-story-step {
@@ -760,7 +774,7 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 .u-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
 .u-progress i {
   display: block; height: 100%; transform: scaleX(0); transform-origin: left center;
-  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  background: var(--gold-foil);
 }
 
 /* --- новини -------------------------------------------------------------- */
@@ -787,9 +801,11 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 .u-back:hover { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
 
 /* --- логотип, що збирається (center/includes/emblem.html) ----------------
-   Хронологія, с:  0.1 малюється коло · 0.55 з перехрестя розходиться
-   «нескінченність» · 1.05 падає колба · 1.25 шеврон · 1.4 коло ·
-   1.55 ромб — і лишається рівно знак логотипа. */
+   Знак збирається докупи з частин, що злітаються ззовні.
+   Хронологія, с:  0.1 коло закручується на місце · 0.45 з перехрестя
+   розходиться «нескінченність» · 0.75 колба падає згори · 0.9 шеврон
+   справа · 1.05 коло знизу · 1.2 ромб зліва · 1.75 знак «клацає» —
+   ледь збільшується й сідає. */
 
 .u-emblem {
   position: relative; display: block; padding: 0; border: 0; border-radius: 50%;
@@ -799,31 +815,33 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 .u-emblem:hover { transform: scale(1.04) rotate(-2deg); }
 .e-mark { position: absolute; inset: 7%; width: 86%; height: 86%; overflow: visible; }
 .m-curves { fill: var(--green); }
-.m-ring { fill: none; stroke: var(--green); stroke-width: 31; stroke-dasharray: 1; }
+.m-ring { fill: none; stroke: var(--green); stroke-width: 31; transform-box: fill-box; transform-origin: center; }
 .m-sign { fill: var(--gold); transform-box: fill-box; transform-origin: center; }
 
-.motion .u-emblem.is-playing .m-ring { animation: e-ring 1.1s cubic-bezier(.6, 0, .2, 1) .1s both; }
-.motion .u-emblem.is-playing .m-curves { animation: e-infinity .8s var(--ease) .55s both; }
-.motion .u-emblem.is-playing .m-flask { animation: e-drop .6s var(--spring) 1.05s both; }
-.motion .u-emblem.is-playing .m-chevron { animation: e-pop .5s var(--spring) 1.25s both; }
-.motion .u-emblem.is-playing .m-dot { animation: e-pop .5s var(--spring) 1.4s both; }
-.motion .u-emblem.is-playing .m-diamond { animation: e-pop .5s var(--spring) 1.55s both; }
+.motion .u-emblem.is-playing .e-mark { animation: e-snap .5s var(--spring) 1.75s both; }
+.motion .u-emblem.is-playing .m-ring { animation: e-ring 1.2s cubic-bezier(.2, .8, .2, 1) .1s both; }
+.motion .u-emblem.is-playing .m-curves { animation: e-infinity .8s var(--ease) .45s both; }
+.motion .u-emblem.is-playing .m-flask { --from: translate(0, -240%) rotate(-40deg); animation: e-fly .75s var(--spring) .75s both; }
+.motion .u-emblem.is-playing .m-chevron { --from: translate(240%, 0) rotate(60deg); animation: e-fly .75s var(--spring) .9s both; }
+.motion .u-emblem.is-playing .m-dot { --from: translate(0, 240%) scale(.6); animation: e-fly .75s var(--spring) 1.05s both; }
+.motion .u-emblem.is-playing .m-diamond { --from: translate(-240%, 0) rotate(-90deg); animation: e-fly .75s var(--spring) 1.2s both; }
 
 @keyframes e-ring {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
+  from { opacity: 0; transform: rotate(-150deg) scale(.82); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes e-infinity {
-  from { clip-path: inset(0 50%); }
-  to { clip-path: inset(0 0); }
+  from { opacity: 0; clip-path: inset(0 50%); }
+  to { opacity: 1; clip-path: inset(0 0); }
 }
-@keyframes e-drop {
-  from { opacity: 0; transform: translateY(-60%) scale(.8); }
-  to { opacity: 1; transform: none; }
+@keyframes e-fly {
+  0% { opacity: 0; transform: var(--from); }
+  30% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
 }
-@keyframes e-pop {
-  from { opacity: 0; transform: scale(0) rotate(-45deg); }
-  to { opacity: 1; transform: none; }
+@keyframes e-snap {
+  0%, 100% { transform: none; }
+  45% { transform: scale(1.06); }
 }
 
 /* --- сцени, що грають при появі (static/js/center.js) ---------------------
@@ -916,8 +934,9 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 .motion :is(.u-card, .u-news-card) { position: relative; overflow: hidden; }
 .motion :is(.u-card, .u-news-card)::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(191, 140, 47, .18), transparent 65%);
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(9, 54, 39, .06), transparent 65%);
 }
+.motion .u-dark :is(.u-card, .u-news-card)::after { background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(214, 170, 85, .2), transparent 65%); }
 .motion :is(.u-card, .u-news-card):hover::after { opacity: 1; }
 
 /* Дрібниці: ромб кікера вискакує, «Працює» пульсує. */
@@ -967,7 +986,7 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
   .u-hero-grid { grid-template-columns: 1fr; gap: 40px; padding-bottom: 48px; }
   .u-collage { width: 100%; max-width: 640px; height: 500px; }
   .u-collage .u-hero-seal { width: 160px; height: 160px; left: 0; bottom: 0; }
-  .u-hero-ring { right: -30%; top: 70%; width: 96vw; }
+  .u-hero-ring { right: -34%; top: 70%; width: 120vw; }
 }
 
 @media (max-width: 1000px) {
