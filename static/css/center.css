@@ -1160,12 +1160,12 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 
 /* --- «Сировина → продукт» у кольорі продукту ------------------------------ */
 
-@property --tone { syntax: "<color>"; inherits: true; initial-value: #b04a12; }
-@property --tone-hi { syntax: "<color>"; inherits: true; initial-value: #d9731f; }
-@property --tone-lo { syntax: "<color>"; inherits: true; initial-value: #6e2608; }
+@property --tone { syntax: "<color>"; inherits: true; initial-value: #8a5a17; }
+@property --tone-hi { syntax: "<color>"; inherits: true; initial-value: #b47d25; }
+@property --tone-lo { syntax: "<color>"; inherits: true; initial-value: #4a2f09; }
 
 /* Тони темні настільки, щоб білий текст на них читався. */
-.u-juicy[data-tone="pumpkin"] { --tone: #b04a12; --tone-hi: #d9731f; --tone-lo: #6e2608; }
+.u-juicy[data-tone="grain"] { --tone: #8a5a17; --tone-hi: #b47d25; --tone-lo: #4a2f09; }
 .u-juicy[data-tone="tomato"] { --tone: #9b1f17; --tone-hi: #c9372a; --tone-lo: #5a0f0b; }
 .u-juicy[data-tone="apple"] { --tone: #4f6b16; --tone-hi: #7d9a24; --tone-lo: #2b3d0a; }
 .u-juicy[data-tone="strawberry"] { --tone: #a1173a; --tone-hi: #d0335a; --tone-lo: #5c0a20; }

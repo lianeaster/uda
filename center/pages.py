@@ -117,7 +117,7 @@ HOME = {
     # Фото — стокові ілюстрації напрямів (static/img/center/photos/CREDITS.md),
     # а не виконані проєкти, і так і підписано під ними.
     'compare': [
-        {'slug': 'pumpkin', 'raw': 'Гарбуз', 'product': 'Пюре й крем-супи'},
+        {'slug': 'grain', 'raw': 'Зерно', 'product': 'Зернові батончики'},
         {'slug': 'tomato', 'raw': 'Томати', 'product': 'Соус і паста'},
         {'slug': 'apple', 'raw': 'Яблука', 'product': 'Сушені фруктові чипси'},
         {'slug': 'strawberry', 'raw': 'Полуниця', 'product': 'Джем'},

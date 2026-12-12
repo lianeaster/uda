@@ -7,8 +7,7 @@
 
 | Файл | Автор | Джерело |
 |---|---|---|
-| raw-pumpkin.jpg | Aaron Burden | https://unsplash.com/photos/Ik4Df7hISDQ |
-| product-pumpkin.jpg | Monika Borys | https://unsplash.com/photos/81B2H64Ff54 |
+| raw-grain.jpg, product-grain.jpg | надіслала команда UFIC (12.12.2026) | джерело не вказано — перевірити ліцензію |
 | raw-tomato.jpg | Zoshua Colah | https://unsplash.com/photos/oDgSPYBZtIQ |
 | product-tomato.jpg | Dennis Klein | https://unsplash.com/photos/FzB_512zvP0 |
 | raw-apple.jpg | LeeAnn Cline | https://unsplash.com/photos/zv9HdreweeQ |

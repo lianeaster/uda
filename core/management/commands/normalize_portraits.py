@@ -47,6 +47,13 @@ FRAMING = {
     'tymur-razjabov':     (1.04, -0.03, -0.04),  # загальний план із келихом
 }
 
+# Оригінали, що прийшли вже прямокутним студійним портретом, а не колом на
+# білому: їх лише обрізаємо до 4:5 (число — де по висоті стоїть кадр, 0 — угорі)
+# і світло не чіпаємо — воно вже рівне.
+RECTANGULAR = {
+    'lesya-slobodyan': 0.2,
+}
+
 
 def content_box(image):
     """Межі самого кола на білому тлі файлу.
@@ -126,6 +133,20 @@ def normalize_light(image):
     return image.point(table * 3)
 
 
+def rectangular_portrait(image, top):
+    """Фотокартка 4:5 з прямокутного портрета: на всю ширину, зсув по висоті `top`."""
+    width, height = PORTRAIT
+    h = image.width * height / width
+    if h > image.height:        # ширший за 4:5 — ріжемо боки
+        w = image.height * width / height
+        left = (image.width - w) / 2
+        box = (round(left), 0, round(left + w), image.height)
+    else:
+        y = (image.height - h) * top
+        box = (0, round(y), image.width, round(y + h))
+    return image.resize(PORTRAIT, Image.LANCZOS, box=box)
+
+
 def inscribed_portrait(image):
     """Найбільший прямокутник 4:5 усередині кола кадру — без білих кутів.
 
@@ -161,9 +182,12 @@ class Command(BaseCommand):
         for path in sorted(source.glob('*.jpg')):
             zoom, dx, dy = FRAMING.get(path.stem, (BASE_ZOOM, 0.0, 0.0))
             with Image.open(path) as original:
-                image = frame(original.convert('RGB'), zoom, dx, dy)
-                image = normalize_light(stretch_range(image))
-                image = inscribed_portrait(image)
+                if path.stem in RECTANGULAR:
+                    image = rectangular_portrait(original.convert('RGB'), RECTANGULAR[path.stem])
+                else:
+                    image = frame(original.convert('RGB'), zoom, dx, dy)
+                    image = normalize_light(stretch_range(image))
+                    image = inscribed_portrait(image)
             target = folder / f'{path.stem}.jpg'
             if not dry_run:
                 image.save(target, 'JPEG', quality=QUALITY, optimize=True, progressive=True)
