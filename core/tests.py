@@ -57,6 +57,23 @@ class ConstructorPageTests(TestCase):
         self.assertEqual({card['id'] for card in constructor_catalog()}, matrix)
 
 
+class EmblemTests(TestCase):
+    """Логотип, що збирається й виблискує, — лише на першому кадрі головної."""
+
+    def test_home_hero_has_the_whole_logo(self):
+        html = self.client.get(reverse('core:home')).content.decode()
+        self.assertEqual(html.count('data-emblem'), 1)
+        # 28 літер «Українська академія дистиляції», апарат, три бульбашки й рідина.
+        self.assertEqual(html.count('class="m-letter"'), 28)
+        for part, count in (('m-still', 1), ('m-bubble', 3), ('m-liquid', 1)):
+            self.assertEqual(html.count(f'class="{part}"'), count, part)
+        # Місце на колі — кожне рівно раз, від «У» за годинниковою стрілкою.
+        self.assertEqual(sorted(int(p) for p in re.findall(r'--p:(\d+)', html)), list(range(28)))
+
+    def test_other_cine_pages_have_no_logo(self):
+        self.assertNotIn('data-emblem', self.client.get(reverse('core:about')).content.decode())
+
+
 class CoursesPageTests(TestCase):
     """Сторінка курсів — ціни майстерень як на distillingacademy.com.ua/courses."""
 

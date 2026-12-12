@@ -313,6 +313,83 @@
 .motion .a-cine-page-text > :nth-child(3) { animation-delay: .2s; }
 .motion .a-cine-page-text > :nth-child(n + 4) { animation-delay: .3s; }
 
+/* --- логотип у першому кадрі головної (core/includes/emblem.html) ---------
+   Пара до знака UFIC: збирається з частин, а тоді виблискує золотом.
+   Складання, с: 0.1 апарат виростає знизу вгору · 0.35–1.3 по колу лягають
+   літери · 0.7 у колбу наливається дистилят · 1.0 спливають бульбашки ·
+   1.75 знак «клацає». Відблиск — з 2.4 с і далі кожні 7 с: світло біжить
+   по літерах за годинниковою стрілкою від «У» (1.4 с), тоді спалахують
+   апарат, бульбашки й рідина, а довкола знака на мить розгорається ореол. */
+
+.a-cine-has-seal { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 56px; }
+.a-cine-has-seal h1 { font-size: clamp(44px, 5.2vw, 84px); }
+.a-cine-seal { position: relative; justify-self: center; width: min(340px, 26vw); aspect-ratio: 1; }
+.a-cine-seal::before {
+  content: ""; position: absolute; inset: -45%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(240, 196, 98, .32), rgba(231, 185, 138, .1) 55%, transparent);
+}
+.a-cine-halo {
+  position: absolute; inset: -11%; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(240, 196, 98, .3);
+  background: conic-gradient(from 0deg, transparent 0 6%, #f3cf6e 14%, transparent 24% 52%, rgba(214, 160, 60, .85) 60%, transparent 70%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+}
+.motion .a-cine-halo { animation: a-orbit 9s linear infinite; }
+@keyframes a-orbit { to { transform: rotate(360deg); } }
+
+.a-emblem {
+  --a-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --a-aura: 0 30px 80px rgba(0, 0, 0, .5), 0 0 0 12px rgba(250, 246, 239, .1), 0 0 0 0 rgba(240, 196, 98, 0);
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%;
+  background: var(--cream); box-shadow: var(--a-aura); cursor: pointer;
+  transition: transform .4s var(--a-spring);
+}
+.a-emblem:hover { transform: scale(1.04) rotate(-2deg); }
+.a-emblem:focus-visible { outline: 3px solid var(--a-copper-hi); outline-offset: 8px; }
+.a-emblem .e-mark { position: absolute; inset: 6%; width: 88%; height: 88%; overflow: visible; }
+.a-emblem g { transform-box: fill-box; transform-origin: center; }
+.a-emblem .m-letter, .a-emblem .m-still { fill: #231f20; }
+.a-emblem .m-bubble, .a-emblem .m-liquid { fill: #97694b; }
+
+/* Складання й одразу за ним — відблиск: одна анімація на шар для кожного. */
+.motion .a-emblem.is-playing { animation: a-e-aura 7s ease-in-out 2.4s infinite; }
+.motion .a-emblem.is-playing .e-mark { animation: a-e-snap .5s var(--a-spring) 1.75s both; }
+.motion .a-emblem.is-playing .m-still {
+  animation: a-e-grow .8s var(--a-ease) .1s both, a-e-glint-ink 7s ease-in-out 3.85s infinite;
+}
+.motion .a-emblem.is-playing .m-letter {
+  animation: a-e-letter .45s var(--a-spring) calc(.35s + var(--i) * .035s) both,
+             a-e-glint-ink 7s ease-in-out calc(2.4s + var(--p) * .05s) infinite;
+}
+.motion .a-emblem.is-playing .m-liquid {
+  animation: a-e-grow .6s var(--a-ease) .7s both, a-e-glint-copper 7s ease-in-out 4.15s infinite;
+}
+.motion .a-emblem.is-playing .m-bubble {
+  animation: a-e-bubble .7s var(--a-spring) calc(1s + var(--b) * .12s) both,
+             a-e-glint-copper 7s ease-in-out calc(3.95s + var(--b) * .07s) infinite;
+}
+
+@keyframes a-e-grow { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes a-e-letter {
+  0% { opacity: 0; transform: scale(.2) rotate(-35deg); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes a-e-bubble {
+  0% { opacity: 0; transform: translate(0, 12px) scale(.3); }
+  50% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes a-e-snap { 0%, 100% { transform: none; } 45% { transform: scale(1.06); } }
+/* Спалах — насичене золото, не бежеве: на кремовому тлі воно й читається як блиск. */
+@keyframes a-e-glint-ink { 0%, 9%, 100% { fill: #231f20; } 3%, 4% { fill: #d9a032; } }
+@keyframes a-e-glint-copper { 0%, 9%, 100% { fill: #97694b; } 3%, 4% { fill: #f2c24a; } }
+@keyframes a-e-aura {
+  0%, 15%, 34%, 100% { box-shadow: var(--a-aura); }
+  23% { box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 0 12px rgba(250, 246, 239, .16), 0 0 60px 10px rgba(240, 196, 98, .55); }
+}
+
 /* --- великі цифри ----------------------------------------------------------- */
 
 .a-numbers {
@@ -415,6 +492,8 @@ body:has(.a-thread-scope) .uf-footer { margin-top: 0; }
 /* --- вужчі екрани ------------------------------------------------------------ */
 
 @media (max-width: 1000px) {
+  .a-cine-has-seal { grid-template-columns: 1fr; gap: 48px; }
+  .a-cine-seal { width: 220px; justify-self: start; margin-left: 24px; }
   .a-cine-page::before {
     background: linear-gradient(180deg, rgba(23, 15, 10, .9) 0%, rgba(23, 15, 10, .84) 60%, rgba(23, 15, 10, .94) 100%);
   }
@@ -442,6 +521,7 @@ body:has(.a-thread-scope) .uf-footer { margin-top: 0; }
   .a-numbers-list { gap: 28px 20px; }
   .a-numbers dd { font-size: 15px; }
   .a-cine-page-row { padding-top: 48px; padding-bottom: 64px; }
+  .a-cine-seal { width: 170px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .a-cine-bg img { animation: none; translate: none; }

@@ -8,12 +8,19 @@
 тож останній кадр збігається з ним. Координати — у сітці вихідного файлу
 логотипа, коло з центром 543,407.
 
-Без JS чи з «менше руху» в системі видно одразу готовий знак:
+Зібраний знак раз на кілька секунд виблискує золотом: по колу пробігає
+золота комета (`m-glint` — коло поверх кільця, від верхньої точки за
+годинниковою стрілкою), і знаки спалахують саме тоді, коли вона минає
+кожен, а наостанок — «нескінченність». Пара — логотип Академії
+(`core/includes/emblem.html`).
+
+Без JS чи з «менше руху» в системі видно одразу готовий знак без відблисків:
 анімації вмикає клас `motion` на <html> (див. `center/base.html`).
 Клік програє складання ще раз (`static/js/center.js`).
 {% endcomment %}
 <button type="button" class="u-emblem is-playing{% if extra_class %} {{ extra_class }}{% endif %}" data-emblem aria-label="Логотип UFIC — програти анімацію ще раз">
     <svg class="e-mark" viewBox="207 71 672 672" aria-hidden="true" focusable="false">
         {% include "center/includes/mark_parts.svg" %}
+        <circle class="m-glint" cx="543" cy="407" r="319.75" pathLength="100" transform="rotate(-90 543 407)"/>
     </svg>
 </button>

@@ -7,7 +7,8 @@
 motto, tag (пігулка над підписом), crumb_url і crumb_label (хлібні крихти),
 primary_url / primary_label і secondary_url / secondary_label (кнопки),
 next (якір для «Гортайте»), pos (object-position кадру), home (кадр на всю
-висоту вікна — перший екран головної).
+висоту вікна — перший екран головної), seal (праворуч від тексту — логотип,
+що збирається й виблискує золотом, `core/includes/emblem.html`, як на UFIC).
 {% endcomment %}
 <section class="a-cine a-cine-page{% if home %} a-cine-home{% endif %}" data-cine{% if pos %} style="--cine-pos: {{ pos }}"{% endif %}>
     <div class="a-cine-bg" aria-hidden="true">
@@ -16,7 +17,7 @@ next (якір для «Гортайте»), pos (object-position кадру), h
              sizes="100vw" alt="" width="2400" height="1500" fetchpriority="high">
     </div>
     <div class="a-cine-dust" aria-hidden="true" data-dust></div>
-    <div class="container a-cine-page-row">
+    <div class="container a-cine-page-row{% if seal %} a-cine-has-seal{% endif %}">
         <div class="a-cine-page-text">
             {% if crumb_url %}<nav class="a-crumbs" aria-label="Ви тут"><a href="{{ crumb_url }}">{{ crumb_label }}</a> <span aria-hidden="true">›</span> {{ here }}</nav>{% endif %}
             {% if tag %}<span class="a-cine-tag">{{ tag }}</span>{% endif %}
@@ -31,6 +32,12 @@ next (якір для «Гортайте»), pos (object-position кадру), h
             </div>
             {% endif %}
         </div>
+        {% if seal %}
+        <div class="a-cine-seal">
+            <span class="a-cine-halo" aria-hidden="true"></span>
+            {% include "core/includes/emblem.html" with extra_class="a-hero-seal" %}
+        </div>
+        {% endif %}
     </div>
     {% if next %}<a class="a-scroll-cue" href="#{{ next }}"><span>Гортайте</span><i aria-hidden="true"></i></a>{% endif %}
 </section>
