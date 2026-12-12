@@ -844,21 +844,28 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 .m-ring { fill: none; stroke: var(--green); stroke-width: 31; transform-box: fill-box; transform-origin: center; }
 .m-sign { fill: var(--gold); transform-box: fill-box; transform-origin: center; }
 
-/* Сегмент — 1/48 кола (2.083) з крихітним напуском, щоб між сусідами не
-   світилися шви. Групу повернуто так, що сегмент 0 — по центру вгорі.
-   Сегменти на 2.4 ширші за кільце всередину (r 318.5, товщина 34 проти
-   319.75 і 31): там, де «нескінченність» дотично входить у кільце, її
-   тонкий клин інакше визирав би темною цяткою з-під золота. */
-.m-glint { fill: none; stroke: #f5cc55; stroke-width: 34; stroke-dasharray: 2.2 97.8; opacity: 0; }
+/* Світло на кільці — HTML-шар над знаком, а не SVG, щоб перелив був
+   суцільний: конічний градієнт (м'яка золота пляма ~100°, центром угорі),
+   вирізаний радіальною маскою по кільцю. Кільце стоїть по центру сітки
+   знака: внутрішній край 303.9 з 336 (90.4%), зовнішній 335.6 (99.9%);
+   маска бере на ~2.4 одиниці глибше всередину (89.7%), бо там, де
+   «нескінченність» дотично входить у кільце, її тонкий клин інакше
+   визирав би темною цяткою з-під золота. */
+.e-glint {
+  position: absolute; inset: 7%; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: conic-gradient(from -50deg, rgba(245, 204, 85, 0) 0deg, rgba(245, 204, 85, .85) 32deg, #ffdf7e 50deg, rgba(245, 204, 85, .85) 68deg, rgba(245, 204, 85, 0) 100deg, rgba(245, 204, 85, 0) 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 89.4%, #000 89.8%, #000 99.6%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 89.4%, #000 89.8%, #000 99.6%, transparent 100%);
+}
 
 /* Відблиск, з 2.4 с і далі кожні 7 с — той самий м'який перелив, що в
-   логотипа Академії: сегменти кільця по черзі плавно розгораються золотом
-   і гаснуть (крок .03 с, коло — за 1.44 с), знаки спалахують разом зі
-   своїм сегментом: колба — 0, шеврон — 12, коло — 24, ромб — 36;
+   логотипа Академії: світло обходить кільце за 1.44 с (250°/с), а кожен
+   знак спалахує, коли центр плями його минає (пік спалаху — за .245 с від
+   його початку): колба — 2.4, шеврон — 2.76, коло — 3.12, ромб — 3.48;
    наостанок — «нескінченність» і ореол довкола знака. */
 .motion .u-emblem.is-playing .e-mark { animation: e-snap .5s var(--spring) 1.75s both; }
 .motion .u-emblem.is-playing .m-ring { animation: e-ring 1.2s cubic-bezier(.2, .8, .2, 1) .1s both; }
-.motion .u-emblem.is-playing .m-glint { animation: e-glint-ring 7s ease-in-out calc(2.4s + var(--k) * .03s) infinite; }
+.motion .u-emblem.is-playing .e-glint { animation: e-glint-ring 7s linear 2.4s infinite; }
 .motion .u-emblem.is-playing .m-curves { animation: e-infinity .8s var(--ease) .45s both, e-glint-green 7s ease-in-out 3.9s infinite; }
 .motion .u-emblem.is-playing .m-flask { --from: translate(0, -240%) rotate(-40deg); animation: e-fly .75s var(--spring) .75s both, e-glint-gold 7s ease-in-out 2.4s infinite; }
 .motion .u-emblem.is-playing .m-chevron { --from: translate(240%, 0) rotate(60deg); animation: e-fly .75s var(--spring) .9s both, e-glint-gold 7s ease-in-out 2.76s infinite; }
@@ -866,7 +873,13 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 .motion .u-emblem.is-playing .m-diamond { --from: translate(-240%, 0) rotate(-90deg); animation: e-fly .75s var(--spring) 1.2s both, e-glint-gold 7s ease-in-out 3.48s infinite; }
 .motion .u-cine .u-hero-seal.is-playing { animation: e-aura 7s ease-in-out 2.4s infinite; }
 
-@keyframes e-glint-ring { 0%, 9%, 100% { opacity: 0; } 3%, 4% { opacity: 1; } }
+/* Пляма стартує за 61° до верху (.245 с ходу), обходить коло й ще 59°,
+   з'являючись і згасаючи на ходу; решту циклу її не видно. */
+@keyframes e-glint-ring {
+  0% { opacity: 0; transform: rotate(-61deg); }
+  5%, 21% { opacity: 1; }
+  27.4%, 100% { opacity: 0; transform: rotate(419deg); }
+}
 /* Спалахи — насичене золото, не бежеве. */
 @keyframes e-glint-gold { 0%, 9%, 100% { fill: var(--gold); } 3%, 4% { fill: #f7cf4f; } }
 @keyframes e-glint-green { 0%, 10%, 100% { fill: var(--green); } 3%, 5% { fill: #c99a35; } }
