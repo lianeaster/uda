@@ -8,11 +8,12 @@
 тож останній кадр збігається з ним. Координати — у сітці вихідного файлу
 логотипа, коло з центром 543,407.
 
-Зібраний знак раз на кілька секунд виблискує золотом: по колу пробігає
-золота комета (`m-glint` — коло поверх кільця, від верхньої точки за
-годинниковою стрілкою), і знаки спалахують саме тоді, коли вона минає
-кожен, а наостанок — «нескінченність». Пара — логотип Академії
-(`core/includes/emblem.html`).
+Зібраний знак раз на кілька секунд виблискує золотом — м'яко, як логотип
+Академії (`core/includes/emblem.html`): кільце поверх себе має 48 золотих
+сегменти (`m-glint`, `--k` — номер від верхньої точки за годинниковою
+стрілкою), і кожен по черзі плавно розгорається й гасне, тож світло тече
+колом. Знаки спалахують тоді, коли хвиля їх минає, а наостанок —
+«нескінченність».
 
 Без JS чи з «менше руху» в системі видно одразу готовий знак без відблисків:
 анімації вмикає клас `motion` на <html> (див. `center/base.html`).
@@ -21,6 +22,55 @@
 <button type="button" class="u-emblem is-playing{% if extra_class %} {{ extra_class }}{% endif %}" data-emblem aria-label="Логотип UFIC — програти анімацію ще раз">
     <svg class="e-mark" viewBox="207 71 672 672" aria-hidden="true" focusable="false">
         {% include "center/includes/mark_parts.svg" %}
-        <circle class="m-glint" cx="543" cy="407" r="319.75" pathLength="100" transform="rotate(-90 543 407)"/>
+        <g class="m-glints" transform="rotate(-93.75 543 407)">
+            <circle class="m-glint" style="--k:0" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="0.000"/>
+            <circle class="m-glint" style="--k:1" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-2.083"/>
+            <circle class="m-glint" style="--k:2" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-4.167"/>
+            <circle class="m-glint" style="--k:3" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-6.250"/>
+            <circle class="m-glint" style="--k:4" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-8.333"/>
+            <circle class="m-glint" style="--k:5" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-10.417"/>
+            <circle class="m-glint" style="--k:6" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-12.500"/>
+            <circle class="m-glint" style="--k:7" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-14.583"/>
+            <circle class="m-glint" style="--k:8" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-16.667"/>
+            <circle class="m-glint" style="--k:9" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-18.750"/>
+            <circle class="m-glint" style="--k:10" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-20.833"/>
+            <circle class="m-glint" style="--k:11" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-22.917"/>
+            <circle class="m-glint" style="--k:12" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-25.000"/>
+            <circle class="m-glint" style="--k:13" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-27.083"/>
+            <circle class="m-glint" style="--k:14" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-29.167"/>
+            <circle class="m-glint" style="--k:15" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-31.250"/>
+            <circle class="m-glint" style="--k:16" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-33.333"/>
+            <circle class="m-glint" style="--k:17" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-35.417"/>
+            <circle class="m-glint" style="--k:18" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-37.500"/>
+            <circle class="m-glint" style="--k:19" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-39.583"/>
+            <circle class="m-glint" style="--k:20" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-41.667"/>
+            <circle class="m-glint" style="--k:21" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-43.750"/>
+            <circle class="m-glint" style="--k:22" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-45.833"/>
+            <circle class="m-glint" style="--k:23" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-47.917"/>
+            <circle class="m-glint" style="--k:24" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-50.000"/>
+            <circle class="m-glint" style="--k:25" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-52.083"/>
+            <circle class="m-glint" style="--k:26" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-54.167"/>
+            <circle class="m-glint" style="--k:27" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-56.250"/>
+            <circle class="m-glint" style="--k:28" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-58.333"/>
+            <circle class="m-glint" style="--k:29" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-60.417"/>
+            <circle class="m-glint" style="--k:30" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-62.500"/>
+            <circle class="m-glint" style="--k:31" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-64.583"/>
+            <circle class="m-glint" style="--k:32" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-66.667"/>
+            <circle class="m-glint" style="--k:33" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-68.750"/>
+            <circle class="m-glint" style="--k:34" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-70.833"/>
+            <circle class="m-glint" style="--k:35" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-72.917"/>
+            <circle class="m-glint" style="--k:36" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-75.000"/>
+            <circle class="m-glint" style="--k:37" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-77.083"/>
+            <circle class="m-glint" style="--k:38" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-79.167"/>
+            <circle class="m-glint" style="--k:39" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-81.250"/>
+            <circle class="m-glint" style="--k:40" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-83.333"/>
+            <circle class="m-glint" style="--k:41" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-85.417"/>
+            <circle class="m-glint" style="--k:42" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-87.500"/>
+            <circle class="m-glint" style="--k:43" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-89.583"/>
+            <circle class="m-glint" style="--k:44" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-91.667"/>
+            <circle class="m-glint" style="--k:45" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-93.750"/>
+            <circle class="m-glint" style="--k:46" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-95.833"/>
+            <circle class="m-glint" style="--k:47" cx="543" cy="407" r="318.5" pathLength="100" stroke-dashoffset="-97.917"/>
+        </g>
     </svg>
 </button>
