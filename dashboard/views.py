@@ -7,6 +7,7 @@ from accounting import payroll
 from accounts.mixins import UserManagementRequiredMixin
 from accounts.models import User
 from core.models import FEED_SIZE, Post
+from materials.models import Material
 from schedule.models import Course, Enrollment, Group, ScheduleEntry, Subject
 from shop.models import Order, Product
 from tasks.models import Task
@@ -27,7 +28,11 @@ class DashboardView(LoginRequiredMixin, View):
         user = request.user
         # Картка є в кожного, тож тайл бачать усі роли — відрізняється лише
         # те, скільки чужих карток людині видно (`User.objects.visible_to`).
-        context = {'people_count': User.objects.visible_to(user).count()}
+        context = {
+            'people_count': User.objects.visible_to(user).count(),
+            # Матеріали теж є в кожного — число лише тих, що людині відкриті.
+            'material_count': Material.objects.visible_to(user).count(),
+        }
 
         # «Мої задачі» є в кожного. Число — те, про що вже час нагадувати;
         # прострочене окремим рядком, як нові рішення на тайлі пропозицій.

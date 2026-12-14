@@ -1,0 +1,159 @@
+{% extends "platform_base.html" %}
+{% block title %}Навчальні матеріали{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-header page-header-row">
+        <div>
+            <h1>Навчальні матеріали</h1>
+            <p class="muted">
+                Навчальні програми, література й відео.
+                {% if user.can_manage_users %}Кожному файлу ви обираєте, хто його бачить: усі, викладачі й менеджери або лише менеджери.{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <nav class="materials-jump" aria-label="Розділи">
+        {% for section in sections %}
+        <a class="chip" href="#{{ section.category }}">{{ section.label }} · {{ section.items|length }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if form %}
+    <details class="inline-add-form task-add"{% if form.errors %} open{% endif %}>
+        <summary class="btn btn-small">+ Додати файл</summary>
+        <form method="post" action="{% url 'materials:add' %}" enctype="multipart/form-data" data-material-upload>
+            {% csrf_token %}
+            <div data-upload-errors>{{ form.non_field_errors }}</div>
+            <div class="form-field">
+                <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+                {{ form.file }}{{ form.file.errors }}
+                <small class="muted">До {{ max_size|filesizeformat }}. PDF, відео й фото відкриваються просто в браузері; Word, PowerPoint та інші — завантажуються.</small>
+            </div>
+            <div class="form-row">
+                <div>
+                    <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+                    {{ form.category }}{{ form.category.errors }}
+                </div>
+                <div>
+                    <label for="{{ form.access.id_for_label }}">{{ form.access.label }}</label>
+                    {{ form.access }}{{ form.access.errors }}
+                </div>
+                <div style="flex:2;">
+                    <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+                    {{ form.title }}{{ form.title.errors }}
+                    <small class="muted">{{ form.title.help_text }}</small>
+                </div>
+            </div>
+            <div class="form-field">
+                <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                {{ form.description }}
+            </div>
+            <progress class="upload-progress" max="100" value="0" hidden data-upload-progress></progress>
+            <p><button type="submit" class="btn btn-small" data-upload-button>Додати</button>
+               <span class="muted" data-upload-status></span></p>
+        </form>
+    </details>
+    {% endif %}
+
+    {% for section in sections %}
+    <section id="{{ section.category }}" class="materials-section">
+        <h2 class="section-title">{{ section.label }}</h2>
+        <ul class="task-list">
+        {% for material in section.items %}
+            <li class="task-row material-row">
+                <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#{{ section.icon }}"></use></svg></span>
+                <div class="task-body">
+                    <a href="{{ material.get_absolute_url }}"{% if material.opens_in_browser %} target="_blank" rel="noopener"{% endif %}><strong>{{ material.title }}</strong></a>
+                    <span class="muted">
+                        {{ material.original_name }} · {{ material.size|filesizeformat }} · {{ material.uploaded_at|date:"d.m.Y" }}
+                        {% if show_access and material.access != 'all' %} · <span class="chip">{{ material.get_access_display|lower }}</span>{% endif %}
+                    </span>
+                    {% if material.description %}<p class="task-notes">{{ material.description|linebreaksbr }}</p>{% endif %}
+                </div>
+                <div class="row-actions">
+                    {% if material.opens_in_browser %}<a href="{{ material.get_absolute_url }}" target="_blank" rel="noopener">Відкрити</a>{% endif %}
+                    <a href="{{ material.download_url }}">Завантажити</a>
+                    {% if user.can_manage_users %}
+                    <a href="{% url 'materials:edit' material.pk %}">Змінити</a>
+                    <form class="inline-form" method="post" action="{% url 'materials:delete' material.pk %}"
+                          onsubmit="return confirm('Видалити «{{ material.title|escapejs }}»? Файл зникне і з сервера.');">
+                        {% csrf_token %}
+                        <button type="submit" class="link-button danger-link">Видалити</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </li>
+        {% empty %}
+            <li class="muted">Тут поки нічого немає.</li>
+        {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if form %}
+<script>
+// Відео важать гігабайти, а звичайна форма мовчить, поки файл їде. Тож шлемо
+// її самі й показуємо, скільки пройшло. Без JS форма працює як звичайна.
+(function () {
+    var form = document.querySelector('[data-material-upload]');
+    if (!form || !window.FormData) return;
+    var bar = form.querySelector('[data-upload-progress]');
+    var status = form.querySelector('[data-upload-status]');
+    var button = form.querySelector('[data-upload-button]');
+    var errors = form.querySelector('[data-upload-errors]');
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', form.action);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.upload.onprogress = function (e) {
+            if (!e.lengthComputable) return;
+            var percent = Math.round(e.loaded / e.total * 100);
+            bar.value = percent;
+            status.textContent = percent < 100 ? 'Завантажується… ' + percent + '%' : 'Зберігаємо на сервері…';
+        };
+        xhr.onload = function () {
+            var data = {};
+            try { data = JSON.parse(xhr.responseText); } catch (e) {}
+            if (xhr.status === 200 && data.url) {
+                // Та сама сторінка з іншим якорем браузер не перезавантажує сам.
+                var target = new URL(data.url, window.location.href);
+                if (target.pathname === window.location.pathname && target.search === window.location.search) {
+                    window.location.hash = target.hash;
+                    window.location.reload();
+                } else {
+                    window.location.href = target.href;
+                }
+                return;
+            }
+            var message = (data.errors || []).join(' ') ||
+                (xhr.status === 413 ? 'Файл завеликий для сервера.' : 'Не вдалося додати файл (помилка ' + xhr.status + ').');
+            fail(message);
+        };
+        xhr.onerror = function () { fail('Звʼязок обірвався. Спробуйте ще раз.'); };
+        bar.hidden = false;
+        bar.value = 0;
+        button.disabled = true;
+        errors.textContent = '';
+        status.textContent = 'Завантажується… 0%';
+        xhr.send(new FormData(form));
+    });
+
+    function fail(message) {
+        bar.hidden = true;
+        button.disabled = false;
+        status.textContent = '';
+        errors.innerHTML = '';
+        var p = document.createElement('p');
+        p.className = 'errorlist';
+        p.textContent = message;
+        errors.appendChild(p);
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

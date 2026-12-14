@@ -1,0 +1,21 @@
+{% extends "platform_base.html" %}
+{% block title %}{{ material.title }} — навчальні матеріали{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="form-page form-page-wide">
+        <p><a href="{% url 'materials:list' %}#{{ material.category }}">← Навчальні матеріали</a></p>
+        <h1>Матеріал</h1>
+        <p class="muted">
+            {{ material.get_category_display }} · {{ material.original_name }} · {{ material.size|filesizeformat }}
+            · додано {{ material.uploaded_at|date:"d.m.Y" }}{% if material.uploaded_by %}, {{ material.uploaded_by.display_name }}{% endif %}
+            · <a href="{{ material.get_absolute_url }}"{% if material.opens_in_browser %} target="_blank" rel="noopener"{% endif %}>{% if material.opens_in_browser %}відкрити{% else %}завантажити{% endif %}</a>
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            {% include "schedule/includes/form_fields.html" %}
+            <p class="muted">Файл і розділ тут не змінюються: інший файл додайте як новий матеріал, а цей видаліть.</p>
+            <p><button type="submit" class="btn">Зберегти</button></p>
+        </form>
+    </div>
+</div>
+{% endblock %}

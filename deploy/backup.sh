@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Щоденний бекап: дамп бази + архів медіа.
+# Щоденний бекап: дамп бази + архів медіа + навчальні документи (без відео).
 #
 #   sudo cp deploy/backup.sh /usr/local/bin/uda-backup
 #   sudo chmod +x /usr/local/bin/uda-backup
@@ -40,7 +40,18 @@ tar --create --gzip \
     --file="$BACKUP_DIR/media-$STAMP.tar.gz" \
     --directory=/srv/uda media
 
+# Навчальні програми й література — щодня, вони невеликі. Відео — ні: 30
+# щоденних копій гігабайтних файлів з'їли б диск. Оригінали відео тримати
+# поза сервером (див. DEPLOY.md, розділ 13).
+if [[ -d /srv/uda/learning ]]; then
+    tar --create --gzip \
+        --file="$BACKUP_DIR/learning-$STAMP.tar.gz" \
+        --directory=/srv/uda \
+        --exclude=learning/video \
+        learning
+fi
+
 find "$BACKUP_DIR" -type f -mtime +"$KEEP_DAYS" -delete
 
 echo "Бекап $STAMP готовий:"
-ls -lh "$BACKUP_DIR" | tail -2
+ls -lh "$BACKUP_DIR" | tail -3

@@ -22,6 +22,7 @@ urlpatterns = [
     path('dashboard/', include('dashboard.urls')),
     path('schedule/', include('schedule.urls')),
     path('tasks/', include('tasks.urls')),
+    path('materials/', include('materials.urls')),
     path('accounting/', include('accounting.urls')),
     # Керування магазином поки живе на платформі; потім — у своїй адмінці.
     path('shop/', include('shop.backoffice_urls')),

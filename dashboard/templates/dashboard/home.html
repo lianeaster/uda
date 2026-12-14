@@ -114,10 +114,19 @@
             </div>
         </section>
 
-        {% if show_tiles %}
         <section class="tile-group">
             <h2 class="tile-group-title">Навчання</h2>
             <div class="tile-group-list">
+                <a class="tile" href="{% url 'materials:list' %}">
+                    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-news"></use></svg></span>
+                    <div class="tile-body">
+                        <h3>Навчальні матеріали</h3>
+                        <p class="tile-meta">програми, література, відео</p>
+                    </div>
+                    <p class="tile-count"><strong>{{ material_count }}</strong></p>
+                </a>
+
+                {% if show_tiles %}
                 <a class="tile" href="{% url 'schedule:course_list' %}">
                     <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-flask"></use></svg></span>
                     <div class="tile-body">
@@ -145,9 +154,9 @@
                     </div>
                 </a>
                 {% endif %}
+                {% endif %}
             </div>
         </section>
-        {% endif %}
 
         {% if user.can_manage_users %}
         <section class="tile-group">

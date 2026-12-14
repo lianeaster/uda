@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'tasks',
     'accounting',
     'shop',
+    'materials',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -193,6 +194,18 @@ STORAGES = {
 # Фото в картках «Про мене» вантажать самі люди, тож це медіа, а не статика.
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Навчальні файли — не медіа: медіа nginx віддає кожному за прямою адресою, а
+# ці бачить лише той, кому дозволено (див. materials/models.py). Тому окрема
+# папка поза /media/, усередині — programs/, literature/, video/.
+LEARNING_FILES_ROOT = Path(os.environ.get('UDA_LEARNING_ROOT', BASE_DIR / 'learning'))
+# Префікс internal-локації nginx, через яку файл віддає сам nginx після
+# перевірки доступу в Django (X-Accel-Redirect). Порожньо — віддає Django:
+# так у розробці, де nginx немає.
+LEARNING_FILES_ACCEL = os.environ.get('UDA_LEARNING_ACCEL', '' if DEBUG else '/_learning/')
+# Найбільший файл, який можна завантажити. Тримати в парі з client_max_body_size
+# у локації /materials/add/ (deploy/nginx.conf).
+LEARNING_FILE_MAX_SIZE = 4 * 1024 ** 3
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
