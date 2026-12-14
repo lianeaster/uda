@@ -70,7 +70,8 @@ Alegreya Sans (див. коментар у `center/base.html`).
 входу — для посилань на публічні сайти.
 {% endcomment %}
 {% block nav_toggle %}{% if not user.is_authenticated %}{{ block.super }}{% endif %}{% endblock %}
-{% block nav_attrs %}{% if not user.is_authenticated %}{{ block.super }}{% endif %}{% endblock %}
+{# У керування розділів удвічі більше, ніж у студента, — і ховатися під сендвіч його рядку треба раніше (platform.css). #}
+{% block nav_attrs %}{% if not user.is_authenticated %}{{ block.super }}{% elif user.can_manage_users %} data-sections="long"{% endif %}{% endblock %}
 {% block nav %}
 {% if user.is_authenticated %}
     {% include "includes/platform-sections.html" with link_class="nav-wide" %}

@@ -160,7 +160,7 @@ html.platform {
 .platform .brand-sub { margin-top: 3px; font-size: 11.5px; font-weight: 400; letter-spacing: 0.1em; color: var(--ink-soft); }
 
 .platform .main-nav { gap: 26px; }
-.platform .main-nav a { font-size: 17px; font-weight: 400; }
+.platform .main-nav a { font-size: 17px; font-weight: 400; white-space: nowrap; }
 .platform .main-nav a:hover { color: var(--u-green); }
 .platform .main-nav a::after { background: var(--u-gold); }
 
@@ -480,4 +480,14 @@ html.platform {
 @media (max-width: 640px) {
   .material-row { flex-wrap: wrap; }
   .material-row .row-actions { flex-basis: 100%; justify-content: flex-start; }
+}
+
+/* Рядок розділів у керування — вісім пунктів, і в шапку поруч зі знаком вони
+   стають лише ширше за 1360px. Вужче — ховаються в сендвіч акаунту, як у всіх
+   на 900px (style.css), а не ламаються в два рядки. */
+@media (max-width: 1360px) {
+  .platform.js .main-nav[data-sections="long"] .nav-wide { display: none; }
+  .platform.js .main-nav[data-sections="long"] .account-menu-sections {
+    display: block; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
 }
