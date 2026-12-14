@@ -5,8 +5,8 @@
  * зі знаком. Де Fullscreen API для рамки немає (iPhone), рамка просто
  * розтягується на весь вікно.
  *
- * Знак кожні кілька секунд перескакує в інше місце: обрізати його з кадру
- * чи затулити наклейкою не вийде.
+ * Знак раз на хвилину переїжджає в інше місце: обрізати його з кадру
+ * чи затулити наклейкою на весь запис не вийде.
  */
 (function () {
     var player = document.querySelector('[data-player]');
@@ -56,7 +56,7 @@
         mark.style.top = (6 + Math.random() * 74) + '%';
     }
     moveMark();
-    setInterval(moveMark, 7000);
+    setInterval(moveMark, 60 * 1000);
 
     // --- кнопки ------------------------------------------------------------
     toggles.forEach(function (b) { b.addEventListener('click', toggle); });

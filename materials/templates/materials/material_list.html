@@ -27,7 +27,7 @@
             <div class="form-field">
                 <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
                 {{ form.file }}{{ form.file.errors }}
-                <small class="muted">До {{ max_size|filesizeformat }}. PDF і фото відкриваються просто в браузері; Word, PowerPoint та інші — завантажуються. Відео вантажте в MP4: тоді студенти й викладачі дивляться його в плеєрі з водяним знаком (своє ім'я й дата) і не можуть завантажити.</small>
+                <small class="muted">До {{ max_size|filesizeformat }}. PDF і фото відкриваються просто в браузері; Word, PowerPoint та інші — завантажуються. Відео вантажте в MP4: тоді студенти й викладачі дивляться його в плеєрі з водяним знаком (ім'я глядача й дата) і не можуть завантажити.</small>
             </div>
             <div class="form-row">
                 <div>

@@ -136,7 +136,7 @@ class MaterialFileView(LoginRequiredMixin, View):
 
 
 class MaterialWatchView(LoginRequiredMixin, View):
-    """Відео у плеєрі з водяним знаком: ПІБ, логін і дата того, хто дивиться.
+    """Відео у плеєрі з водяним знаком: ПІБ того, хто дивиться, і дата.
 
     Заборонити скриншот чи запис екрана браузер не дає нікому. Знак робить
     інше: будь-яка копія показує, хто її зробив. Кнопки плеєра свої — штатне
@@ -152,7 +152,7 @@ class MaterialWatchView(LoginRequiredMixin, View):
         user = request.user
         return render(request, self.template_name, {
             'material': material,
-            'mark': f'{user.display_name} · {user.username} · {timezone.localdate():%d.%m.%Y}',
+            'mark': f'{user.display_name} · {timezone.localdate():%d.%m.%Y}',
             'tiles': range(9),
             'can_download': material.can_download(user),
         })

@@ -513,12 +513,16 @@ html.platform {
 .player-mark {
     max-width: 90%;
     padding: 2px 8px;
-    font-size: clamp(12px, 1.6vw, 17px);
+    /* Прозорий, але помітний — як субтитри: білі літери з темним контуром,
+       і весь знак напівпрозорий. На темному кадрі читаються літери, на
+       світлому — контур. */
+    font-size: clamp(14px, 2vw, 22px);
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.55);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    color: #fff;
+    text-shadow: 0 0 1px #000, 0 1px 2px rgba(0, 0, 0, 0.85);
+    opacity: 0.4;
     white-space: nowrap;
-    transition: top 1.2s ease, left 1.2s ease;
+    transition: top 2s ease, left 2s ease;
 }
 /* Ледь помітна сітка з того самого підпису — щоб не обрізати знак з кадру. */
 .player-tiles {
