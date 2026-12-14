@@ -1,0 +1,54 @@
+{% extends "platform_base.html" %}
+{% load static %}
+{% block title %}{{ material.title }} — навчальні матеріали{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <p><a href="{% url 'materials:list' %}#{{ material.category }}">← Навчальні матеріали</a></p>
+        <h1>{{ material.title }}</h1>
+        {% if material.description %}<p class="muted">{{ material.description|linebreaksbr }}</p>{% endif %}
+    </div>
+
+    {% comment %}
+    Кнопки плеєра свої, без `controls`: штатне «на весь екран» розгорнуло б
+    сам <video>, і водяний знак лишився б позаду. На весь екран іде вся рамка.
+    {% endcomment %}
+    <div class="player" data-player tabindex="0" aria-label="Відео «{{ material.title }}»">
+        <video class="player-video" src="{{ material.get_absolute_url }}" preload="metadata"
+               playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload"></video>
+
+        <div class="player-tiles" aria-hidden="true">{% for _ in tiles %}<span>{{ mark }}</span>{% endfor %}</div>
+        <div class="player-mark" aria-hidden="true" data-mark>{{ mark }}</div>
+
+        <button type="button" class="player-start" data-toggle aria-label="Відтворити">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+
+        <div class="player-bar">
+            <button type="button" data-toggle aria-label="Відтворити">
+                <svg class="when-paused" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                <svg class="when-playing" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+            </button>
+            <input type="range" class="player-seek" data-seek min="0" max="1000" step="1" value="0" aria-label="Позиція у відео">
+            <span class="player-time" data-time>0:00 / 0:00</span>
+            <button type="button" class="player-speed" data-speed aria-label="Швидкість">1×</button>
+            <button type="button" data-mute aria-label="Вимкнути звук">
+                <svg class="when-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M4 9v6h4l5 4V5L8 9z"/></svg>
+                <svg class="when-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8"/></svg>
+            </button>
+            <button type="button" data-full aria-label="На весь екран">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <p class="muted player-note">
+        Відео підписане вашим іменем — так кожна копія показує, звідки вона.
+        {% if can_download %}<a href="{{ material.download_url }}">Завантажити файл</a> (лише для менеджерів).{% endif %}
+    </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/player.js' %}"></script>
+{% endblock %}

@@ -6,6 +6,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.views import View
 
@@ -110,6 +111,13 @@ class MaterialFileView(LoginRequiredMixin, View):
 
     def get(self, request, pk):
         material = get_object_or_404(Material.objects.visible_to(request.user), pk=pk)
+        if material.is_video and not material.can_download(request.user):
+            # Відео студент бачить лише в плеєрі з водяним знаком. Плеєр тягне
+            # файл як `Sec-Fetch-Dest: video`; адреса, відкрита у вкладці
+            # (`document`), чи «завантажити» ведуть назад у плеєр.
+            if (request.GET.get('download') == '1'
+                    or request.headers.get('Sec-Fetch-Dest') == 'document'):
+                return redirect('materials:watch', pk=material.pk)
         as_attachment = request.GET.get('download') == '1' or not material.opens_in_browser
         accel = settings.LEARNING_FILES_ACCEL
         if accel:
@@ -125,3 +133,26 @@ class MaterialFileView(LoginRequiredMixin, View):
             as_attachment, material.original_name)
         response['Cache-Control'] = 'private, no-cache'
         return response
+
+
+class MaterialWatchView(LoginRequiredMixin, View):
+    """Відео у плеєрі з водяним знаком: ПІБ, логін і дата того, хто дивиться.
+
+    Заборонити скриншот чи запис екрана браузер не дає нікому. Знак робить
+    інше: будь-яка копія показує, хто її зробив. Кнопки плеєра свої — штатне
+    «на весь екран» розгортає сам <video>, і знак лишився б позаду.
+    """
+
+    template_name = 'materials/material_watch.html'
+
+    def get(self, request, pk):
+        material = get_object_or_404(Material.objects.visible_to(request.user), pk=pk)
+        if not material.is_video:
+            return redirect(material.get_absolute_url())
+        user = request.user
+        return render(request, self.template_name, {
+            'material': material,
+            'mark': f'{user.display_name} · {user.username} · {timezone.localdate():%d.%m.%Y}',
+            'tiles': range(9),
+            'can_download': material.can_download(user),
+        })

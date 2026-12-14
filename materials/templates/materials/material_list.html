@@ -27,7 +27,7 @@
             <div class="form-field">
                 <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
                 {{ form.file }}{{ form.file.errors }}
-                <small class="muted">До {{ max_size|filesizeformat }}. PDF, відео й фото відкриваються просто в браузері; Word, PowerPoint та інші — завантажуються.</small>
+                <small class="muted">До {{ max_size|filesizeformat }}. PDF і фото відкриваються просто в браузері; Word, PowerPoint та інші — завантажуються. Відео вантажте в MP4: тоді студенти й викладачі дивляться його в плеєрі з водяним знаком (своє ім'я й дата) і не можуть завантажити.</small>
             </div>
             <div class="form-row">
                 <div>
@@ -63,7 +63,7 @@
             <li class="task-row material-row">
                 <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#{{ section.icon }}"></use></svg></span>
                 <div class="task-body">
-                    <a href="{{ material.get_absolute_url }}"{% if material.opens_in_browser %} target="_blank" rel="noopener"{% endif %}><strong>{{ material.title }}</strong></a>
+                    <a href="{{ material.view_url }}"{% if material.opens_in_browser and not material.is_video %} target="_blank" rel="noopener"{% endif %}><strong>{{ material.title }}</strong></a>
                     <span class="muted">
                         {{ material.original_name }} · {{ material.size|filesizeformat }} · {{ material.uploaded_at|date:"d.m.Y" }}
                         {% if show_access and material.access != 'all' %} · <span class="chip">{{ material.get_access_display|lower }}</span>{% endif %}
@@ -71,8 +71,9 @@
                     {% if material.description %}<p class="task-notes">{{ material.description|linebreaksbr }}</p>{% endif %}
                 </div>
                 <div class="row-actions">
-                    {% if material.opens_in_browser %}<a href="{{ material.get_absolute_url }}" target="_blank" rel="noopener">Відкрити</a>{% endif %}
-                    <a href="{{ material.download_url }}">Завантажити</a>
+                    {% if material.is_video %}<a href="{{ material.view_url }}">Дивитися</a>
+                    {% elif material.opens_in_browser %}<a href="{{ material.get_absolute_url }}" target="_blank" rel="noopener">Відкрити</a>{% endif %}
+                    {% if not material.is_video or user.can_manage_users %}<a href="{{ material.download_url }}">Завантажити</a>{% endif %}
                     {% if user.can_manage_users %}
                     <a href="{% url 'materials:edit' material.pk %}">Змінити</a>
                     <form class="inline-form" method="post" action="{% url 'materials:delete' material.pk %}"

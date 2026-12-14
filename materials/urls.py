@@ -8,6 +8,7 @@ urlpatterns = [
     path('', views.MaterialListView.as_view(), name='list'),
     path('add/', views.MaterialCreateView.as_view(), name='add'),
     path('<int:pk>/', views.MaterialFileView.as_view(), name='open'),
+    path('<int:pk>/watch/', views.MaterialWatchView.as_view(), name='watch'),
     path('<int:pk>/edit/', views.MaterialEditView.as_view(), name='edit'),
     path('<int:pk>/delete/', views.MaterialDeleteView.as_view(), name='delete'),
 ]

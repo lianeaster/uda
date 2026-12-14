@@ -491,3 +491,97 @@ html.platform {
     display: block; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
   }
 }
+
+/* --- плеєр навчального відео з водяним знаком ---------------------------- */
+
+.player {
+    position: relative;
+    overflow: hidden;
+    background: #000;
+    border-radius: var(--radius-lg);
+    aspect-ratio: 16 / 9;
+    max-height: 78vh;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+.player:focus-visible { outline: 3px solid var(--u-gold); outline-offset: 3px; }
+.player-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+
+/* Знак — поверх кадру, клацання проходять крізь нього до відео. */
+.player-mark, .player-tiles { position: absolute; pointer-events: none; z-index: 2; }
+.player-mark {
+    max-width: 90%;
+    padding: 2px 8px;
+    font-size: clamp(12px, 1.6vw, 17px);
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
+    transition: top 1.2s ease, left 1.2s ease;
+}
+/* Ледь помітна сітка з того самого підпису — щоб не обрізати знак з кадру. */
+.player-tiles {
+    inset: -10%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    place-items: center;
+    transform: rotate(-18deg);
+}
+.player-tiles span {
+    font-size: clamp(10px, 1.2vw, 14px);
+    color: rgba(255, 255, 255, 0.09);
+    /* Тінь — щоб сітку було видно й на світлому кадрі. */
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.1);
+    white-space: nowrap;
+}
+
+.player-start {
+    position: absolute; z-index: 3; inset: 0; margin: auto;
+    width: 76px; height: 76px; border-radius: 50%; border: 0;
+    display: grid; place-items: center; cursor: pointer;
+    background: rgba(9, 54, 39, 0.82); color: #fff;
+}
+.player-start svg { width: 34px; height: 34px; fill: currentColor; margin-left: 4px; }
+.player.is-playing .player-start { display: none; }
+
+.player-bar {
+    position: absolute; z-index: 3; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; gap: 10px;
+    padding: 22px 14px 10px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+    color: #fff;
+    transition: opacity 0.3s ease;
+}
+.player.is-idle .player-bar { opacity: 0; }
+.player.is-idle { cursor: none; }
+.player-bar button {
+    flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px;
+    display: grid; place-items: center; cursor: pointer;
+    background: transparent; color: #fff;
+}
+.player-bar button:hover { background: rgba(255, 255, 255, 0.14); }
+.player-bar svg { width: 22px; height: 22px; fill: currentColor; }
+.player-bar .player-speed { width: auto; padding: 0 8px; font-size: 14px; font-weight: 600; }
+.player-seek { flex: 1; min-width: 60px; accent-color: var(--u-gold); cursor: pointer; }
+.player-time { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.player .when-playing, .player.is-playing .when-paused,
+.player .when-muted, .player.is-muted .when-sound { display: none; }
+.player.is-playing .when-playing, .player.is-muted .when-muted { display: block; }
+
+/* На весь екран: справжній (Fullscreen API) або, де його немає, на все вікно. */
+.player:fullscreen { border-radius: 0; max-height: none; aspect-ratio: auto; }
+.player:-webkit-full-screen { border-radius: 0; max-height: none; width: 100%; height: 100%; }
+.player.is-full {
+    position: fixed; inset: 0; z-index: 1000;
+    border-radius: 0; max-height: none; aspect-ratio: auto;
+}
+.player-locked, .player-locked body { overflow: hidden; }
+.player-note { margin: 12px 0 48px; font-size: 0.9rem; }
+
+@media (max-width: 560px) {
+  .player { border-radius: 10px; }
+  .player-time { display: none; }
+  .player-bar { gap: 4px; padding: 18px 8px 6px; }
+}

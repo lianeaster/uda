@@ -186,3 +186,55 @@ class MaterialTests(TestCase):
         self.assertContains(page, 'Додати файл')
         self.assertContains(page, 'для викладачів і менеджерів')
         self.assertContains(self.client.get(reverse('materials:edit', args=[material.pk])), 'Зберегти')
+
+    # --- відео з водяним знаком ---------------------------------------------
+
+    def video(self, access='all'):
+        return self.make(access, category='video', name='Лекція 1.mp4')
+
+    def test_video_plays_in_the_watermarked_player(self):
+        material = self.video()
+        self.student.first_name, self.student.last_name = 'Олена', 'Коваль'
+        self.student.save()
+        self.client.force_login(self.student)
+        page = self.client.get(reverse('materials:watch', args=[material.pk]))
+        self.assertContains(page, 'Коваль Олена · student · ')
+        self.assertContains(page, f'src="{material.get_absolute_url()}"')
+        self.assertNotContains(page, 'Завантажити файл')
+        listing = self.client.get(reverse('materials:list')).content.decode()
+        self.assertIn(reverse('materials:watch', args=[material.pk]), listing)
+        self.assertNotIn(material.download_url, listing)
+
+    def test_student_cannot_take_the_video_file(self):
+        material = self.video()
+        watch = reverse('materials:watch', args=[material.pk])
+        for who in (self.student, self.teacher):
+            self.client.force_login(who)
+            # «Завантажити» й адреса, відкрита у вкладці, — назад у плеєр.
+            self.assertRedirects(self.client.get(material.download_url), watch)
+            self.assertRedirects(
+                self.client.get(material.get_absolute_url(), headers={'Sec-Fetch-Dest': 'document'}), watch)
+            # А сам плеєр файл отримує.
+            played = self.client.get(material.get_absolute_url(), headers={'Sec-Fetch-Dest': 'video'})
+            self.assertEqual(played.status_code, 200)
+            self.assertTrue(played['Content-Disposition'].startswith('inline'))
+
+    def test_manager_still_downloads_the_video(self):
+        material = self.video()
+        self.client.force_login(self.manager)
+        response = self.client.get(material.download_url, headers={'Sec-Fetch-Dest': 'document'})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response['Content-Disposition'].startswith('attachment'))
+        self.assertContains(self.client.get(reverse('materials:watch', args=[material.pk])), 'Завантажити файл')
+
+    def test_closed_video_has_no_player_either(self):
+        material = self.video(access='managers')
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(reverse('materials:watch', args=[material.pk])).status_code, 404)
+
+    def test_not_a_video_goes_straight_to_the_file(self):
+        material = self.make('all', name='Програма.pdf')
+        self.client.force_login(self.student)
+        self.assertRedirects(self.client.get(reverse('materials:watch', args=[material.pk])),
+                             material.get_absolute_url(), fetch_redirect_response=False)
+        self.assertEqual(self.client.get(material.download_url).status_code, 200)

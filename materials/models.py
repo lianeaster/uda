@@ -63,6 +63,10 @@ def upload_path(instance, filename):
 # Що браузер уміє показати сам — такі файли відкриваються у вкладці.
 # Решта (docx, pptx, zip, html…) лише завантажується: відкритий «на місці»
 # html чи svg з нашого домену міг би виконати чужий скрипт.
+# Відео, яке браузер грає сам. Такі файли студенти й викладачі дивляться лише
+# в плеєрі з водяним знаком (`MaterialWatchView`), а не завантажують.
+PLAYS_IN_BROWSER = {'.mp4', '.m4v', '.webm', '.mov', '.ogv'}
+
 OPENS_IN_BROWSER = {
     '.pdf', '.txt',
     '.jpg', '.jpeg', '.png', '.gif', '.webp',
@@ -138,6 +142,19 @@ class Material(models.Model):
     @property
     def extension(self):
         return Path(self.original_name).suffix.lower()
+
+    @property
+    def is_video(self):
+        return self.extension in PLAYS_IN_BROWSER
+
+    @property
+    def view_url(self):
+        """Куди веде назва в списку: відео — у плеєр, решта — сам файл."""
+        return reverse('materials:watch', args=[self.pk]) if self.is_video else self.get_absolute_url()
+
+    def can_download(self, user):
+        """Відео з водяним знаком забирати собі не можна — лише менеджменту."""
+        return not self.is_video or user.can_manage_users
 
     @property
     def opens_in_browser(self):
