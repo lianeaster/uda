@@ -390,14 +390,27 @@ nginx мусить читати папку (група `www-data`), але ві�
 `internal`-локацію.
 
 **nginx.** Живий конфіг certbot уже доповнив своїми рядками, тож **не
-копіювати** `deploy/nginx.conf` поверх — лише дописати руками в той
-`server`-блок, де стоїть `listen 443`, поруч із `location /media/`, дві
-локації з репозиторного файла: `location /_learning/` і
-`location = /materials/add/`. Потім:
+копіювати** `deploy/nginx.conf` поверх. Дві нові локації (`/_learning/` і
+`= /materials/add/`, текст — у `deploy/nginx.conf`) лежать окремим файлом
+`/etc/nginx/uda-learning.conf`, а в `/etc/nginx/conf.d/uda.conf` перед
+`location / {` стоїть один рядок:
+
+```nginx
+    include /etc/nginx/uda-learning.conf;
+```
+
+Файл — не в `conf.d/`: звідти nginx підхоплює все на рівні `http`, а
+`location` там не можна. Після правок:
 
 ```bash
 sudo nginx -t && sudo systemctl reload nginx
+sudo nginx -T 2>/dev/null | grep -nE "uda-learning|_learning|materials/add|client_max_body_size"
 ```
+
+Остання команда — перевірка того, що nginx **справді** читає, а не що
+лежить у файлі: мають бути `include`, обидві локації, `25m` і `4g`.
+Ззовні: `curl -s -o /dev/null -w "%{http_code}" -X POST -H "Content-Length: 62914560" https://<домен>/materials/add/`
+має не відповісти 413 (а повиснути в очікуванні файла).
 
 **gunicorn.** Таймаут піднято до 300 с — інакше відео на кілька гігабайтів
 обривається на півдорозі:
