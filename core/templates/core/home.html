@@ -250,7 +250,8 @@ static/js/constructor.js (той самий, що й на /academy/constructor/)
             <h2 data-reveal>Відгуки випускників</h2>
         </div>
         <p class="section-lead" data-reveal>Короткі відео про те, що дав курс і що змінилось на виробництві.</p>
-        <div class="grid-cards cols-230">
+        {# На телефоні відео стають стрічкою, яку гортають убік, як новини: стовпчиком вони займали б кілька екранів. #}
+        <div class="grid-cards cols-230 video-rail">
             {% for video in testimonial_videos %}
             <div class="video-card video-card-portrait" data-reveal data-video="{{ video.id }}" data-ambient>
                 <button class="video-play" type="button" aria-label="Відтворити відео: {{ video.title }}">

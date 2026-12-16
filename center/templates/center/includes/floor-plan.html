@@ -21,6 +21,8 @@
     </div>
     <p class="u-plan-status" aria-live="polite" data-plan-status></p>
 
+    {# Лише на телефоні: план ширший за екран, і без підказки не видно, що він гортається. #}
+    <p class="u-plan-swipe" aria-hidden="true">Гортайте план убік <span>→</span></p>
     <div class="u-plan-scroll" tabindex="0" role="group" aria-label="План приміщення, прокручується вбік">
         {% localize off %}
         <svg viewBox="0 0 1390 508" role="img" aria-labelledby="plan-title" data-play=".u-room">

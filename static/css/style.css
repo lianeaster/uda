@@ -1641,7 +1641,12 @@ body.modal-open { overflow: hidden; }
 /* Стос фото лектора: вертикальні картки 4:5 лежать одна на одній, як
    знімки на столі. Позицію в стосі задає data-pos (0 — зверху), переходи —
    transform; верхня, що йде під низ, спершу відлітає вбік (.is-flying). */
-.lecturer-hero { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
+/* Ширша колонка стосу — лише на широкому екрані: без медіазапиту це правило
+   стоїть нижче за мобільне й перекривало його, тож на телефоні біографія
+   стискалась у вузьку смужку поруч із фото. */
+@media (min-width: 861px) {
+  .lecturer-hero { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
+}
 .photo-stack { width: 100%; max-width: 400px; justify-self: center; }
 .photo-stack-cards { position: relative; aspect-ratio: 4 / 5; margin: 0 12% 0 10%; }
 .stack-card {
@@ -1716,6 +1721,17 @@ body.modal-open { overflow: hidden; }
 .print-card h3 { margin: 12px 0 6px; transition: color var(--duration-fast) var(--ease-out); }
 .print-card:hover h3 { color: var(--copper-dark); }
 .print-card p { font-size: var(--small); color: var(--ink-muted); margin: 0; }
+/* На телефоні у сітці (сторінки «Лектори» й курсу) — фото ліворуч, текст
+   праворуч: великими фотокартками один лектор займав цілий екран. Стрічки на
+   головній це не стосується. */
+@media (max-width: 640px) {
+  .print-grid { gap: 26px; }
+  .print-grid .print-card { display: grid; grid-template-columns: 108px minmax(0, 1fr); column-gap: 18px; align-items: start; }
+  .print-grid .print-card-photos { grid-column: 1; grid-row: 1 / span 3; margin: 4px 10px 0 2px; }
+  .print-grid .print-card > :not(.print-card-photos) { grid-column: 2; }
+  .print-grid .print-card .tag { justify-self: start; }
+  .print-grid .print-card h3 { margin: 8px 0 4px; font-size: 20px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .print-card-photo, .print-card-under { transition: none; }
 }
@@ -2034,6 +2050,15 @@ body.modal-open { overflow: hidden; }
     overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px;
   }
   .news-item { scroll-snap-align: start; }
+  /* Відгуки-відео — так само стрічкою: наступна картка визирає з краю. */
+  .video-rail {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 76%; gap: 14px;
+    overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px;
+    margin-right: -28px; padding-right: 28px; scroll-padding-left: 0;
+  }
+  .video-rail > * { scroll-snap-align: start; }
+  .video-rail .video-meta { padding: 14px 16px 18px; }
+  .video-rail .video-meta h3 { font-size: 19px; }
 }
 
 /* — сторінка новини: вузька колонка тексту, як у статті — */
@@ -2462,6 +2487,9 @@ body.modal-open { overflow: hidden; }
   .hero-stat::before { display: none; }
   .flagship-facts { grid-template-columns: 1fr; gap: 16px; }
   .section-surface .container { padding: 40px 20px; }
+  /* Форма в темній смузі: на телефоні рамка й так є, широкі поля важливіші за відступи. */
+  .consult-form { padding: 26px 20px; }
+  .consult-grid { gap: 32px; }
 }
 
 /* ---- modern image handling: blur-up, responsive ---- */
