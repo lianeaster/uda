@@ -58,8 +58,11 @@
         <ol class="course-plan">
             {% for title, items in course.plan %}
             <li class="course-plan-block" data-reveal>
-                <h3>{{ title }}</h3>
-                <ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>
+                {# На телефоні модуль згорнутий до назви (скрипт унизу), на комп'ютері — розгорнутий. #}
+                <details class="plan-toggle" open>
+                    <summary><h3>{{ title }}</h3></summary>
+                    <ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>
+                </details>
             </li>
             {% endfor %}
         </ol>
@@ -70,7 +73,7 @@
 <section class="page-section">
     <div class="container">
         <h2 data-reveal>Кому буде цікаво</h2>
-        <div class="grid-cards cols-230">
+        <div class="grid-cards cols-230 info-cards">
             {% for item in course.audience %}
             <div class="card card-stack" data-reveal>
                 <span class="icon-badge"><svg class="ic" aria-hidden="true"><use href="#{{ item.icon }}"></use></svg></span>
@@ -85,7 +88,8 @@
 <section class="page-section">
     <div class="container">
         <h2 data-reveal>Лектори</h2>
-        <div class="grid-cards cols-230 print-grid">
+        {# На телефоні — стрічка фотокарток, яку гортають убік: стовпчиком лектори займали три екрани. #}
+        <div class="grid-cards cols-230 m-rail lecturer-rail">
             {% for person in course.lecturers %}
             {% include "core/includes/lecturer_card.html" %}
             {% endfor %}
@@ -98,7 +102,7 @@
 <section class="page-section">
     <div class="container">
         <h2 data-reveal>Як проходить навчання</h2>
-        <div class="grid-cards cols-230">
+        <div class="grid-cards cols-230 info-cards">
             <div class="card card-stack" data-reveal>
                 <span class="icon-badge"><svg class="ic" aria-hidden="true"><use href="#ic-calendar"></use></svg></span>
                 <h3>Де і коли</h3>
@@ -126,7 +130,7 @@
 <section class="page-section">
     <div class="container">
         <h2 data-reveal>Інші курси</h2>
-        <div class="courses-grid course-others">
+        <div class="courses-grid course-others m-rail">
             {% for other in others %}
             <a class="course-card" data-reveal href="{{ other.url }}">
                 <div class="course-media">
@@ -146,6 +150,19 @@
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+{# Програма курсу: на телефоні модулі згорнуті до назв, на ширшому екрані — розгорнуті. #}
+<script>
+(function () {
+  var mq = matchMedia('(max-width: 640px)');
+  var blocks = document.querySelectorAll('.plan-toggle');
+  function set() { blocks.forEach(function (d) { d.open = !mq.matches; }); }
+  set();
+  mq.addEventListener('change', set);
+})();
+</script>
 {% endblock %}
 
 {% block outro %}

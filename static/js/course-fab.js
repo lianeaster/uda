@@ -1,6 +1,7 @@
 /* Круглий віджет конструктора курсів (templates/includes/course_fab.html).
    Ховається, щоб не заважати читати:
-   - коли на екрані вже є конструктор, його блок чи підвал;
+   - коли на екрані вже є конструктор, його блок, кнопки першого екрана
+     (там і так є «Зібрати свій курс») чи підвал;
    - на вузькому екрані — поки сторінку гортають униз; вертається, щойно
      гортання зупинилося або пішло вгору. На широкому він стоїть на полі й
      не ховається.
@@ -30,8 +31,8 @@
         else blockers.delete(entry.target);
       });
       update();
-    }, { rootMargin: '0px 0px -80px 0px' });
-    document.querySelectorAll('#konstruktor, .cc-app, .builder, .uf-footer')
+    });
+    document.querySelectorAll('#konstruktor, .cc-app, .builder, .uf-footer, .a-cine .hero-actions')
       .forEach((el) => seen.observe(el));
   }
 

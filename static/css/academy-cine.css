@@ -516,6 +516,22 @@ body:has(.a-thread-scope) .uf-footer { margin-top: 0; }
 }
 @media (max-width: 760px) {
   .a-thread-scope .u-thread, .a-scroll-cue { display: none; }
+
+  /* Перший екран головної на телефоні — та сама композиція, що й на
+     комп'ютері, лише стовпчиком: знак угорі на тлі кадру (кадр тут видно),
+     під ним текст на темному горіху. Раніше знак падав під кнопки, де від
+     нього на першому екрані лишався краєчок, а під ним — порожня смуга. */
+  .a-cine-home { min-height: 0; }
+  .a-cine-home::before {
+    background: linear-gradient(180deg, rgba(23, 15, 10, .3) 0%, rgba(23, 15, 10, .45) 22%, rgba(23, 15, 10, .9) 42%, rgba(23, 15, 10, .95) 100%);
+  }
+  .a-cine-home .a-cine-page-row { padding-top: 36px; padding-bottom: 56px; }
+  .a-cine-home .a-cine-has-seal { gap: 40px; }
+  .a-cine-home .a-cine-seal { order: -1; justify-self: center; width: 156px; margin: 0; }
+  .a-cine-home h1 { font-size: clamp(38px, 11vw, 48px); }
+  .a-cine-home .a-cine-lead { margin-top: 18px; font-size: 17px; }
+  .a-cine-home .hero-actions { display: grid; gap: 12px; margin-top: 28px; }
+  .a-cine-home .hero-actions .btn { justify-content: center; width: 100%; }
 }
 @media (max-width: 560px) {
   .a-numbers-list { gap: 28px 20px; }
