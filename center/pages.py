@@ -66,7 +66,7 @@ TOPICS = [
 NAV = [
     {'name': 'about', 'title': 'Про Центр', 'full': 'Про Центр'},
     {'name': 'services', 'title': 'Що ми робимо', 'full': 'Що ми робимо'},
-    {'name': 'learning', 'title': 'Академія', 'full': 'Академія та навчання'},
+    {'name': 'learning', 'title': 'Навчання', 'full': 'Академія та навчання'},
     {'name': 'news', 'title': 'Новини', 'full': 'Новини та події'},
     {'name': 'contacts', 'title': 'Контакти', 'full': 'Контакти'},
 ]
