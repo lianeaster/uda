@@ -314,3 +314,5 @@ static/js/constructor.js (той самий, що й на /academy/constructor/)
 {% endblock %}
 
 {% block scripts %}<script src="{% static 'js/center.js' %}"></script>{% endblock %}
+{# Конструктор є на самій головній, тож віджет веде до його блоку. #}
+{% block course_fab %}{% include "includes/course_fab.html" with href="#konstruktor" %}{% endblock %}

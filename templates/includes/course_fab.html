@@ -1,0 +1,22 @@
+{% load static %}{% comment %}
+Круглий віджет конструктора курсів — висить у правому нижньому куті сайту
+Академії дистиляції. Кільце з колбою — та сама мідна дуга, що й у блоці
+конструктора (`core/includes/builder.html`); підпис виїжджає при наведенні.
+
+Читати він не заважає (static/js/course-fab.js):
+- на широкому екрані стоїть на полі, правіше від тексту, і видно його завжди;
+- на вужчому ховається, поки сторінку гортають униз, і вертається, щойно
+  гортають угору;
+- зникає, коли на екрані вже є сам конструктор або його блок, і над
+  підвалом — там контакти.
+Без скрипта його немає: тоді він висів би над текстом.
+
+Параметр: href — куди веде (за замовчуванням сторінка конструктора; головна
+шле на свій блок #konstruktor). Платформа, сама сторінка конструктора й
+кошик віджет прибирають (блок `course_fab` у base.html).
+{% endcomment %}{% url 'core:constructor' as constructor_url %}
+<a class="course-fab" href="{{ href|default:constructor_url }}" data-course-fab>
+    <span class="course-fab-ring" aria-hidden="true"><svg class="ic"><use href="#ic-flask"></use></svg></span>
+    <span class="course-fab-label">Зібрати свій курс</span>
+</a>
+<script src="{% static 'js/course-fab.js' %}" defer></script>
