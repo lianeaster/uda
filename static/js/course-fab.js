@@ -1,8 +1,9 @@
 /* Круглий віджет конструктора курсів (templates/includes/course_fab.html).
    Ховається, щоб не заважати читати:
    - коли на екрані вже є конструктор, його блок чи підвал;
-   - на вузькому екрані — поки сторінку гортають униз (вертається при
-     гортанні вгору). На широкому він стоїть на полі й не ховається.
+   - на вузькому екрані — поки сторінку гортають униз; вертається, щойно
+     гортання зупинилося або пішло вгору. На широкому він стоїть на полі й
+     не ховається.
    Підказку-підпис показує раз за сесію, на кілька секунд. */
 (function () {
   const fab = document.querySelector('[data-course-fab]');
@@ -14,6 +15,9 @@
   let scrolledAway = false;
   let lastY = window.scrollY;
   let ticking = false;
+  let settle = 0;
+  // Скільки чекати після останнього руху, щоб вважати, що гортання зупинилося.
+  const SETTLE_MS = 450;
 
   function update() {
     fab.classList.toggle('is-hidden', blockers.size > 0 || scrolledAway);
@@ -44,7 +48,18 @@
     }
   }
 
+  // Гортання зупинилося — віджет вертається, хоч би куди гортали.
+  function onSettle() {
+    lastY = window.scrollY;
+    if (scrolledAway) {
+      scrolledAway = false;
+      update();
+    }
+  }
+
   window.addEventListener('scroll', () => {
+    clearTimeout(settle);
+    settle = setTimeout(onSettle, SETTLE_MS);
     if (!ticking) {
       ticking = true;
       requestAnimationFrame(onScroll);
