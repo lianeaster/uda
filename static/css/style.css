@@ -2833,3 +2833,29 @@ html:not(.js) [data-modules-toggle] { display: none; }
   .m-rail > * { scroll-snap-align: start; grid-column: auto; }
   .m-rail.lecturer-rail { grid-auto-columns: 60%; }
 }
+
+/* ---- флагманська картка на планшеті й телефоні (.flagship: головна, курс, послуга) ----
+   Один віджет, а не стовпчик: обкладинка (відео чи фото) нагорі без смуг і
+   розділової лінії, під нею тег, назва, опис звичайним шрифтом, факти
+   сіткою 2 × 2 з піктограмою поруч і кнопки однакової ширини. */
+@media (max-width: 860px) {
+  .flagship { display: flex; flex-direction: column; }
+  .flagship-media { order: -1; min-height: 0; height: auto; }
+  img.flagship-media { aspect-ratio: 16 / 9; }
+  .flagship .video-card { height: auto; border: 0; }
+  .flagship .video-card:hover { transform: none; box-shadow: none; }
+  .flagship .video-card img { aspect-ratio: 16 / 9; height: auto; }
+}
+@media (max-width: 640px) {
+  .flagship .video-card .play-badge { width: 56px; height: 56px; }
+  .flagship-body { padding: 22px 22px 24px; }
+  .flagship .tag-lg { padding: 5px 12px; font-size: 11px; }
+  .flagship h2, .course-hero h1 { margin: 12px 0 8px; font-size: 28px; line-height: 1.15; }
+  .flagship p.lead { margin: 0 0 18px; font-size: 16px; line-height: 1.6; font-weight: 400; }
+  .flagship-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 0 0 20px; padding-top: 16px; }
+  .flagship-facts > div { flex-direction: row; align-items: flex-start; gap: 10px; }
+  .flagship-facts .ic { flex: none; margin-top: 1px; }
+  .flagship-facts .value { font-size: 15px; line-height: 1.3; }
+  .flagship-actions { display: grid; gap: 10px; }
+  .flagship-actions .btn { justify-content: center; width: 100%; }
+}
