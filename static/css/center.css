@@ -148,7 +148,7 @@ body.ufic {
 .u-brand-name { max-width: 10em; font-size: 17px; font-weight: 600; line-height: 1.12; color: var(--green); }
 .u-nav { display: flex; align-items: center; gap: 26px; }
 .u-nav a:not(.u-btn) {
-  text-decoration: none; font-size: 17px; color: var(--ink);
+  white-space: nowrap; text-decoration: none; font-size: 17px; color: var(--ink);
   padding: 6px 0; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s;
 }
 .u-nav a:not(.u-btn):hover { color: var(--green); border-bottom-color: var(--gold); }
@@ -1372,7 +1372,9 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
   .u-path-ring .ic { width: 30px; height: 30px; }
 }
 
-@media (max-width: 1080px) {
+/* Шапка в один рядок потребує ~1220px (шість пунктів і кнопка), тож
+   сендвіч вмикається раніше за решту вузької розкладки. */
+@media (max-width: 1240px) {
   .u-header-row { flex-wrap: wrap; gap: 4px 16px; padding-top: 10px; padding-bottom: 6px; min-height: 0; }
   .u-brand img { width: 44px; height: 44px; }
   .u-brand-name { font-size: 15px; }

@@ -60,6 +60,8 @@ TOPICS = [
 # Чотири послуги — не окремі сторінки, а блоки однієї «Що ми робимо»
 # (`SERVICES`), тож у шапці вони не потрібні; підвал веде на їхні якорі.
 # `title` — для шапки, `full` — для підвалу.
+# Академія дистиляції — окремий сайт Центру (`/academy/`), тож пункт веде туди
+# й ніколи не підсвічується; у підвалі в неї своя колонка, тут вона зайва.
 
 NAV = [
     {'name': 'about', 'title': 'Про Центр', 'full': 'Про Центр'},
@@ -73,6 +75,11 @@ for _item in NAV:
     _item['url'] = reverse_lazy(f'center:{_item["name"]}')
     _item['match'] = [_item['name']]
 NAV[3]['match'].append('news_detail')
+
+NAV.insert(3, {
+    'name': 'distillation', 'title': 'Академія дистиляції',
+    'url': reverse_lazy('core:home'), 'match': [], 'footer': False,
+})
 
 # Послуги в порядку ваги для Центру: розробка продуктів, консалтинг і пілот —
 # головні, лабораторія розвивається паралельно. Значення — якір блоку на
@@ -92,6 +99,8 @@ def service_url(name):
 # Підвал: усі розділи одним списком, послуги — одразу після «Що ми робимо».
 FOOTER_NAV = []
 for _item in NAV:
+    if _item.get('footer') is False:
+        continue
     FOOTER_NAV.append({'title': _item['full'], 'url': _item['url']})
     if _item['name'] == 'services':
         FOOTER_NAV += [
