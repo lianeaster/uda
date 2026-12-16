@@ -1321,6 +1321,21 @@ a.u-card:hover .u-card-media img { transform: scale(1.07); }
 @media (max-width: 760px) {
   .u-thread { display: none; }
   .u-scroll-cue { display: none; }
+
+  /* Перший екран головної на телефоні — композиція з комп'ютера стовпчиком,
+     як в Академії: знак угорі на тлі кадру з пшеницею (його тут видно), під
+     ним текст на глибокому зеленому. Раніше знак падав під кнопки, а під
+     ним лишалась порожня смуга до цифр. */
+  .u-hero.u-cine { min-height: 0; }
+  .u-hero.u-cine::before {
+    background: linear-gradient(180deg, rgba(5, 36, 26, .25) 0%, rgba(5, 36, 26, .42) 22%, rgba(5, 36, 26, .88) 42%, rgba(5, 36, 26, .95) 100%);
+  }
+  .u-hero .u-cine-grid { gap: 40px; padding-top: 36px; padding-bottom: 56px; }
+  .u-hero .u-cine-seal { order: -1; justify-self: center; width: 156px; }
+  .u-hero.u-cine h1 { font-size: clamp(38px, 11vw, 48px); }
+  .u-hero.u-cine .u-lead { margin-top: 18px; font-size: 17px; }
+  .u-hero.u-cine .u-actions { display: grid; gap: 12px; margin-top: 28px; }
+  .u-hero.u-cine .u-actions .u-btn { justify-content: center; width: 100%; text-align: center; }
 }
 @media (max-width: 560px) {
   .u-cine-seal { width: 170px; }
