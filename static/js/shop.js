@@ -14,6 +14,9 @@
     });
   });
 
+  // Перехід на оплату WayForPay: форма з підписаними полями йде сама.
+  document.querySelectorAll('[data-autosubmit]').forEach(function (form) { form.submit(); });
+
   // Кошик: змінили кількість — форма йде сама, кнопка «Оновити» не потрібна.
   document.querySelectorAll('[data-cart-form]').forEach(function (form) {
     var button = form.querySelector('[data-cart-update]');

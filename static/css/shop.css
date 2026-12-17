@@ -369,3 +369,8 @@
   .shop-line-photo img { width: 64px; height: 64px; }
   .shop-line .shop-qty { justify-self: start; }
 }
+
+/* Оплата карткою (WayForPay): на подяці — окремий блок над реквізитами IBAN. */
+.shop-pay-card { margin-bottom: 16px; border-color: var(--copper); }
+.shop-pay-card .btn { margin: 4px 0 10px; }
+.shop-checkout-alt { margin-top: 10px; }

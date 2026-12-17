@@ -8,16 +8,36 @@
 <section class="page-intro">
     <div class="container">
         <span class="tag tag-outline tag-lg">Замовлення №{{ order.pk }}</span>
+        {% if order.paid_at %}
+        <h1>Дякуємо! Замовлення оплачене</h1>
+        <p>Оплату карткою отримали{% if order.total %} — {{ order.total|uah }} ₴{% endif %}. {% if order.delivery == 'pickup' %}Менеджер зателефонує, коли замовлення буде готове до самовивозу.{% else %}Відправимо Новою поштою протягом {{ ship_within }} робочих днів і надішлемо номер накладної.{% endif %}</p>
+        {% else %}
         <h1>Дякуємо! Замовлення прийнято</h1>
+        {% if order.payment_pending %}
+        <p>Платіж обробляється банком. Щойно його підтвердять, замовлення стане оплаченим — оновіть сторінку за хвилину.</p>
+        {% elif online_payment and order.payable_online %}
+        <p>Оплатіть карткою зараз — і ми одразу почнемо збирати замовлення. Або дочекайтеся дзвінка менеджера й оплатіть переказом за IBAN.</p>
+        {% else %}
         <p>Менеджер Академії зателефонує протягом робочого дня й підтвердить наявність{% if order.total is None %} і ціну{% endif %}. Оплата — переказом за IBAN на рахунок ФОП, відправляємо після оплати.</p>
+        {% endif %}
+        {% endif %}
 
         {% comment %}
         Реквізити — одразу тут, як у магазинах без онлайн-оплати: людина може
         заплатити й після дзвінка, не шукаючи їх. Поки реквізитів немає
         (`shop.content.PAYEE`), їх надішле менеджер.
         {% endcomment %}
+        {% if not order.paid_at and not order.payment_pending %}
+        {% if online_payment and order.payable_online %}
+        <div class="shop-pay-box shop-pay-card">
+            <h2>Оплата карткою</h2>
+            <p class="shop-pay-sum">До оплати: <strong>{{ order.total|uah }} ₴</strong> <span class="muted">+ доставка за тарифами Нової пошти при отриманні</span></p>
+            <a class="btn btn-primary" href="{% url 'shop:pay' %}">Оплатити карткою</a>
+            <p class="muted">Visa, Mastercard, Apple Pay, Google Pay — на захищеній сторінці WayForPay.</p>
+        </div>
+        {% endif %}
         <div class="shop-pay-box">
-            <h2>Як оплатити</h2>
+            <h2>{% if online_payment and order.payable_online %}Або переказом за IBAN{% else %}Як оплатити{% endif %}</h2>
             {% if order.total is not None %}<p class="shop-pay-sum">До оплати: <strong>{{ order.total|uah }} ₴</strong> <span class="muted">+ доставка за тарифами Нової пошти при отриманні</span></p>{% endif %}
             {% if payee %}
             <dl class="shop-pay-facts">
@@ -33,6 +53,7 @@
             <p class="shop-pay-purpose">{{ purpose }} <button type="button" class="link-button" data-copy="{{ purpose }}">Скопіювати</button></p>
             {% endif %}
         </div>
+        {% endif %}
 
         <div class="hero-actions">
             <a class="btn btn-primary" href="{% url 'shop:catalog' %}">До мерчу</a>
@@ -90,7 +111,11 @@
 
             <div class="consult-form shop-checkout" id="oformyty">
                 <h3>Оформити замовлення</h3>
+                {% if online_payment and total %}
+                <p class="muted">Оплатіть карткою одразу — або замовте без оплати: менеджер зателефонує, а оплатите переказом за IBAN.</p>
+                {% else %}
                 <p class="muted">Без оплати на сайті: менеджер зателефонує, підтвердить замовлення, а оплатите ви переказом за IBAN на рахунок ФОП.</p>
+                {% endif %}
                 <form method="post" action="{% url 'shop:checkout' %}#oformyty" class="shop-checkout-form" novalidate>
                     {% csrf_token %}
                     {{ form.non_field_errors }}
@@ -145,7 +170,12 @@
                         <label for="{{ form.consent.id_for_label }}">Погоджуюсь з <a href="https://distillingacademy.com.ua/privacy" target="_blank" rel="noopener">політикою конфіденційності</a></label>
                     </div>
                     {{ form.consent.errors }}
+                    {% if online_payment and total %}
+                    <button type="submit" name="pay" value="card" class="btn btn-primary btn-block">Оплатити карткою · {{ total|uah }} ₴</button>
+                    <button type="submit" class="btn btn-outline btn-block shop-checkout-alt">Замовити без оплати — оплачу за IBAN</button>
+                    {% else %}
                     <button type="submit" class="btn btn-primary btn-block">Замовити</button>
+                    {% endif %}
                 </form>
                 <div class="shop-how">
                     <p class="muted">Або без форми — подзвоніть чи надішліть кошик листом:</p>

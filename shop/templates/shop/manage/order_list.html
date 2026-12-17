@@ -68,7 +68,7 @@
                 <td><input type="checkbox" name="ids" value="{{ order.pk }}" form="order-bulk-delete" aria-label="Позначити №{{ order.pk }}" data-bulk-item></td>
                 <td data-sort="{{ order.pk }}"><a href="{% url 'shop_manage:order_detail' order.pk %}">№{{ order.pk }}</a></td>
                 <td data-sort="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"d.m.Y H:i" }}</td>
-                <td><span class="order-status order-status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                <td><span class="order-status order-status-{{ order.status }}">{{ order.get_status_display }}</span>{% if order.paid_at %}<br><span class="muted">карткою</span>{% endif %}</td>
                 <td>{{ order.name }}</td>
                 <td><a href="tel:{{ order.phone }}">{{ order.phone }}</a></td>
                 <td>{% for item in order.items.all %}{{ item.name }}{% if item.size %} ({{ item.size }}){% endif %} × {{ item.quantity }}{% if not forloop.last %}; {% endif %}{% endfor %}</td>

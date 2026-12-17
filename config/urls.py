@@ -4,8 +4,14 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from shop import views as shop_views
+
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # WayForPay: адреси вписано в кабінеті мерчанта саме так — без слеша в кінці.
+    path('api/payment/callback', shop_views.payment_callback, name='payment_callback'),
+    path('payment/success', shop_views.payment_return, {'outcome': 'success'}, name='payment_success'),
+    path('payment/failed', shop_views.payment_return, {'outcome': 'failed'}, name='payment_failed'),
     # Головна «парасолька» — Український центр харчових інновацій (UFIC).
     # Академія дистиляції — його підрозділ, тому живе під /academy/.
     path('', include('center.urls')),

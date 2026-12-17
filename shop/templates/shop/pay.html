@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static pricing %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/shop.css' %}">
+{% comment %}
+Перехід на WayForPay: поля підписано в `shop.wayforpay.purchase_fields`.
+Скрипт надсилає форму сам; без нього людина тисне кнопку.
+{% endcomment %}
+<section class="page-intro">
+    <div class="container">
+        <span class="tag tag-outline tag-lg">Замовлення №{{ order.pk }}</span>
+        <h1>Переходимо до оплати</h1>
+        <p>Зараз відкриється захищена сторінка WayForPay — там можна оплатити {{ order.total|uah }} ₴ карткою, Apple Pay чи Google Pay.</p>
+        <form method="post" action="{{ pay_url }}" accept-charset="utf-8" data-autosubmit>
+            {% for name, value in fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">
+            {% endfor %}
+            <div class="hero-actions">
+                <button type="submit" class="btn btn-primary">Перейти до оплати</button>
+                <a class="btn btn-outline" href="{% url 'shop:cart' %}?done=1">Повернутися</a>
+            </div>
+        </form>
+    </div>
+</section>
+<script src="{% static 'js/shop.js' %}"></script>
+{% endblock %}
+
+{% block course_fab %}{% endblock %}

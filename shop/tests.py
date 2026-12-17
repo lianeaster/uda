@@ -1,4 +1,5 @@
 import io
+import json
 import shutil
 import tempfile
 from unittest import mock
@@ -12,7 +13,7 @@ from PIL import Image
 from accounts.models import User
 from schedule.templatetags.pricing import uah
 
-from . import content, novaposhta
+from . import content, novaposhta, wayforpay
 from .models import Category, Order, OrderItem, Product
 
 MEDIA = tempfile.mkdtemp()
@@ -290,3 +291,112 @@ class ShopTests(TestCase):
         message = self.client.get(reverse('shop_manage:order_detail', args=[order.pk])).context['client_message']
         self.assertIn(f'Замовлення №{order.pk}', message)
         self.assertIn('До оплати: 300 грн', message)
+
+
+@override_settings(MEDIA_ROOT=MEDIA, WAYFORPAY_MERCHANT_ACCOUNT='test_merch', WAYFORPAY_SECRET_KEY='secret',
+                   WAYFORPAY_DOMAIN='ufic.com.ua')
+class WayForPayTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.socks = Product.objects.get(slug='shkarpetky-lyudy-svoi')
+
+    def order_by_card(self, quantity=2):
+        self.client.post(reverse('shop:product', args=[self.socks.slug]), {'quantity': quantity})
+        response = self.client.post(reverse('shop:checkout'), {
+            'name': 'Олена Петренко', 'phone': '067 111 22 33', 'delivery': 'pickup',
+            'consent': 'on', 'pay': 'card'})
+        return response, Order.objects.get()
+
+    def callback(self, order, status='Approved', amount=None, signature=None, reference=None):
+        data = {'merchantAccount': 'test_merch', 'orderReference': reference or order.payment_reference,
+                'amount': amount if amount is not None else order.total, 'currency': 'UAH',
+                'authCode': '541963', 'cardPan': '41****8217', 'transactionStatus': status,
+                'reasonCode': 1100}
+        data['merchantSignature'] = signature or wayforpay.sign(*(data[k] for k in (
+            'merchantAccount', 'orderReference', 'amount', 'currency', 'authCode', 'cardPan',
+            'transactionStatus', 'reasonCode')))
+        return self.client.post('/api/payment/callback', json.dumps(data), content_type='application/json')
+
+    def test_card_checkout_goes_to_a_signed_wayforpay_form(self):
+        response, order = self.order_by_card()
+        self.assertRedirects(response, reverse('shop:pay'), fetch_redirect_response=False)
+        page = self.client.get(reverse('shop:pay'))
+        order.refresh_from_db()
+        fields = dict(page.context['fields'])
+        self.assertContains(page, 'action="https://secure.wayforpay.com/pay"')
+        self.assertEqual(fields['orderReference'], order.payment_reference)
+        self.assertTrue(order.payment_reference.startswith(f'UDA-{order.pk}-'))
+        self.assertEqual((fields['amount'], fields['clientPhone'], fields['clientLastName']),
+                         (300, '380671112233', 'Петренко'))
+        self.assertEqual(fields['serviceUrl'], 'http://testserver/api/payment/callback')
+        self.assertEqual(fields['merchantSignature'], wayforpay.sign(
+            'test_merch', 'ufic.com.ua', order.payment_reference, fields['orderDate'], 300, 'UAH',
+            self.socks.name, 2, 150))
+
+    def test_approved_callback_marks_the_order_paid_and_answers_accept(self):
+        _, order = self.order_by_card()
+        self.client.get(reverse('shop:pay'))
+        order.refresh_from_db()
+        response = self.callback(order)
+        answer = response.json()
+        self.assertEqual((answer['orderReference'], answer['status']), (order.payment_reference, 'accept'))
+        self.assertEqual(answer['signature'], wayforpay.sign(order.payment_reference, 'accept', answer['time']))
+        order.refresh_from_db()
+        self.assertEqual((order.status, order.payment_status), (Order.Status.PAID, 'Approved'))
+        self.assertIsNotNone(order.paid_at)
+        # Пізніша відмова іншої спроби оплачене не скасовує.
+        self.callback(order, status='Declined', reference=f'UDA-{order.pk}-1')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.assertContains(self.client.get(reverse('shop:cart') + '?done=1'), 'Замовлення оплачене')
+        # Повернення коштів знімає «Оплачене».
+        self.callback(order, status='Refunded')
+        order.refresh_from_db()
+        self.assertEqual((order.status, order.paid_at), (Order.Status.CONFIRMED, None))
+
+    def test_total_agreed_by_the_manager_goes_as_one_line(self):
+        _, order = self.order_by_card()
+        Order.objects.filter(pk=order.pk).update(total=250)
+        fields = self.client.get(reverse('shop:pay')).context['fields']
+        self.assertEqual([v for k, v in fields if k in ('productName[]', 'productPrice[]', 'productCount[]')],
+                         [f'Замовлення №{order.pk}, мерч Академії', 250, 1])
+
+    def test_forged_or_short_callback_does_not_pay(self):
+        _, order = self.order_by_card()
+        self.client.get(reverse('shop:pay'))
+        order.refresh_from_db()
+        self.assertEqual(self.callback(order, signature='0' * 32).status_code, 400)
+        self.callback(order, amount='1.00')
+        order.refresh_from_db()
+        self.assertIsNone(order.paid_at)
+        self.assertEqual((order.status, order.payment_status), (Order.Status.NEW, 'AmountMismatch'))
+
+    def test_return_page_asks_wayforpay_when_callback_is_late(self):
+        _, order = self.order_by_card()
+        self.client.get(reverse('shop:pay'))
+        order.refresh_from_db()
+        approved = {'orderReference': order.payment_reference, 'transactionStatus': 'Approved',
+                    'amount': '300.00', 'currency': 'UAH'}
+        with mock.patch.object(wayforpay, 'check_status', return_value=approved):
+            response = self.client.post('/payment/success')
+            self.assertRedirects(response, '/payment/success', fetch_redirect_response=False)
+            response = self.client.get('/payment/success', follow=True)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.assertContains(response, 'Оплату отримано')
+
+    def test_declined_payment_offers_to_try_again(self):
+        _, order = self.order_by_card()
+        self.client.get(reverse('shop:pay'))
+        order.refresh_from_db()
+        self.callback(order, status='Declined')
+        response = self.client.get('/payment/failed', follow=True)
+        self.assertContains(response, 'Оплата не пройшла')
+        self.assertContains(response, reverse('shop:pay'))
+
+    @override_settings(WAYFORPAY_SECRET_KEY='')
+    def test_without_keys_there_is_no_card_payment(self):
+        response, order = self.order_by_card()
+        self.assertRedirects(response, reverse('shop:cart') + '?done=1', fetch_redirect_response=False)
+        self.assertNotContains(self.client.get(response.url), 'Оплатити карткою')
+        self.assertEqual(self.client.post('/api/payment/callback', '{}', content_type='application/json').status_code, 400)

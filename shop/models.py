@@ -101,9 +101,10 @@ class ProductPhoto(models.Model):
 
 
 class Order(models.Model):
-    """Замовлення з сайту. Онлайн-оплати немає: людина лишає телефон, менеджер
-    дзвонить і підтверджує, людина платить за IBAN на рахунок ФОП
-    (`shop.content`), і після оплати замовлення їде Новою поштою.
+    """Замовлення з сайту. Людина платить карткою через WayForPay одразу
+    (`shop.wayforpay`: тоді замовлення стає «Оплаченим» само) або лишає
+    телефон: менеджер дзвонить і підтверджує, людина платить за IBAN на
+    рахунок ФОП (`shop.content`). Після оплати замовлення їде Новою поштою.
 
     Рядки замовлення зберігають назву й ціну на момент замовлення — товар
     потім можуть перейменувати, переоцінити чи прибрати з каталогу.
@@ -137,6 +138,12 @@ class Order(models.Model):
     # Сума на момент замовлення; порожньо, якщо в замовленні є товар без ціни.
     total = models.PositiveIntegerField('Сума, грн', null=True, blank=True)
     status = models.CharField('Статус', max_length=20, choices=Status.choices, default=Status.NEW)
+    # Оплата карткою: останній номер платежу в WayForPay, його статус
+    # (Approved, Declined, Pending…) і коли гроші надійшли. Порожньо — карткою
+    # не платили.
+    payment_reference = models.CharField('Платіж WayForPay', max_length=60, blank=True)
+    payment_status = models.CharField('Статус платежу', max_length=30, blank=True)
+    paid_at = models.DateTimeField('Оплачено карткою', null=True, blank=True)
     manager_note = models.TextField('Нотатка менеджера', blank=True,
                                     help_text='Видно лише на платформі: як оплатили, номер ТТН тощо.')
     created_at = models.DateTimeField('Створено', auto_now_add=True)
@@ -153,6 +160,17 @@ class Order(models.Model):
     @property
     def is_open(self):
         return self.status in {self.Status.NEW, self.Status.CONFIRMED, self.Status.PAID}
+
+    @property
+    def payable_online(self):
+        """Чи можна заплатити карткою: є сума, ще не оплачено, не скасовано."""
+        return (bool(self.total) and not self.paid_at
+                and self.status in {self.Status.NEW, self.Status.CONFIRMED})
+
+    @property
+    def payment_pending(self):
+        from .wayforpay import PENDING
+        return not self.paid_at and self.payment_status in PENDING
 
     @property
     def item_count(self):

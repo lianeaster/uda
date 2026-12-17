@@ -58,6 +58,7 @@ document.querySelectorAll('[data-copy-from]').forEach(function (button) {
                 <dt>Місто</dt><dd>{{ order.np_city|default:"—" }}</dd>
                 <dt>Відділення</dt><dd>{{ order.np_warehouse|default:"—" }}{% if order.np_warehouse and not order.np_warehouse_ref %} <span class="muted">(вписано вручну — звірте)</span>{% endif %}</dd>
                 {% endif %}
+                <dt>Оплата карткою</dt><dd>{% if order.paid_at %}<strong>отримано {{ order.paid_at|date:"d.m.Y H:i" }}</strong>{% elif order.payment_status %}{{ order.payment_status }}{% else %}—{% endif %}{% if order.payment_reference %} <span class="muted">· платіж {{ order.payment_reference }}</span>{% endif %}</dd>
                 {% if order.comment %}<dt>Коментар</dt><dd>{{ order.comment|linebreaksbr }}</dd>{% endif %}
             </dl>
         </div>

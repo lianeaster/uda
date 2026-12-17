@@ -163,6 +163,25 @@ sudo -u uda /srv/uda/deploy/manage.sh check --deploy
 Має бути `System check identified no issues`. Якщо скаржиться на
 `DJANGO_SECRET_KEY` — ключ не заповнено.
 
+### Оплата мерча карткою (WayForPay)
+
+У `/etc/uda.env` — `WAYFORPAY_MERCHANT_ACCOUNT` і `WAYFORPAY_SECRET_KEY` з
+кабінету WayForPay (Налаштування мерчанта). Поки їх немає, кнопки «Оплатити
+карткою» на сайті немає, лишається оплата за IBAN. Адреси в кабінеті:
+
+| Поле в кабінеті | Значення |
+|---|---|
+| Service URL | `https://ufic.com.ua/api/payment/callback` |
+| approvedUrl | `https://ufic.com.ua/payment/success` |
+| declinedUrl, скасування | `https://ufic.com.ua/payment/failed` |
+| POST на returnUrl | вимкнено |
+
+Service URL сайт ще й передає в кожному платежі сам. Оплачене карткою
+замовлення стає «Оплаченим» без менеджера; подробиці — `shop/wayforpay.py`.
+Перевірка ззовні: `curl -s -o /dev/null -w '%{http_code}' -X POST
+https://ufic.com.ua/api/payment/callback` дає `400` (запит без підпису
+відхилено, отже адреса жива).
+
 ---
 
 ## 7. База: міграції і дані

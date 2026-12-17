@@ -170,6 +170,14 @@ NBU_RATES_ONLINE = sys.argv[1:2] != ['test']
 NOVA_POSHTA_API_KEY = os.environ.get('NOVA_POSHTA_API_KEY', '')
 NOVA_POSHTA_ONLINE = sys.argv[1:2] != ['test']
 
+# Оплата мерча карткою через WayForPay (`shop.wayforpay`). Обидва ключі — з
+# кабінету WayForPay (Налаштування мерчанта). Поки їх немає, на сайті лишається
+# лише оплата за IBAN. Домен — той, що зареєстровано в кабінеті.
+WAYFORPAY_MERCHANT_ACCOUNT = os.environ.get('WAYFORPAY_MERCHANT_ACCOUNT', '')
+WAYFORPAY_SECRET_KEY = os.environ.get('WAYFORPAY_SECRET_KEY', '')
+WAYFORPAY_DOMAIN = os.environ.get('WAYFORPAY_DOMAIN', 'ufic.com.ua')
+WAYFORPAY_ONLINE = sys.argv[1:2] != ['test']
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
