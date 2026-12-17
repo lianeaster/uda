@@ -32,7 +32,7 @@
         <div class="shop-pay-box shop-pay-card">
             <h2>Оплата карткою</h2>
             <p class="shop-pay-sum">До оплати: <strong>{{ order.total|uah }} ₴</strong> <span class="muted">+ доставка за тарифами Нової пошти при отриманні</span></p>
-            <a class="btn btn-primary" href="{% url 'shop:pay' %}">Оплатити карткою</a>
+            <a class="btn btn-wfp" href="{% url 'shop:pay' %}"><span>Оплатити через</span><img class="btn-wfp-logo" src="{% static 'img/shop/wayforpay.png' %}" alt="WayForPay" width="141" height="18"></a>
             <p class="muted">Visa, Mastercard, Apple Pay, Google Pay — на захищеній сторінці WayForPay.</p>
         </div>
         {% endif %}
@@ -171,7 +171,7 @@
                     </div>
                     {{ form.consent.errors }}
                     {% if online_payment and total %}
-                    <button type="submit" name="pay" value="card" class="btn btn-primary btn-block">Оплатити карткою · {{ total|uah }} ₴</button>
+                    <button type="submit" name="pay" value="card" class="btn btn-wfp btn-block"><span>Оплатити {{ total|uah }} ₴ через</span><img class="btn-wfp-logo" src="{% static 'img/shop/wayforpay.png' %}" alt="WayForPay" width="141" height="18"></button>
                     <button type="submit" class="btn btn-outline btn-block shop-checkout-alt">Замовити без оплати — оплачу за IBAN</button>
                     {% else %}
                     <button type="submit" class="btn btn-primary btn-block">Замовити</button>

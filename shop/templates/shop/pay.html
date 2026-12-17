@@ -16,7 +16,7 @@
             {% for name, value in fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">
             {% endfor %}
             <div class="hero-actions">
-                <button type="submit" class="btn btn-primary">Перейти до оплати</button>
+                <button type="submit" class="btn btn-wfp"><span>Перейти до оплати в</span><img class="btn-wfp-logo" src="{% static 'img/shop/wayforpay.png' %}" alt="WayForPay" width="141" height="18"></button>
                 <a class="btn btn-outline" href="{% url 'shop:cart' %}?done=1">Повернутися</a>
             </div>
         </form>

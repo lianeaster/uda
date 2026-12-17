@@ -374,3 +374,16 @@
 .shop-pay-card { margin-bottom: 16px; border-color: var(--copper); }
 .shop-pay-card .btn { margin: 4px 0 10px; }
 .shop-checkout-alt { margin-top: 10px; }
+
+/* Кнопка оплати з логотипом WayForPay: логотип темно-синій із бірюзою, тож
+   кнопка біла з темною рамкою — на мідній він би не читався. */
+.btn-wfp {
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  padding: 11px 24px;
+}
+.btn-wfp:hover { border-color: var(--copper); transform: translateY(-2px); box-shadow: var(--shadow); }
+.btn-wfp:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
+.btn-wfp-logo { display: block; height: 18px; width: auto; }

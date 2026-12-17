@@ -398,5 +398,5 @@ class WayForPayTests(TestCase):
     def test_without_keys_there_is_no_card_payment(self):
         response, order = self.order_by_card()
         self.assertRedirects(response, reverse('shop:cart') + '?done=1', fetch_redirect_response=False)
-        self.assertNotContains(self.client.get(response.url), 'Оплатити карткою')
+        self.assertNotContains(self.client.get(response.url), 'Оплатити через')
         self.assertEqual(self.client.post('/api/payment/callback', '{}', content_type='application/json').status_code, 400)
