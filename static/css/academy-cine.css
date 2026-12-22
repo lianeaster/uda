@@ -132,15 +132,9 @@
 .a-game h2 { margin: 0 0 20px; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.08; letter-spacing: -.02em; }
 .a-game h2 .a-foil-text { display: inline-block; }
 .a-game-note { margin: 0; font-size: var(--small); letter-spacing: .02em; color: var(--a-copper-hi); }
-/* «Як працює конструктор» на темній панелі: кроки стовпчиком, світлим. */
-.a-game .cc-about { margin-top: 32px; padding-top: 28px; border-top: 1px solid rgba(231, 185, 138, .22); }
-.a-game .cc-about-title { color: var(--a-copper-hi); }
-.a-game .cc-about-steps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.a-game .cc-about-steps li { color: rgba(250, 246, 239, .72); }
-.a-game .cc-about-steps li::before { border-color: rgba(231, 185, 138, .6); color: var(--a-copper-hi); }
-.a-game .cc-about-steps b { color: var(--cream); }
+/* Позначка «лише онлайн» на темній панелі. */
 .a-game .cc-online {
-  color: rgba(250, 246, 239, .9); background: rgba(231, 185, 138, .1); border-color: rgba(231, 185, 138, .32);
+  margin-top: 28px; color: rgba(250, 246, 239, .9); background: rgba(231, 185, 138, .1); border-color: rgba(231, 185, 138, .32);
 }
 .a-game .cc-online .ic { color: var(--a-copper-hi); }
 .a-game .cc-start { box-shadow: 0 40px 90px rgba(0, 0, 0, .45), 0 0 0 1px rgba(231, 185, 138, .22); }

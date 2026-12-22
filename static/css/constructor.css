@@ -91,28 +91,8 @@
   flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-pill);
   border: 1.5px solid var(--copper); color: var(--copper-dark); font-size: 18px; font-weight: 500;
 }
-/* Як працює конструктор (core/includes/constructor_about.html). На сторінці
-   конструктора — чотири кроки в ряд під заголовком, на головній — стовпчиком
-   на темній панелі (переозначено в academy-cine.css). */
-.cc-about { margin-top: 28px; }
-.cc-about-title {
-  margin: 0 0 16px; font-family: var(--font-body); font-size: 13px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase; color: var(--copper-dark);
-}
-.cc-about-steps {
-  list-style: none; margin: 0; padding: 0; counter-reset: about;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 28px;
-}
-.cc-about-steps li {
-  counter-increment: about; position: relative; padding-left: 38px;
-  font-size: 15px; line-height: 1.55; color: var(--ink-soft);
-}
-.cc-about-steps li::before {
-  content: counter(about); position: absolute; left: 0; top: -1px;
-  width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
-  border: 1.5px solid var(--copper); color: var(--copper-dark); font-size: 13px; font-weight: 600;
-}
-.cc-about-steps b { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 600; }
+/* Позначка «лише онлайн» під закликом (core/includes/constructor_about.html);
+   на темній панелі головної — переозначено в academy-cine.css. */
 .page-intro p.cc-online, .cc-online {
   display: flex; align-items: flex-start; gap: 10px; max-width: none; margin: 20px 0 0; padding: 12px 16px;
   font-size: 15px; line-height: 1.5; color: var(--ink);
@@ -490,7 +470,7 @@
   .cc-home h1 { margin-bottom: 24px; }
   .cc-home-play { order: 1; margin-bottom: 32px; }
   .cc-home.is-playing .cc-home-play { margin-bottom: 0; }
-  .cc-home-text > :is(.hero-lead, .hero-actions, .hero-stats, .cc-about) { order: 2; }
+  .cc-home-text > :is(.hero-lead, .hero-actions, .hero-stats, .cc-online) { order: 2; }
   .cc-home-photo, .cc-home-seal, .hero-drop { display: none; }
   .hero-ring { right: -30%; top: auto; bottom: -12%; --size: 110vw; }
   /* У картці спершу назва й заклик, кроки — під ними. */
