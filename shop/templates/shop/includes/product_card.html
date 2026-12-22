@@ -8,7 +8,7 @@
         <h3>{{ product.name }}</h3>
         <p class="card-body">{{ product.summary }}</p>
         <span class="shop-card-price">
-            {% if product.price %}{{ product.price|uah }} ₴{% else %}<span class="shop-card-ask">Ціну уточнить менеджер</span>{% endif %}
+            {% if product.price_from %}{% if product.has_price_range %}від {% endif %}{{ product.price_from|uah }} ₴{% else %}<span class="shop-card-ask">Ціну уточнить менеджер</span>{% endif %}
             {% if not product.in_stock %}<span class="shop-soldout">немає в наявності</span>{% endif %}
         </span>
     </div>

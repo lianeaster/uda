@@ -165,12 +165,12 @@ USE_TZ = True
 # мережу не ходимо: сторінки беруть курс із бази або показуються без євро.
 NBU_RATES_ONLINE = sys.argv[1:2] != ['test']
 
-# Нова пошта для замовлень мерча (`shop.novaposhta`): міста й відділення
+# Нова пошта для замовлень магазину (`shop.novaposhta`): міста й відділення
 # віддає і без ключа; ключ знадобиться для накладних. У тестах — без мережі.
 NOVA_POSHTA_API_KEY = os.environ.get('NOVA_POSHTA_API_KEY', '')
 NOVA_POSHTA_ONLINE = sys.argv[1:2] != ['test']
 
-# Оплата мерча карткою через WayForPay (`shop.wayforpay`). Обидва ключі — з
+# Оплата замовлень карткою через WayForPay (`shop.wayforpay`). Обидва ключі — з
 # кабінету WayForPay (Налаштування мерчанта). Поки їх немає, на сайті лишається
 # лише оплата за IBAN. Домен — той, що зареєстровано в кабінеті.
 WAYFORPAY_MERCHANT_ACCOUNT = os.environ.get('WAYFORPAY_MERCHANT_ACCOUNT', '')

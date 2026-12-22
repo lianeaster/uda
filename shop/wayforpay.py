@@ -1,4 +1,4 @@
-"""Оплата мерча карткою через WayForPay (https://wiki.wayforpay.com).
+"""Оплата замовлень магазину карткою через WayForPay (https://wiki.wayforpay.com).
 
 Як іде платіж:
 
@@ -76,13 +76,13 @@ def _phone(phone):
 def purchase_fields(order, reference, service_url):
     """Поля форми на secure.wayforpay.com/pay — у тому порядку, як їх підписують."""
     items = list(order.items.all())
-    names = [f'{item.name}, розмір {item.size}' if item.size else item.name for item in items]
+    names = [f'{item.name}, {item.size}' if item.size else item.name for item in items]
     counts = [item.quantity for item in items]
     prices = [item.price for item in items]
     if sum(item.subtotal or 0 for item in items) != order.total or None in prices:
         # Суму погодив менеджер (товар без ціни, знижка): рядки з нею не зійдуться,
         # тож WayForPay бачить одну позицію на всю суму.
-        names, counts, prices = [f'Замовлення №{order.pk}, мерч Академії'], [1], [order.total]
+        names, counts, prices = [f'Замовлення №{order.pk}, магазин Академії'], [1], [order.total]
     order_date = int(order.created_at.timestamp())
     account, domain = settings.WAYFORPAY_MERCHANT_ACCOUNT, settings.WAYFORPAY_DOMAIN
     first, _, last = order.name.strip().partition(' ')

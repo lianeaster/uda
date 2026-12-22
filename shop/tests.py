@@ -30,7 +30,9 @@ class ShopTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.socks = Product.objects.get(slug='shkarpetky-lyudy-svoi')
-        cls.clothes = Category.objects.create(name='Одяг', slug='odyag')
+        cls.merch = Category.objects.get(slug='merch')
+        cls.yeast = Category.objects.get(slug='drizhdzhi')
+        cls.clothes = Category.objects.create(name='Одяг', slug='odyag', parent=cls.merch)
         cls.shirt = Product.objects.create(
             name='Футболка', slug='futbolka', summary='Бавовна', price=650, category=cls.clothes,
             sizes='S, M, L', image=photo(), is_published=True)
@@ -78,10 +80,63 @@ class ShopTests(TestCase):
         self.assertEqual(self.catalog(sort='dear'), ['futbolka', self.socks.slug, 'kepka'])
 
     def test_empty_categories_are_not_offered(self):
-        Category.objects.create(name='Посуд', slug='posud')
-        page = self.client.get(reverse('shop:catalog')).content.decode()
+        Category.objects.create(name='Посуд', slug='posud', parent=self.merch)
+        page = self.client.get(reverse('shop:catalog'), {'category': 'merch'}).content.decode()
         self.assertIn('?category=odyag', page)
         self.assertNotIn('?category=posud', page)
+
+    def test_departments_hold_their_categories(self):
+        self.assertEqual(self.socks.category.parent, self.merch)
+        self.assertEqual(set(self.catalog(category='merch')), {self.socks.slug, 'futbolka'})
+        response = self.client.get(reverse('shop:catalog'))
+        self.assertEqual([(d['name'], d['count']) for d in response.context['departments']],
+                         [('Обладнання', 0), ('Дріжджі', 0), ('Мерч', 2)])
+        self.assertNotContains(response, 'Підберемо під запит')
+
+    def test_empty_department_asks_to_call(self):
+        response = self.client.get(reverse('shop:catalog'), {'category': 'obladnannya'})
+        self.assertContains(response, 'Підберемо під запит')
+        self.assertContains(response, 'tel:')
+
+    def yeast_product(self, **fields):
+        return Product.objects.create(**{
+            'name': 'Дріжджі для віскі', 'slug': 'yeast', 'summary': '-', 'price': 90, 'category': self.yeast,
+            'option_name': 'Фасування', 'sizes': '0,5 кг = 480, 10 кг = 7 200', 'specs': 'Температура: 28–32 °C',
+            'image': photo(), 'is_published': True, **fields})
+
+    def test_options_have_their_own_prices(self):
+        yeast = self.yeast_product()
+        self.assertEqual(yeast.options, [('0,5 кг', 480), ('10 кг', 7200)])
+        page = self.client.get(yeast.get_absolute_url())
+        self.assertContains(page, 'Фасування')
+        self.assertContains(page, 'від 480 ₴')
+        self.assertContains(page, '<dt>Температура</dt><dd>28–32 °C</dd>', html=True)
+        self.add(yeast, size='10 кг', quantity=2)
+        self.checkout()
+        order = Order.objects.get()
+        self.assertEqual((order.total, order.items.get().price), (14400, 7200))
+
+    def test_removed_option_drops_out_of_the_cart(self):
+        yeast = self.yeast_product()
+        self.add(yeast, size='10 кг')
+        Product.objects.filter(pk=yeast.pk).update(sizes='0,5 кг = 480')
+        self.assertContains(self.client.get(reverse('shop:cart')), 'У кошику поки порожньо')
+
+    def test_payment_purpose_names_what_was_bought(self):
+        self.add(self.yeast_product(), size='0,5 кг')
+        self.add(self.socks)
+        self.checkout()
+        order = Order.objects.get()
+        self.assertEqual(content.purpose(order),
+                         f'Оплата за дріжджі, сувенірну продукцію згідно із замовленням №{order.pk}, Олена')
+
+    def test_bulky_goods_go_with_agreed_delivery(self):
+        self.add(self.socks)
+        response = self.checkout(delivery='agreed')
+        order = Order.objects.get()
+        self.assertEqual((order.delivery, order.np_city), ('agreed', ''))
+        self.assertContains(self.client.get(response.url), 'доставку погодимо окремо')
+        self.assertNotIn('Новою поштою', content.client_message(order))
 
     @override_settings(NOVA_POSHTA_ONLINE=True)
     def test_nova_poshta_suggestions_are_cached(self):
@@ -112,7 +167,7 @@ class ShopTests(TestCase):
 
     def test_size_is_required_only_where_there_are_sizes(self):
         response = self.add(self.shirt)
-        self.assertContains(response, 'Оберіть розмір.')
+        self.assertContains(response, 'Оберіть варіант.')
         self.assertRedirects(self.add(self.shirt, size='M'), reverse('shop:cart'))
         self.assertRedirects(self.add(self.socks), reverse('shop:cart'))
         self.assertEqual(self.client.session['shop_cart'], {f'{self.shirt.pk}|M': 1, f'{self.socks.pk}|': 1})
@@ -209,20 +264,39 @@ class ShopTests(TestCase):
         Order.objects.create(name='Олена', phone='1')
         self.client.force_login(self.manager)
         page = self.client.get(reverse('dashboard:home')).content.decode()
-        self.assertIn('Магазин мерча', page)
+        self.assertIn('title">Магазин<', page)
         self.client.force_login(self.teacher)
-        self.assertNotIn('Магазин мерча', self.client.get(reverse('dashboard:home')).content.decode())
+        self.assertNotIn('title">Магазин<', self.client.get(reverse('dashboard:home')).content.decode())
 
     def test_manager_adds_a_product_with_photos(self):
         self.client.force_login(self.manager)
         response = self.client.post(reverse('shop_manage:product_add'), {
             'name': 'Кепка', 'slug': 'kepka', 'summary': 'Від сонця біля куба',
-            'price': '450', 'image': photo(), 'in_stock': 'on', 'is_published': 'on', 'position': 0})
+            'price': '450', 'option_name': 'Розмір', 'image': photo(), 'in_stock': 'on', 'is_published': 'on', 'position': 0})
         cap = Product.objects.get(slug='kepka')
         self.assertRedirects(response, reverse('shop_manage:product_edit', args=[cap.pk]))
         self.client.post(reverse('shop_manage:photo_add', args=[cap.pk]), {'image': photo('side.jpg')})
         self.assertEqual(len(cap.gallery), 2)
         self.assertContains(self.client.get(cap.get_absolute_url()), 'data-gallery-thumb', count=2)
+
+    def test_product_form_checks_option_prices(self):
+        self.client.force_login(self.manager)
+        data = {'name': 'Куб', 'slug': 'kub', 'summary': 'Мідь', 'category': self.yeast.pk, 'price': '1',
+                'option_name': "Об'єм", 'in_stock': 'on', 'position': 0}
+        for sizes in ('30 л = дорого', '30 л = 900,50 л = 1200', '30 л, 30 л'):
+            response = self.client.post(reverse('shop_manage:product_add'), {**data, 'sizes': sizes, 'image': photo()})
+            self.assertIn('sizes', response.context['form'].errors, sizes)
+        self.client.post(reverse('shop_manage:product_add'),
+                         {**data, 'sizes': '50 л = 60000, 30 л = 42000', 'image': photo()})
+        self.assertEqual(Product.objects.get(slug='kub').price, 42000)
+
+    def test_department_with_categories_is_not_deleted_or_nested(self):
+        self.client.force_login(self.manager)
+        self.client.post(reverse('shop_manage:category_delete', args=[self.merch.pk]))
+        self.assertTrue(Category.objects.filter(pk=self.merch.pk).exists())
+        response = self.client.post(reverse('shop_manage:category_edit', args=[self.merch.pk]), {
+            'name': 'Мерч', 'slug': 'merch', 'position': 2, 'icon': 'ic-bag', 'parent': self.yeast.pk})
+        self.assertIn('parent', response.context['form'].errors)
 
     def test_manager_moves_an_order_along(self):
         order = Order.objects.create(name='Олена', phone='1')
@@ -267,7 +341,8 @@ class ShopTests(TestCase):
 
     def test_deleting_a_category_keeps_its_products(self):
         self.client.force_login(self.manager)
-        self.client.post(reverse('shop_manage:category_list'), {'name': 'Посуд', 'slug': 'posud', 'position': 1})
+        self.client.post(reverse('shop_manage:category_list'), 
+                         {'name': 'Посуд', 'slug': 'posud', 'position': 1, 'icon': 'ic-bag', 'parent': self.merch.pk})
         self.assertTrue(Category.objects.filter(slug='posud').exists())
         self.client.post(reverse('shop_manage:category_delete', args=[self.clothes.pk]))
         self.shirt.refresh_from_db()
@@ -359,7 +434,7 @@ class WayForPayTests(TestCase):
         Order.objects.filter(pk=order.pk).update(total=250)
         fields = self.client.get(reverse('shop:pay')).context['fields']
         self.assertEqual([v for k, v in fields if k in ('productName[]', 'productPrice[]', 'productCount[]')],
-                         [f'Замовлення №{order.pk}, мерч Академії', 250, 1])
+                         [f'Замовлення №{order.pk}, магазин Академії', 250, 1])
 
     def test_forged_or_short_callback_does_not_pay(self):
         _, order = self.order_by_card()

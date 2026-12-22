@@ -1,4 +1,4 @@
-"""Магазин мерча на сайті Академії дистиляції: каталог, картка товару, кошик.
+"""Магазин на сайті Академії дистиляції — обладнання, дріжджі, мерч: каталог, картка товару, кошик.
 
 Замовлення лягає на платформу (`/shop/`). Далі два шляхи: оплатити карткою
 одразу через WayForPay (`shop.wayforpay`, коли ключі задано) — замовлення
@@ -15,7 +15,7 @@ from urllib.parse import quote
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Case, Count, Q, When
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import HttpResponseBadRequest, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
@@ -51,7 +51,7 @@ STEPS = [
     {'icon': 'ic-checklist', 'title': 'Оформіть замовлення',
      'text': 'Кошик, ім\'я, телефон і відділення Нової пошти — без реєстрації й без оплати на сайті.'},
     {'icon': 'ic-phone', 'title': 'Менеджер зателефонує',
-     'text': 'У робочий час підтвердимо наявність, розмір і суму замовлення.'},
+     'text': 'У робочий час підтвердимо наявність і суму замовлення.'},
     {'icon': 'ic-ledger', 'title': 'Оплата за IBAN',
      'text': 'Переказ на рахунок ФОП з будь-якого банку; у призначенні — номер замовлення.'},
     {'icon': 'ic-bag', 'title': 'Отримайте',
@@ -80,10 +80,10 @@ def mail_order_link(lines):
     address = CONTACTS['emails']['distillation']['address']
     body = ['Добрий день! Хочу замовити:', '']
     for line in lines:
-        size = f', розмір {line.size}' if line.size else ''
+        size = f', {line.size}' if line.size else ''
         body.append(f'— {line.product.name}{size} × {line.quantity}')
     body += ['', "Ім'я:", 'Телефон:', 'Місто й відділення Нової пошти:']
-    return f'mailto:{address}?subject={quote("Замовлення мерчу")}&body={quote(chr(10).join(body))}'
+    return f'mailto:{address}?subject={quote("Замовлення з магазину")}&body={quote(chr(10).join(body))}'
 
 
 def _with(params, **changes):
@@ -97,11 +97,13 @@ def _with(params, **changes):
 
 
 class CatalogView(View):
-    """Каталог: категорії — посиланнями, решта фільтрів і сортування — формою.
+    """Каталог: розділи — плитками, категорії обраного розділу — посиланнями,
+    решта фільтрів і сортування — формою.
 
     Усе в адресі (`?category=…&sort=cheap&stock=1`), тож відфільтрованим
-    каталогом можна поділитися. Показуються лише категорії, у яких є
-    опубліковані товари: порожній фільтр нічого б не знайшов.
+    каталогом можна поділитися; `category` — і розділ, і категорія в ньому.
+    Розділи видно завжди (у порожньому — «запитайте менеджера»), категорії —
+    лише з опублікованими товарами: порожній фільтр нічого б не знайшов.
     """
 
     template_name = 'shop/catalog.html'
@@ -110,23 +112,42 @@ class CatalogView(View):
         form = CatalogFilterForm(request.GET)
         published = Product.objects.published()
         products = form.apply(published.select_related('category'))
-        current = form.cleaned_data.get('category') or ''
         params = request.GET.copy()
-        categories = Category.objects.annotate(
-            published=Count('products', filter=Q(products__is_published=True))).filter(published__gt=0)
+        slug = form.cleaned_data.get('category') or ''
+        category = Category.objects.select_related('parent').filter(slug=slug).first()
+        department = category.department if category else None
+
+        # Скільки товарів у кожній категорії; у розділу — свої плюс його категорій.
+        rows = list(Category.objects.annotate(
+            own=Count('products', filter=Q(products__is_published=True))))
+        counts = {c.pk: c.own + sum(k.own for k in rows if k.parent_id == c.pk) for c in rows}
+        inside = [c for c in rows if department and c.parent_id == department.pk and counts[c.pk]]
+        if slug:
+            total = counts.get(category.pk, 0) if category else 0
+        else:
+            total = published.count()
+        title = f'{category.name} — {SHOP_TITLE}' if category else SHOP_TITLE
         return render(request, self.template_name, {
-            'page_title': f'{SHOP_TITLE} — Українська Академія Дистиляції',
-            'page_description': 'Магазин Української Академії Дистиляції — мерч для своїх: '
-                                'замовлення через сайт, телефоном або листом.',
+            'page_title': f'{title} — Українська Академія Дистиляції',
+            'page_description': (department and department.text)
+                                or 'Обладнання для дистиляції, дріжджі та мерч Української Академії Дистиляції.',
             'products': products,
-            'total': published.count(),
+            'total': total,
             'form': form,
+            'category': category,
+            'department': department,
+            'reset_url': _with(QueryDict(), category=slug),
+            'departments': [
+                {'name': c.name, 'text': c.text, 'icon': c.icon, 'count': counts[c.pk],
+                 'url': _with(QueryDict(), category=c.slug), 'active': c == department}
+                for c in rows if c.parent_id is None],
             'categories': [
-                {'name': 'Усі', 'url': _with(params, category=None), 'active': not current,
-                 'count': published.count()},
+                {'name': 'Усі', 'url': _with(params, category=department.slug),
+                 'active': category == department, 'count': counts[department.pk]},
                 *({'name': c.name, 'url': _with(params, category=c.slug),
-                   'active': c.slug == current, 'count': c.published} for c in categories),
-            ],
+                   'active': c == category, 'count': counts[c.pk]} for c in inside),
+            ] if inside else [],
+            'mail_link': mail_order_link([]),
             **payment_context(),
         })
 
@@ -135,12 +156,15 @@ class ProductView(View):
     template_name = 'shop/product.html'
 
     def _product(self, slug):
-        return get_object_or_404(Product.objects.published().prefetch_related('photos'), slug=slug)
+        return get_object_or_404(Product.objects.published().select_related('category__parent').prefetch_related('photos'), slug=slug)
 
     def _render(self, request, product, form):
-        # Спершу з тієї ж категорії, далі — решта мерчу.
+        # З того самого розділу, спершу з тієї ж категорії: до дріжджів — дріжджі, а не шкарпетки.
         others = (Product.objects.published().exclude(pk=product.pk).select_related('category')
-                  .order_by(Case(When(category=product.category_id, then=0), default=1), 'position'))[:4]
+                  .order_by(Case(When(category=product.category_id, then=0), default=1), 'position'))
+        if product.category:
+            department = product.category.department
+            others = others.filter(Q(category=department) | Q(category__parent=department))
         return render(request, self.template_name, {
             'page_title': f'{product.name} — {SHOP_TITLE}',
             'page_description': product.summary,
@@ -148,7 +172,9 @@ class ProductView(View):
             'page_image': product.image.url,
             'product': product,
             'form': form,
-            'others': others,
+            'others': others[:4],
+            'options': [{'tag': radio.tag(), 'label': label, 'price': price} for radio, (label, price)
+                        in zip(form['size'] if 'size' in form.fields else [], product.options)],
             'mail_link': mail_order_link([]),
             **payment_context(),
         })
@@ -194,7 +220,8 @@ class CartView(View):
                 payment = {'payee': content.PAYEE if content.has_payee() else None,
                            'purpose': content.purpose(order),
                            'pay_within': content.PAY_WITHIN_DAYS,
-                           'ship_within': content.SHIP_WITHIN_DAYS}
+                           'delivery_cost': content.delivery_cost(order),
+                           'shipping_note': content.shipping_note(order)}
         return self._render(request, OrderForm(), order=order, **payment)
 
     def post(self, request):

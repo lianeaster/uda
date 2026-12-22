@@ -10,7 +10,8 @@ class ProductPhotoInline(admin.TabularInline):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'slug', 'position')
+    list_display = ('name', 'parent', 'slug', 'position')
+    list_filter = ('parent',)
     prepopulated_fields = {'slug': ('name',)}
 
 

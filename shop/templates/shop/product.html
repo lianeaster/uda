@@ -6,7 +6,7 @@
 
 <section class="page-intro shop-product-intro">
     <div class="container">
-        <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'shop:catalog' %}">Магазин</a> <span aria-hidden="true">›</span> {% if product.category %}<a href="{% url 'shop:catalog' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> <span aria-hidden="true">›</span> {% endif %}{{ product.name }}</nav>
+        <nav class="crumbs" aria-label="Ви тут"><a href="{% url 'shop:catalog' %}">Магазин</a> <span aria-hidden="true">›</span> {% with category=product.category %}{% if category %}{% if category.parent %}<a href="{% url 'shop:catalog' %}?category={{ category.parent.slug }}">{{ category.parent.name }}</a> <span aria-hidden="true">›</span> {% endif %}<a href="{% url 'shop:catalog' %}?category={{ category.slug }}">{{ category.name }}</a> <span aria-hidden="true">›</span> {% endif %}{% endwith %}{{ product.name }}</nav>
         <div class="shop-product">
             {% with gallery=product.gallery %}
             <div class="shop-gallery" data-gallery>
@@ -26,8 +26,9 @@
             <div class="shop-buy">
                 {% if product.category %}<a class="tag tag-outline tag-lg" href="{% url 'shop:catalog' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>{% endif %}
                 <h1>{{ product.name }}</h1>
-                <p class="shop-price">
-                    {% if product.price %}{{ product.price|uah }} ₴{% else %}<span class="shop-price-ask">Ціну уточнить менеджер</span>{% endif %}
+                {# Варіанти з різними цінами: «від …», а щойно обрали — ціна обраного (static/js/shop.js). #}
+                <p class="shop-price" data-price aria-live="polite">
+                    {% if product.price_from %}{% if product.has_price_range %}від {% endif %}{{ product.price_from|uah }} ₴{% else %}<span class="shop-price-ask">Ціну уточнить менеджер</span>{% endif %}
                 </p>
                 <p class="shop-lead">{{ product.summary }}</p>
 
@@ -37,10 +38,10 @@
                     {{ form.non_field_errors }}
                     {% if form.size %}
                     <fieldset class="shop-sizes">
-                        <legend>Розмір</legend>
+                        <legend>{{ product.option_name }}</legend>
                         <div class="shop-size-list">
-                            {% for choice in form.size %}
-                            <label class="shop-size">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+                            {% for option in options %}
+                            <label class="shop-size"{% if product.has_price_range %} data-option-price="{% if option.price %}{{ option.price|uah }} ₴{% else %}Ціну уточнить менеджер{% endif %}"{% endif %}>{{ option.tag }}<span>{{ option.label }}{% if product.has_price_range and option.price %} <small>{{ option.price|uah }} ₴</small>{% endif %}</span></label>
                             {% endfor %}
                         </div>
                         {{ form.size.errors }}
@@ -72,13 +73,25 @@
     </div>
 </section>
 
-{% if product.paragraphs %}
+{% if product.paragraphs or product.spec_list %}
 <section class="page-section">
-    <div class="container">
+    <div class="container shop-details">
+        {% if product.paragraphs %}
         <div class="shop-about" data-reveal>
             <h2>Про товар</h2>
             {% for paragraph in product.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
         </div>
+        {% endif %}
+        {% if product.spec_list %}
+        <div class="shop-specs" data-reveal>
+            <h2>Характеристики</h2>
+            <dl>
+                {% for name, value in product.spec_list %}
+                {% if name %}<div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>{% else %}<div><dd>{{ value }}</dd></div>{% endif %}
+                {% endfor %}
+            </dl>
+        </div>
+        {% endif %}
     </div>
 </section>
 {% endif %}
@@ -86,7 +99,7 @@
 {% if others %}
 <section class="section-surface">
     <div class="container">
-        <h2 data-reveal>Ще з магазину</h2>
+        <h2 data-reveal>{% if product.category %}Ще з розділу «{{ product.category.department.name }}»{% else %}Ще з магазину{% endif %}</h2>
         <div class="grid-cards cols-280 shop-grid">
             {% for product in others %}{% include "shop/includes/product_card.html" %}{% endfor %}
         </div>

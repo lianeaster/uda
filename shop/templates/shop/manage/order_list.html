@@ -1,36 +1,11 @@
 {% extends "platform_base.html" %}
 {% load pricing %}
-{% block title %}Замовлення мерчу<script>
-(function () {
-    var all = document.querySelector('[data-bulk-all]');
-    var button = document.querySelector('[data-bulk-button]');
-    var count = document.querySelector('[data-bulk-count]');
-    function items() { return Array.prototype.slice.call(document.querySelectorAll('[data-bulk-item]')); }
-    function refresh() {
-        var checked = items().filter(function (box) { return box.checked; }).length;
-        button.disabled = !checked;
-        count.textContent = checked ? 'Позначено: ' + checked : '';
-        all.checked = checked > 0 && checked === items().length;
-        all.indeterminate = checked > 0 && checked < items().length;
-    }
-    all.addEventListener('change', function () {
-        items().forEach(function (box) {
-            // Позначаємо лише видимі рядки: фільтр таблиці міг сховати решту.
-            if (box.closest('tr').offsetParent !== null) box.checked = all.checked;
-        });
-        refresh();
-    });
-    document.addEventListener('change', function (event) {
-        if (event.target.matches('[data-bulk-item]')) refresh();
-    });
-})();
-</script>
-{% endblock %}
+{% block title %}Замовлення магазину{% endblock %}
 {% block content %}
 <div class="container">
     <div class="page-header page-header-row">
         <div>
-            <h1>Замовлення мерчу</h1>
+            <h1>Замовлення магазину</h1>
             <p class="muted">З магазину на сайті Академії дистиляції. Нових: {{ new_count }}.</p>
         </div>
         <div class="page-header-actions">

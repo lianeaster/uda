@@ -1,18 +1,6 @@
 {% extends "platform_base.html" %}
 {% load pricing %}
-{% block title %}Замовлення №{{ order.pk }}<script>
-// Скопіювати текст для клієнта одним кліком.
-document.querySelectorAll('[data-copy-from]').forEach(function (button) {
-    button.addEventListener('click', function () {
-        var text = document.querySelector('[data-copy-source]').value;
-        navigator.clipboard.writeText(text).then(function () {
-            button.textContent = 'Скопійовано';
-            setTimeout(function () { button.textContent = 'Скопіювати'; }, 1500);
-        });
-    });
-});
-</script>
-{% endblock %}
+{% block title %}Замовлення №{{ order.pk }}{% endblock %}
 {% block content %}
 <div class="container">
     <div class="page-header page-header-row">
@@ -30,7 +18,7 @@ document.querySelectorAll('[data-copy-from]').forEach(function (button) {
             <h2 class="section-title">Що замовили</h2>
             <div class="table-card">
             <table>
-                <thead><tr><th>Товар</th><th>Розмір</th><th>Кількість</th><th>Ціна, ₴</th><th>Сума, ₴</th></tr></thead>
+                <thead><tr><th>Товар</th><th>Варіант</th><th>Кількість</th><th>Ціна, ₴</th><th>Сума, ₴</th></tr></thead>
                 <tbody>
                 {% for item in order.items.all %}
                     <tr>
@@ -85,4 +73,16 @@ document.querySelectorAll('[data-copy-from]').forEach(function (button) {
         </div>
     </div>
 </div>
+<script>
+// Скопіювати текст для клієнта одним кліком.
+document.querySelectorAll('[data-copy-from]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var text = document.querySelector('[data-copy-source]').value;
+        navigator.clipboard.writeText(text).then(function () {
+            button.textContent = 'Скопійовано';
+            setTimeout(function () { button.textContent = 'Скопіювати'; }, 1500);
+        });
+    });
+});
+</script>
 {% endblock %}

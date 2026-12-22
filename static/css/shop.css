@@ -1,13 +1,15 @@
-/* Магазин мерча Академії дистиляції: каталог, картка товару, кошик.
+/* Магазин Академії дистиляції: каталог, картка товару, кошик.
    Картки й форма — компоненти сайту Академії (`style.css`), тут лише те,
    чого в них немає: ціна, розміри, кількість, рядки кошика. */
 
 /* — каталог — */
-/* Картки мерча менші за картки курсів: по чотири в ряд, auto-fill — щоб
+/* Картки товарів менші за картки курсів: по чотири в ряд, auto-fill — щоб
    один-два товари не розтягувались на всю ширину. */
 .shop-grid { margin-top: 0; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-/* Мерч фотографують на білому — підкладка картки під фото того ж тону. */
+/* Товари фотографують на білому — підкладка під фото того ж тону. Куб високий,
+   мішок дріжджів теж: фото вписуємо цілим, а не ріжемо під рамку. */
 .shop-card-media { background: #fff; }
+.shop-card-media img { object-fit: contain; }
 .shop-card .course-content { padding: 14px 18px 18px; gap: 6px; }
 .shop-card .course-content h3 { font-size: 19px; line-height: 1.3; margin: 2px 0 0; }
 .shop-card .card-body {
@@ -51,6 +53,36 @@
 .shop-step h3 { margin: 4px 0 6px; font-size: var(--h4); }
 .shop-step h3::before { content: counter(step) ". "; color: var(--copper); }
 .shop-step p { margin: 0; color: var(--ink-soft); line-height: 1.6; }
+
+/* — розділи магазину: обладнання, дріжджі, мерч — */
+.shop-deps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
+.shop-dep {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--cream);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+}
+.shop-dep:hover { border-color: var(--copper); background: var(--accent-50); }
+.shop-dep:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+.shop-dep-icon { flex: none; font-size: 40px; line-height: 0; color: var(--copper-dark); }
+.shop-dep-body { display: grid; gap: 3px; min-width: 0; }
+.shop-dep strong { font-family: var(--font-head); font-size: var(--h4); font-weight: 500; line-height: 1.2; }
+.shop-dep-text { font-size: var(--small); line-height: 1.45; color: var(--ink-soft); }
+.shop-dep-count { font-size: var(--tiny); color: var(--ink-muted); font-variant-numeric: lining-nums; }
+.shop-dep.is-active { background: var(--accent-900); border-color: var(--accent-900); color: var(--cream); }
+.shop-dep.is-active .shop-dep-icon, .shop-dep.is-active .shop-dep-count { color: var(--accent-300); }
+.shop-dep.is-active .shop-dep-text { color: var(--accent-200); }
+
+/* Порожній розділ: не «скоро», а телефон і пошта. */
+.shop-ask { grid-column: 1 / -1; max-width: 46em; }
+.shop-ask h2 { margin: 0 0 10px; font-size: var(--h3); }
+.shop-ask p { margin: 0 0 20px; line-height: 1.65; color: var(--ink-soft); }
 
 /* — категорії, фільтри, сортування — */
 .shop-catalog { padding-top: 24px; }
@@ -107,7 +139,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
+  object-fit: contain;
   background: #fff;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
@@ -161,6 +193,7 @@
   transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
 }
 .shop-size span { min-width: 64px; text-align: center; font-variant-numeric: lining-nums; }
+.shop-size small { margin-left: 6px; font-size: var(--tiny); opacity: .75; }
 .shop-size:hover span, .shop-chip:hover span { border-color: var(--copper); }
 .shop-size input:checked + span, .shop-chip input:checked + span {
   background: var(--accent-900);
@@ -213,6 +246,15 @@
 .shop-about { max-width: 46em; }
 .shop-about p { font-size: 17px; line-height: 1.7; color: var(--ink-soft); }
 
+/* Опис і характеристики поруч; лишилось одне — стоїть саме. */
+.shop-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px 64px; align-items: start; }
+.shop-specs { max-width: 46em; }
+.shop-specs dl { margin: 0; }
+.shop-specs dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px 20px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.shop-specs dt { color: var(--ink-muted); }
+.shop-specs dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.shop-specs dd:only-child { grid-column: 1 / -1; }
+
 /* — кошик — */
 .shop-cart-section { padding-top: 16px; }
 .shop-cart {
@@ -236,7 +278,7 @@
   display: block;
   width: 88px;
   height: 88px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: var(--radius-sm);
   background: #fff;
   border: 1px solid var(--border);
@@ -354,6 +396,9 @@
   .shop-filter-sort { margin-left: 0 !important; }
 }
 @media (max-width: 560px) {
+  .shop-deps { gap: 10px; margin-top: 20px; }
+  .shop-dep { padding: 14px 16px; gap: 14px; }
+  .shop-dep-icon { font-size: 32px; }
   .shop-pay-box { padding: 22px 20px; }
   .shop-pay-facts { grid-template-columns: 1fr; gap: 2px; }
   .shop-pay-facts dd { margin-bottom: 10px; }

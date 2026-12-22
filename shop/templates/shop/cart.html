@@ -10,7 +10,7 @@
         <span class="tag tag-outline tag-lg">Замовлення №{{ order.pk }}</span>
         {% if order.paid_at %}
         <h1>Дякуємо! Замовлення оплачене</h1>
-        <p>Оплату карткою отримали{% if order.total %} — {{ order.total|uah }} ₴{% endif %}. {% if order.delivery == 'pickup' %}Менеджер зателефонує, коли замовлення буде готове до самовивозу.{% else %}Відправимо Новою поштою протягом {{ ship_within }} робочих днів і надішлемо номер накладної.{% endif %}</p>
+        <p>Оплату карткою отримали{% if order.total %} — {{ order.total|uah }} ₴{% endif %}. {{ shipping_note }}</p>
         {% else %}
         <h1>Дякуємо! Замовлення прийнято</h1>
         {% if order.payment_pending %}
@@ -31,14 +31,14 @@
         {% if online_payment and order.payable_online %}
         <div class="shop-pay-box shop-pay-card">
             <h2>Оплата карткою</h2>
-            <p class="shop-pay-sum">До оплати: <strong>{{ order.total|uah }} ₴</strong> <span class="muted">+ доставка за тарифами Нової пошти при отриманні</span></p>
+            <p class="shop-pay-sum">До оплати: <strong>{{ order.total|uah }} ₴</strong> {% if delivery_cost %}<span class="muted">· {{ delivery_cost }}</span>{% endif %}</p>
             <a class="btn btn-wfp" href="{% url 'shop:pay' %}"><span>Оплатити через</span><img class="btn-wfp-logo" src="{% static 'img/shop/wayforpay.png' %}" alt="WayForPay" width="141" height="18"></a>
             <p class="muted">Visa, Mastercard, Apple Pay, Google Pay — на захищеній сторінці WayForPay.</p>
         </div>
         {% endif %}
         <div class="shop-pay-box">
             <h2>{% if online_payment and order.payable_online %}Або переказом за IBAN{% else %}Як оплатити{% endif %}</h2>
-            {% if order.total is not None %}<p class="shop-pay-sum">До оплати: <strong>{{ order.total|uah }} ₴</strong> <span class="muted">+ доставка за тарифами Нової пошти при отриманні</span></p>{% endif %}
+            {% if order.total is not None %}<p class="shop-pay-sum">До оплати: <strong>{{ order.total|uah }} ₴</strong> {% if delivery_cost %}<span class="muted">· {{ delivery_cost }}</span>{% endif %}</p>{% endif %}
             {% if payee %}
             <dl class="shop-pay-facts">
                 <dt>Отримувач</dt><dd>{{ payee.name }}</dd>
@@ -85,7 +85,7 @@
                             <a class="shop-line-photo" href="{{ line.product.get_absolute_url }}"><img src="{{ line.product.image.url }}" alt=""></a>
                             <div class="shop-line-name">
                                 <a href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
-                                {% if line.size %}<span class="muted">Розмір {{ line.size }}</span>{% endif %}
+                                {% if line.size %}<span class="muted">{{ line.product.option_name }}: {{ line.size }}</span>{% endif %}
                                 <span class="muted">{% if line.price %}{{ line.price|uah }} ₴ за шт.{% else %}ціну уточнить менеджер{% endif %}</span>
                             </div>
                             <label class="shop-qty">
@@ -137,7 +137,7 @@
                         <div class="shop-choice-list">
                             {% for choice in form.delivery %}<label class="shop-chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
                         </div>
-                        <small class="muted">Самовивіз — Київ, вулиця Радунська, 20.</small>
+                        <small class="muted">Самовивіз — Київ, вулиця Радунська, 20. Для габаритного обладнання обирайте «Погодити з менеджером».</small>
                     </fieldset>
                     {% comment %}
                     Місто й відділення — з підказками API Нової пошти (static/js/shop.js

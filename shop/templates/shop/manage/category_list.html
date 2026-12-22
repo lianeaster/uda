@@ -1,11 +1,11 @@
 {% extends "platform_base.html" %}
-{% block title %}Категорії мерча{% endblock %}
+{% block title %}Розділи й категорії{% endblock %}
 {% block content %}
 <div class="container">
     <div class="page-header page-header-row">
         <div>
-            <h1>Категорії мерча</h1>
-            <p class="muted">На сайті — фільтр каталогу й підпис на картці. Категорія без опублікованих товарів на сайті не показується.</p>
+            <h1>Розділи й категорії</h1>
+            <p class="muted">Розділи — плитки вгорі магазину, їх видно й порожніми: «Під запит» із телефоном і поштою. Категорії — фільтр усередині розділу; без опублікованих товарів на сайті не показуються.</p>
         </div>
         <div class="page-header-actions">
             <a href="{% url 'shop_manage:product_list' %}" class="btn btn-secondary">Товари</a>
@@ -26,7 +26,7 @@
         <tbody>
         {% for category in categories %}
             <tr>
-                <td>{{ category.name }}</td>
+                <td>{% if category.parent_id %}<span class="muted">{{ category.parent.name }} ›</span> {{ category.name }}{% else %}<strong>{{ category.name }}</strong>{% endif %}</td>
                 <td class="muted">{{ category.slug }}</td>
                 <td>{{ category.position }}</td>
                 <td data-sort="{{ category.total }}">{{ category.published }} / {{ category.total }}</td>
@@ -46,7 +46,7 @@
     </table>
     </div>
 
-    <h2 class="section-title">Нова категорія</h2>
+    <h2 class="section-title">Новий розділ чи категорія</h2>
     <form method="post" class="card category-add">
         {% csrf_token %}
         {% include "schedule/includes/form_fields.html" %}

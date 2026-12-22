@@ -1,4 +1,4 @@
-// Магазин мерча: галерея товару, кошик без кнопки «Оновити», поле адреси
+// Магазин: галерея товару, кошик без кнопки «Оновити», поле адреси
 // лише для Нової пошти. Без скрипта все працює формами — він лише зручність.
 (function () {
   // Галерея: мініатюра підставляє своє фото в головне.
@@ -12,6 +12,15 @@
         });
       });
     });
+  });
+
+  // Варіант зі своєю ціною (фасування, об'єм): обрали — ціна вгорі стала його.
+  var price = document.querySelector('[data-price]');
+  document.querySelectorAll('[data-option-price]').forEach(function (option) {
+    var input = option.querySelector('input');
+    var sync = function () { if (input.checked) price.textContent = option.dataset.optionPrice; };
+    input.addEventListener('change', sync);
+    sync();
   });
 
   // Перехід на оплату WayForPay: форма з підписаними полями йде сама.
@@ -30,13 +39,13 @@
     });
   });
 
-  // Адреса потрібна лише для Нової пошти; самовивіз її ховає.
+  // Адреса потрібна лише для Нової пошти; самовивіз і «погодити» її ховають.
   var address = document.querySelector('[data-address]');
   if (address) {
     var radios = document.querySelectorAll('input[name=delivery]');
     var sync = function () {
       var picked = document.querySelector('input[name=delivery]:checked');
-      address.hidden = picked && picked.value === 'pickup';
+      address.hidden = picked && picked.value !== 'nova_poshta';
     };
     radios.forEach(function (radio) { radio.addEventListener('change', sync); });
     sync();

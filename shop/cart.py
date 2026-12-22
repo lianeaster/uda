@@ -2,7 +2,8 @@
 
 У сесії лежить лише {"<id товару>|<розмір>": кількість}. Назви й ціни щоразу
 беруться з бази, тож кошик не тримає застарілих цін. Товар, який зняли з
-публікації чи з наявності, з кошика просто зникає.
+публікації чи з наявності, з кошика просто зникає; варіант (розмір,
+фасування), якого в товару більше немає, — теж.
 """
 
 from dataclasses import dataclass
@@ -22,7 +23,7 @@ class Line:
 
     @property
     def price(self):
-        return self.product.price
+        return self.product.price_for(self.size)
 
     @property
     def subtotal(self):
@@ -64,7 +65,7 @@ class Cart:
         for key, quantity in self.data.items():
             pk, _, size = key.partition('|')
             product = products.get(int(pk)) if pk.isdigit() else None
-            if product is not None:
+            if product is not None and size in (product.size_list or ['']):
                 lines.append(Line(key, product, size, quantity))
         return lines
 

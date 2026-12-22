@@ -87,7 +87,7 @@ class ProductListView(UserManagementRequiredMixin, ListView):
     context_object_name = 'products'
 
     def get_queryset(self):
-        return Product.objects.select_related('category').annotate(ordered=Count('order_items'))
+        return Product.objects.select_related('category__parent').annotate(ordered=Count('order_items'))
 
 
 class ProductCreateView(UserManagementRequiredMixin, CreateView):
@@ -154,7 +154,7 @@ class CategoryListView(UserManagementRequiredMixin, View):
     template_name = 'shop/manage/category_list.html'
 
     def _render(self, request, form):
-        categories = Category.objects.annotate(
+        categories = Category.objects.tree().annotate(
             total=Count('products', distinct=True),
             published=Count('products', filter=Q(products__is_published=True), distinct=True))
         return render(request, self.template_name, {'categories': categories, 'form': form})
@@ -184,6 +184,9 @@ class CategoryUpdateView(UserManagementRequiredMixin, UpdateView):
 class CategoryDeleteView(UserManagementRequiredMixin, View):
     def post(self, request, pk):
         category = get_object_or_404(Category, pk=pk)
+        if category.children.exists():
+            messages.error(request, f'У розділі «{category.name}» є категорії — спершу перенесіть чи видаліть їх.')
+            return redirect('shop_manage:category_list')
         category.delete()
         messages.success(request, f'Категорію «{category.name}» видалено. Її товари лишилися без категорії.')
         return redirect('shop_manage:category_list')

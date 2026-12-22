@@ -1,17 +1,55 @@
+import re
+
 from django.db import models
+from django.db.models.functions import Coalesce
 from django.urls import reverse
 
 
+class CategoryQuerySet(models.QuerySet):
+    def departments(self):
+        return self.filter(parent=None)
+
+    def tree(self):
+        """Розділ, під ним його категорії, далі наступний розділ — для списків."""
+        return self.select_related('parent').order_by(
+            Coalesce('parent__position', 'position'), Coalesce('parent__name', 'name'),
+            models.F('parent').asc(nulls_first=True), 'position', 'name')
+
+
 class Category(models.Model):
-    """Категорія мерча: шкарпетки, одяг, посуд… На сайті — підпис на картці
-    й фільтр каталогу; порожні (без опублікованих товарів) там не показуються.
+    """Розділ магазину (обладнання, дріжджі, мерч) або категорія всередині нього.
+
+    Два рівні: без `parent` — розділ, велика плитка вгорі каталогу; з ним —
+    категорія (шкарпетки в мерчі), фільтр у своєму розділі. Розділ видно й
+    порожнім — із запрошенням запитати менеджера; порожню категорію — ні.
     """
+
+    class Icon(models.TextChoices):
+        BAG = 'ic-bag', 'Сумка'
+        STILL = 'ic-still', 'Перегінний куб'
+        FERMENT = 'ic-ferment', 'Бродіння'
+        FLASK = 'ic-flask', 'Колба'
+        LAB = 'ic-lab', 'Лабораторія'
+        GRAIN = 'ic-grain', 'Зерно'
+        CASK = 'ic-cask', 'Бочка'
+        BOTANICAL = 'ic-botanical', 'Ботанікали'
 
     name = models.CharField('Назва', max_length=60, unique=True)
     slug = models.SlugField('Адреса', max_length=60, unique=True,
                             help_text='Латиницею, через дефіс: /academy/shop/?category=<адреса>')
+    parent = models.ForeignKey('self', on_delete=models.PROTECT, null=True, blank=True,
+                               related_name='children', verbose_name='Розділ',
+                               help_text='Порожньо — це сам розділ магазину, як «Обладнання».')
     position = models.PositiveIntegerField('Порядок', default=0,
-                                           help_text='Менше — лівіше серед фільтрів.')
+                                           help_text='Менше — лівіше на сайті.')
+    # Решта — лише для розділу; у категорії ці поля нічого не змінюють.
+    text = models.CharField('Опис розділу', max_length=200, blank=True,
+                            help_text='Лише для розділу: одне речення на плитці.')
+    icon = models.CharField('Піктограма розділу', max_length=20, choices=Icon.choices, default=Icon.BAG)
+    payment_as = models.CharField('У призначенні платежу', max_length=60, blank=True,
+                                  help_text='Лише для розділу: «Оплата за …». Порожньо — «товари».')
+
+    objects = CategoryQuerySet.as_manager()
 
     class Meta:
         ordering = ['position', 'name']
@@ -19,7 +57,11 @@ class Category(models.Model):
         verbose_name_plural = 'Категорії'
 
     def __str__(self):
-        return self.name
+        return f'{self.parent.name} › {self.name}' if self.parent_id else self.name
+
+    @property
+    def department(self):
+        return self.parent if self.parent_id else self
 
 
 class ProductQuerySet(models.QuerySet):
@@ -27,8 +69,26 @@ class ProductQuerySet(models.QuerySet):
         return self.filter(is_published=True)
 
 
+# Кома між цифрами («0,5 кг») — десяткова, варіантів не розділяє.
+OPTION_SEPARATOR = re.compile(r'(?<!\d),|,(?!\d)|[;\n]')
+
+
+def parse_options(text):
+    """«500 г = 480, 10 кг = 7200» → [('500 г', 480), ('10 кг', 7200)].
+
+    Без «= ціна» — None: варіант коштує стільки, скільки товар.
+    """
+    options = []
+    for part in OPTION_SEPARATOR.split(text):
+        label, _, price = part.partition('=')
+        if label.strip():
+            digits = re.sub(r'\s', '', price)
+            options.append((label.strip(), int(digits) if digits.isdecimal() else None))
+    return options
+
+
 class Product(models.Model):
-    """Товар магазину мерча Академії дистиляції — те, що бачить картка на сайті.
+    """Товар магазину Академії дистиляції — те, що бачить картка на сайті.
 
     Товари заводять на платформі (`/shop/products/`), а не в коді: асортимент
     міняється частіше, ніж сайт. На сайт потрапляють лише опубліковані.
@@ -45,9 +105,15 @@ class Product(models.Model):
                                    help_text='Абзаци — через порожній рядок.')
     # Порожня ціна — не помилка: товар уже можна показати, а ціну назве менеджер.
     price = models.PositiveIntegerField('Ціна, грн', null=True, blank=True,
-                                        help_text='Порожньо — на сайті «Ціну уточнить менеджер».')
-    sizes = models.CharField('Розміри', max_length=200, blank=True,
-                             help_text='Через кому: «36–40, 41–45». Порожньо — розмір не питаємо.')
+                                        help_text='Порожньо — на сайті «Ціну уточнить менеджер». Якщо ціна є '
+                                                  'в кожного варіанта, сюди сама стане найменша.')
+    option_name = models.CharField('Що обирає покупець', max_length=40, default='Розмір',
+                                   help_text='Назва вибору: «Розмір», «Фасування», «Об\'єм», «Модель».')
+    sizes = models.CharField('Варіанти', max_length=300, blank=True,
+                             help_text='Через кому з пробілом: «36–40, 41–45» або з цінами — «500 г = 480, '
+                                       '10 кг = 7200». Порожньо — нічого не питаємо.')
+    specs = models.TextField('Характеристики', blank=True,
+                             help_text='Кожна з нового рядка: «Матеріал: харчова сталь AISI 304».')
     image = models.ImageField('Головне фото', upload_to='shop/')
     in_stock = models.BooleanField('Є в наявності', default=True,
                                    help_text='Без позначки товар видно, але замовити його не можна.')
@@ -70,8 +136,37 @@ class Product(models.Model):
         return reverse('shop:product', args=[self.slug])
 
     @property
+    def options(self):
+        """Варіанти з ціною кожного: своя або загальна ціна товару."""
+        return [(label, self.price if price is None else price)
+                for label, price in parse_options(self.sizes)]
+
+    @property
     def size_list(self):
-        return [size.strip() for size in self.sizes.split(',') if size.strip()]
+        return [label for label, _price in self.options]
+
+    def price_for(self, size=''):
+        return dict(self.options).get(size, self.price)
+
+    @property
+    def has_price_range(self):
+        """Варіанти коштують по-різному — на картці «від …»."""
+        return len({price for _label, price in self.options}) > 1
+
+    @property
+    def price_from(self):
+        prices = [price for _label, price in self.options if price is not None]
+        return min(prices) if prices else self.price
+
+    @property
+    def spec_list(self):
+        """[(назва, значення)]; рядок без двокрапки — значення без назви."""
+        rows = []
+        for line in self.specs.splitlines():
+            name, colon, value = line.partition(':')
+            if line.strip():
+                rows.append((name.strip(), value.strip()) if colon else ('', line.strip()))
+        return rows
 
     @property
     def paragraphs(self):
@@ -121,6 +216,9 @@ class Order(models.Model):
     class Delivery(models.TextChoices):
         NOVA_POSHTA = 'nova_poshta', 'Нова пошта'
         PICKUP = 'pickup', 'Заберу в Академії'
+        # Куб чи мішок дріжджів у поштомат не поїде: перевізника, термін і
+        # вартість погоджує менеджер.
+        AGREED = 'agreed', 'Погодити з менеджером'
 
     name = models.CharField("Ім'я", max_length=200)
     phone = models.CharField('Телефон', max_length=50)
@@ -182,7 +280,7 @@ class OrderItem(models.Model):
     product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True,
                                 related_name='order_items')
     name = models.CharField('Товар', max_length=200)
-    size = models.CharField('Розмір', max_length=40, blank=True)
+    size = models.CharField('Варіант', max_length=40, blank=True)
     quantity = models.PositiveSmallIntegerField('Кількість', default=1)
     price = models.PositiveIntegerField('Ціна, грн', null=True, blank=True)
 

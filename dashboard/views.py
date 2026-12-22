@@ -45,7 +45,7 @@ class DashboardView(LoginRequiredMixin, View):
         })
         if user.can_manage_users:
             context['next_payout'] = payroll.statement(payroll.next_payday())
-            # Магазин мерча: число — нові замовлення, яких ще ніхто не взяв у роботу.
+            # Магазин: число — нові замовлення, яких ще ніхто не взяв у роботу.
             context.update({
                 'orders_new': Order.objects.filter(status=Order.Status.NEW).count(),
                 'orders_unpaid': Order.objects.filter(status=Order.Status.CONFIRMED).count(),

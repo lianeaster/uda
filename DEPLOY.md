@@ -163,7 +163,7 @@ sudo -u uda /srv/uda/deploy/manage.sh check --deploy
 Має бути `System check identified no issues`. Якщо скаржиться на
 `DJANGO_SECRET_KEY` — ключ не заповнено.
 
-### Оплата мерча карткою (WayForPay)
+### Оплата замовлень карткою (WayForPay)
 
 У `/etc/uda.env` — `WAYFORPAY_MERCHANT_ACCOUNT` і `WAYFORPAY_SECRET_KEY` з
 кабінету WayForPay (Налаштування мерчанта). Поки їх немає, кнопки «Оплатити
