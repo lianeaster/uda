@@ -132,6 +132,35 @@
             </div>
             <a class="btn btn-ghost" href="{% url 'core:service' 'education' %}" data-reveal>Усі освітні програми →</a>
         </div>
+        {% comment %}
+        Конструктор курсів відкриває блок освіти: «не знаєте, який курс обрати —
+        зберіть свій», а далі вже флагманська програма. Сцена та сама, що була в
+        героя: фото з дегустації визирає з-за темної картки, на якій, мов на
+        полиці, стоїть пляшка з рецептом курсу. Гру малює static/js/constructor.js
+        (той самий, що й на /academy/constructor/); коли вона стартує, клас
+        `is-playing` гасить темну панель, і гра стоїть просто на тлі секції.
+        {% endcomment %}
+        <div class="cc cc-home a-game" id="konstruktor">
+            <div class="hero-split">
+                <div class="cc-home-text" id="cc-intro" data-reveal>
+                    <span class="section-kicker">Конструктор курсів</span>
+                    <h2>Не знаєте, з якого курсу <span class="a-foil-text">почати?</span></h2>
+                    <p class="hero-lead">Три запитання — і ви бачите програму, складену саме під вас, та готові курси Академії з відсотком, наскільки кожен вам підходить.</p>
+                    <p class="a-game-note">Без реєстрації · хвилина часу · ні до чого не зобов'язує</p>
+                </div>
+                <div class="cc-home-play" data-reveal>
+                    <img class="cc-home-photo" src="{% static 'img/photo/academy-hero.jpg' %}" alt="" width="1600" height="1067" loading="lazy">
+                    <span class="a-halo" aria-hidden="true"></span>
+                    <img class="cc-home-seal" src="{% static 'img/brand/logo.png' %}" alt="" width="124" height="124" loading="lazy">
+                    <noscript>
+                        <a class="btn btn-primary btn-lg" href="{% url 'core:lecturers' %}#zayavka">Підібрати курс із менеджером</a>
+                    </noscript>
+                    {# Усі екрани гри малює static/js/constructor.js — той самий, що й на /academy/constructor/. #}
+                    <div class="cc-app" id="cc-app" data-courses-url="{% url 'core:courses' %}" data-title="Зберіть свій курс за хвилину"></div>
+                </div>
+            </div>
+            {% include "core/includes/constructor_enroll.html" %}
+        </div>
         <div class="flagship" data-reveal>
             <div class="flagship-body">
                 <span class="tag tag-lg">Флагманська програма</span>
@@ -158,38 +187,6 @@
             </div>
         </div>
         <p class="fine-print" data-reveal>Членам Асоціації крафтових дистилерів України та випускникам Академії — знижка 20%.</p>
-    </div>
-</section>
-
-{% comment %}
-Конструктор курсів — одразу за освітою: «не знаєте, який курс обрати — зберіть
-свій». Сцена та сама, що була в героя: фото з дегустації визирає з-за темної
-картки, на якій, мов на полиці, стоїть пляшка з рецептом курсу. Гру малює
-static/js/constructor.js (той самий, що й на /academy/constructor/); коли вона
-стартує, клас `is-playing` гасить темну смугу, і гра займає всю ширину на
-світлому тлі.
-{% endcomment %}
-<section class="cc cc-home a-game" id="konstruktor">
-    <div class="container hero-split">
-        <div class="cc-home-text" id="cc-intro" data-reveal>
-            <span class="section-kicker">Конструктор курсів</span>
-            <h2>Не знаєте, з якого курсу <span class="a-foil-text">почати?</span></h2>
-            <p class="hero-lead">Три запитання — і ви бачите програму, складену саме під вас, та готові курси Академії з відсотком, наскільки кожен вам підходить.</p>
-            <p class="a-game-note">Без реєстрації · хвилина часу · ні до чого не зобов'язує</p>
-        </div>
-        <div class="cc-home-play" data-reveal>
-            <img class="cc-home-photo" src="{% static 'img/photo/academy-hero.jpg' %}" alt="" width="1600" height="1067" loading="lazy">
-            <span class="a-halo" aria-hidden="true"></span>
-            <img class="cc-home-seal" src="{% static 'img/brand/logo.png' %}" alt="" width="124" height="124" loading="lazy">
-            <noscript>
-                <a class="btn btn-primary btn-lg" href="{% url 'core:lecturers' %}#zayavka">Підібрати курс із менеджером</a>
-            </noscript>
-            {# Усі екрани гри малює static/js/constructor.js — той самий, що й на /academy/constructor/. #}
-            <div class="cc-app" id="cc-app" data-courses-url="{% url 'core:courses' %}" data-title="Зберіть свій курс за хвилину"></div>
-        </div>
-    </div>
-    <div class="container">
-        {% include "core/includes/constructor_enroll.html" %}
     </div>
 </section>
 

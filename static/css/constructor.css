@@ -309,7 +309,7 @@
    на полиці, — тій самій, що в заголовку. Після старту текст і сцена
    ховаються (скрипт ставить .is-playing), і гра займає всю ширину героя. */
 .cc-home { position: relative; }
-.cc-home > .container { position: relative; z-index: 1; }
+.cc-home > * { position: relative; z-index: 1; }
 .cc-home .hero-split { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 56px; align-items: center; }
 .cc-home.is-playing .hero-split { grid-template-columns: minmax(0, 1fr); }
 .cc-home .cc-app { min-height: 0; }
@@ -399,7 +399,7 @@
     min-height: clamp(600px, calc(100svh - 116px), 840px); padding: 44px 0 48px;
   }
   .cc-home.is-playing { display: block; min-height: 0; }
-  .cc-home > .container { width: 100%; }
+  .cc-home > * { width: 100%; }
   .cc-home h1 > span, .cc-home h1 em > span { display: block; }
 
   /* Сцена: фото визирає з-за картки на --peek, пляшка стоїть на її краю. */

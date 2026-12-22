@@ -113,12 +113,13 @@
 @keyframes a-cue { 0% { opacity: 0; transform: translateY(-4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(46px); } }
 
 /* --- конструктор курсів на головній (home.html, #konstruktor) --------------
-   Сцена та, що була в героя (constructor.css, .cc-home): фото з дегустації
-   визирає з-за темної картки, знак Академії — у мідному ореолі з «кометою».
-   Поки гра не почалась — темна смуга горіха; почалась — смуга світлішає, і
-   гра стоїть на кремовому тлі, як на /academy/constructor/. */
+   Відкриває блок «Професійна освіта», над флагманською програмою. Сцена та,
+   що була в героя (constructor.css, .cc-home): фото з дегустації визирає з-за
+   темної картки, знак Академії — у мідному ореолі з «кометою». Поки гра не
+   почалась — темна панель горіха; почалась — панель зникає, і гра стоїть
+   просто на тлі секції, як на /academy/constructor/. */
 
-.cc-home.a-game { min-height: 0; padding: 104px 0; }
+.cc-home.a-game { min-height: 0; margin-bottom: 32px; padding: 64px 56px; border-radius: var(--radius-xl); }
 .a-game:not(.is-playing) {
   color: rgba(250, 246, 239, .8);
   background:
@@ -135,7 +136,7 @@
 .a-game .cc-home-photo { filter: saturate(.9) brightness(.9); }
 .a-halo { display: none; }
 @media (min-width: 861px) {
-  .cc-home.a-game { padding: 120px 0 104px; }
+  .cc-home.a-game { padding: 96px 64px 80px; }
   .a-game .cc-home-seal { box-shadow: 0 24px 60px rgba(0, 0, 0, .45), 0 0 0 8px rgba(250, 246, 239, .08); }
   .a-game .a-halo {
     display: block; position: absolute; z-index: 1; left: -52px; top: -44px; width: 164px; height: 164px;
@@ -147,7 +148,7 @@
   .motion .a-game .a-halo { animation: a-orbit 9s linear infinite; }
 }
 @keyframes a-orbit { to { transform: rotate(360deg); } }
-.a-game.is-playing { padding: 64px 0; background: var(--cream); }
+.cc-home.a-game.is-playing { padding: 0; border-radius: 0; background: none; }
 .a-game.is-playing .a-halo { display: none; }
 
 /* --- перший екран головної — на всю висоту вікна -------------------------- */
@@ -500,7 +501,8 @@ body:has(.a-thread-scope) .uf-footer { margin-top: 0; }
   .a-numbers-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  .cc-home.a-game, .a-juicy { padding: 72px 0; }
+  .a-juicy { padding: 72px 0; }
+  .cc-home.a-game:not(.is-playing) { padding: 40px 24px; }
   .u-compare-grid { grid-template-columns: 1fr; gap: 32px; }
   .who-head { position: static; }
   .who-photo { max-width: 100%; margin-top: 24px; }
