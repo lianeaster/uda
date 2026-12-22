@@ -8,7 +8,7 @@
 <section class="page-intro">
     <div class="container">
         <span class="tag tag-outline tag-lg" data-reveal>Магазин</span>
-        <h1 data-reveal>Мерч Академії — для своїх</h1>
+        <h1 data-reveal>Магазин Академії — для своїх</h1>
         <p data-reveal>Речі з дистилерією всередині: для себе, для колеги біля куба чи на подарунок випускнику. Оформіть замовлення — менеджер Академії зателефонує, а оплата переказом за IBAN.</p>
     </div>
 </section>
@@ -44,9 +44,9 @@
                 {% include "shop/includes/product_card.html" %}
             {% empty %}
                 {% if total %}
-                <p class="muted shop-none">Нічого не знайшли. <a href="{% url 'shop:catalog' %}">Показати весь мерч</a></p>
+                <p class="muted shop-none">Нічого не знайшли. <a href="{% url 'shop:catalog' %}">Показати всі товари</a></p>
                 {% else %}
-                <p class="muted">Скоро тут з'явиться мерч Академії.</p>
+                <p class="muted">Скоро тут з'являться товари Академії.</p>
                 {% endif %}
             {% endfor %}
         </div>

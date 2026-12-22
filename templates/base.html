@@ -104,7 +104,7 @@
                 <a href="{% url 'core:constructor' %}">Конструктор</a>
                 <a href="{% url 'core:lecturers' %}">Лектори</a>
                 {# Лічильник — лише коли в кошику щось є (`shop.context.cart`). #}
-                <a href="{% if cart_count %}{% url 'shop:cart' %}{% else %}{% url 'shop:catalog' %}{% endif %}">Мерч{% if cart_count %} <span class="nav-count" aria-label="у кошику: {{ cart_count }}">{{ cart_count }}</span>{% endif %}</a>
+                <a href="{% if cart_count %}{% url 'shop:cart' %}{% else %}{% url 'shop:catalog' %}{% endif %}">Магазин{% if cart_count %} <span class="nav-count" aria-label="у кошику: {{ cart_count }}">{{ cart_count }}</span>{% endif %}</a>
                 {# Хто вже увійшов, того кнопка веде одразу в кабінет, а не на вхід. #}
                 <a href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="cta-link">
                     <img src="{% static 'img/platform/mark-light.svg' %}" alt="" width="62" height="57">

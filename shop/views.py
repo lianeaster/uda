@@ -31,7 +31,7 @@ from .models import Category, Order, OrderItem, Product
 
 log = logging.getLogger(__name__)
 
-SHOP_TITLE = 'Мерч Академії'
+SHOP_TITLE = 'Магазин Академії'
 LAST_ORDER_KEY = 'shop_last_order'
 
 # Як іде замовлення — однаково на сторінці каталогу й у кошику.
@@ -116,7 +116,7 @@ class CatalogView(View):
             published=Count('products', filter=Q(products__is_published=True))).filter(published__gt=0)
         return render(request, self.template_name, {
             'page_title': f'{SHOP_TITLE} — Українська Академія Дистиляції',
-            'page_description': 'Мерч Української Академії Дистиляції для своїх: '
+            'page_description': 'Магазин Української Академії Дистиляції — мерч для своїх: '
                                 'замовлення через сайт, телефоном або листом.',
             'products': products,
             'total': published.count(),
