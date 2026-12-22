@@ -445,6 +445,15 @@ html.platform {
     border: 1px solid var(--border);
     background: #fff;
 }
+/* Список товарів: фото не стискається, назві — найбільше місця; на вузькому
+   екрані таблиця гортається вбік, а не обрізається. */
+.product-table { overflow-x: auto; }
+.product-table th { white-space: nowrap; }
+.product-table th, .product-table td { padding-inline: 14px; }
+.product-cell-photo { width: 84px; }
+.product-cell-photo .product-thumb { width: 56px; max-width: none; object-fit: contain; }
+.product-cell-name { min-width: 200px; width: 30%; }
+.product-cell-num, .product-cell-options { white-space: nowrap; }
 .product-form-links { text-align: center; margin: -8px 0 20px; }
 .product-photos { margin-top: 32px; padding-top: 8px; border-top: 1px solid var(--border); }
 .product-photo-list { list-style: none; padding: 0; margin: 16px 0; display: flex; flex-wrap: wrap; gap: 14px; }

@@ -15,41 +15,36 @@
         </div>
     </div>
 
-    <div class="table-card">
+    {# Назва веде на редагування, «опубліковано» — на сторінку товару на сайті. #}
+    <div class="table-card product-table">
     <table data-table>
         <thead>
             <tr>
-                <th data-sort="false" data-filter="none"></th>
+                <th data-sort="false" data-filter="none"><span class="visually-hidden">Фото</span></th>
                 <th data-filter="none">Назва</th>
-                <th>Розділ</th>
                 <th>Категорія</th>
                 <th data-filter="none">Ціна, ₴</th>
                 <th data-filter="none">Варіанти</th>
                 <th>Наявність</th>
                 <th>На сайті</th>
                 <th data-filter="none">Замовлень</th>
-                <th data-sort="false" data-filter="none"></th>
             </tr>
         </thead>
         <tbody>
         {% for product in products %}
             <tr>
-                <td><img class="product-thumb" src="{{ product.image.url }}" alt="" width="56" height="56"></td>
-                <td><a href="{% url 'shop_manage:product_edit' product.pk %}">{{ product.name }}</a></td>
-                <td>{{ product.category.department.name|default:"—" }}</td>
-                <td>{% if product.category.parent_id %}{{ product.category.name }}{% else %}—{% endif %}</td>
-                <td data-sort="{{ product.price|default:0 }}">{% if product.price %}{{ product.price|uah }}{% else %}<span class="muted">не задано</span>{% endif %}</td>
-                <td>{{ product.sizes|default:"—" }}</td>
+                <td class="product-cell-photo"><a href="{% url 'shop_manage:product_edit' product.pk %}" tabindex="-1" aria-hidden="true"><img class="product-thumb" src="{{ product.image.url }}" alt="" width="56" height="56"></a></td>
+                <td class="product-cell-name"><a href="{% url 'shop_manage:product_edit' product.pk %}">{{ product.name }}</a></td>
+                <td class="product-cell-options">{% with category=product.category %}{% if category.parent_id %}<span class="muted">{{ category.parent.name }} ›</span>
+                    <br>{{ category.name }}{% else %}{{ category.name|default:"—" }}{% endif %}{% endwith %}</td>
+                <td class="product-cell-num" data-sort="{{ product.price|default:0 }}">{% if product.price %}{{ product.price|uah }}{% else %}<span class="muted">не задано</span>{% endif %}</td>
+                <td class="product-cell-options">{% for label, price in product.options %}<div>{{ label }}{% if product.has_price_range %} — {{ price|uah }}{% endif %}</div>{% empty %}—{% endfor %}</td>
                 <td>{% if product.in_stock %}є{% else %}немає{% endif %}</td>
-                <td><span class="status-dot {% if product.is_published %}status-active{% else %}status-inactive{% endif %}"></span>{% if product.is_published %}опубліковано{% else %}приховано{% endif %}</td>
+                <td class="product-cell-num"><span class="status-dot {% if product.is_published %}status-active{% else %}status-inactive{% endif %}"></span>{% if product.is_published %}<a href="{{ product.get_absolute_url }}" target="_blank" rel="noopener">опубліковано ↗</a>{% else %}приховано{% endif %}</td>
                 <td>{{ product.ordered }}</td>
-                <td class="row-actions">
-                    <a href="{% url 'shop_manage:product_edit' product.pk %}">Редагувати</a>
-                    {% if product.is_published %}<a href="{{ product.get_absolute_url }}" target="_blank" rel="noopener">На сайті</a>{% endif %}
-                </td>
             </tr>
         {% empty %}
-            <tr data-empty><td colspan="10" class="muted">Ще немає жодного товару.</td></tr>
+            <tr data-empty><td colspan="8" class="muted">Ще немає жодного товару.</td></tr>
         {% endfor %}
         </tbody>
     </table>
