@@ -466,6 +466,16 @@ sudo cp /srv/uda/deploy/backup.sh /usr/local/bin/uda-backup
 
 ## Оновлення версії
 
+Одна команда — код, залежності, копія бази (якщо є міграції), статика,
+міграції, перезапуск і перевірка сторінок:
+
+```bash
+sudo bash /srv/uda/deploy/update.sh
+```
+
+Скрипт зупиняється на першій помилці, повторний запуск безпечний. Копії бази
+перед міграціями — `/var/backups/uda/db-before-update-*.dump`. Те саме руками:
+
 ```bash
 cd /srv/uda
 sudo -u uda git pull
