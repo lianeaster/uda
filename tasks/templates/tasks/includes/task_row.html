@@ -17,6 +17,7 @@
         {% if task.notes %}<p class="task-notes">{{ task.notes|linebreaksbr }}</p>{% endif %}
     </div>
     <div class="row-actions">
+        {% if in_office and task.payday %}<a href="{% url 'accounting:payroll' %}?payday={{ task.payday }}">Відомість</a>{% endif %}
         {% if task.link %}<a href="{{ task.link }}">Відкрити</a>{% endif %}
         {% if task|can_delete:user %}
         <form class="inline-form" method="post" action="{% url 'tasks:delete' task.pk %}"

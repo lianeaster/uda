@@ -4,6 +4,7 @@ from collections import defaultdict
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
@@ -34,19 +35,25 @@ def _back(request):
     target = request.POST.get('next')
     if target and url_has_allowed_host_and_scheme(target, {request.get_host()}):
         return redirect(target)
-    return redirect('tasks:list')
+    # Задачі відкривають і на навчальній платформі, і в Офісі: повертаємо туди ж.
+    return redirect(reverse('tasks:list', current_app=request.resolver_match.namespace))
 
 
-class TaskListView(LoginRequiredMixin, View):
+class TaskPageMixin(LoginRequiredMixin):
     """«Мої задачі» — особистий календар, окремо від розкладу занять.
 
     Тут свої задачі людини, а в того, хто керує, — ще й спільні задачі
     керування, серед них нагадування про виплати викладачам.
+
+    Ті самі сторінки є і в Офісі (`office/tasks.py`): задачі одні, різниться
+    оболонка й те, що лише там задача про виплату веде до відомості.
     """
 
     template_name = 'tasks/task_list.html'
+    base_template = 'platform_base.html'
+    in_office = False
 
-    def get(self, request, form=None):
+    def render_page(self, request, form=None):
         user = request.user
         if user.can_manage_users:
             sync_payday_tasks()
@@ -75,14 +82,21 @@ class TaskListView(LoginRequiredMixin, View):
             'upcoming': [t for t in open_tasks if t.due_date >= today],
             'done': tasks.done().order_by('-done_at')[:DONE_SHOWN],
             'form': form or TaskForm(actor=user, initial={'due_date': today}),
+            'base_template': self.base_template,
+            'in_office': self.in_office,
         })
 
 
-class TaskCreateView(LoginRequiredMixin, View):
+class TaskListView(TaskPageMixin, View):
+    def get(self, request):
+        return self.render_page(request)
+
+
+class TaskCreateView(TaskPageMixin, View):
     def post(self, request):
         form = TaskForm(request.POST, actor=request.user)
         if not form.is_valid():
-            return TaskListView().get(request, form=form)
+            return self.render_page(request, form)
         form.save()
         messages.success(request, 'Задачу додано.')
         return _back(request)

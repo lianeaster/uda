@@ -60,10 +60,10 @@ check_site() {
         code=$(fetch -o /dev/null -w '%{http_code}' "https://$DOMAIN$page" || true)
         if [[ "$code" == 200 ]]; then echo "  ок   $page"; else echo "  ПОМИЛКА $code  $page"; bad=1; fi
     done
-    # Адресу Адміністративної платформи не друкуємо: цей вивід пересилають.
+    # Адресу Офісу не друкуємо: цей вивід пересилають.
     page=$(set +u; source "$ENV_FILE"; echo "${UDA_OFFICE_PATH:-office}")
     code=$(fetch -o /dev/null -w '%{http_code}' "https://$DOMAIN/$page/login/" || true)
-    if [[ "$code" == 200 ]]; then echo '  ок   вхід Адміністративної платформи'; else echo "  ПОМИЛКА $code  вхід Адміністративної платформи"; bad=1; fi
+    if [[ "$code" == 200 ]]; then echo '  ок   вхід Офісу'; else echo "  ПОМИЛКА $code  вхід Офісу"; bad=1; fi
     # Стилі зі сторінки справді віддаються — інакше сайт був би без верстки.
     css=$(fetch "https://$DOMAIN/academy/shop/" | grep -o '/static/css/shop[^"]*\.css' | head -n 1 || true)
     code=$(fetch -o /dev/null -w '%{http_code}' "https://$DOMAIN$css" || true)

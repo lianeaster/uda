@@ -216,7 +216,7 @@ def sync_payday_tasks(on=None):
             key=key,
             title=f'Виплата викладачам {payday:%d.%m.%Y}',
             notes=f'За заняття {start:%d.%m}–{end:%d.%m.%Y}. '
-                  'Звірте відомість на Адміністративній платформі UFIC і проведіть виплату.',
+                  'Звірте відомість в Офісі UFIC і проведіть виплату.',
             due_date=payday,
             remind_on=payday - dt.timedelta(days=REMIND_DAYS_BEFORE),
         ))

@@ -221,7 +221,7 @@ LEARNING_FILE_MAX_SIZE = 4 * 1024 ** 3
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Адреса Адміністративної платформи (`office/`). Посилань на неї немає ніде, а
+# Адреса Офісу (`office/`). Посилань на неї немає ніде, а
 # репозиторій відкритий, тож справжню адресу на проді тримаємо в оточенні.
 OFFICE_PATH = os.environ.get('UDA_OFFICE_PATH', '').strip().strip('/') or 'office'
 

@@ -12,6 +12,13 @@
 
     <div class="tile-groups">
         <section class="tile-group">
+            <h2 class="tile-group-title">Задачі</h2>
+            <div class="tile-group-list">
+                {% url 'office_tasks:list' as tasks_url %}{% include "includes/tasks-tile.html" %}
+            </div>
+        </section>
+
+        <section class="tile-group">
             <h2 class="tile-group-title">Бухгалтерія</h2>
             <div class="tile-group-list">
                 <a class="tile" href="{% url 'accounting:payroll' %}">

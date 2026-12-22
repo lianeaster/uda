@@ -215,7 +215,7 @@ FOOD_ACADEMY = {
 # із них. Шаблони беруть назву з контексту (`platform_name`).
 PLATFORM_NAME = 'Навчальна платформа UFIC'
 # Окремий вхід для керування: бухгалтерія, новини сайту, магазин (`office/`).
-OFFICE_NAME = 'Адміністративна платформа UFIC'
+OFFICE_NAME = 'Офіс UFIC'
 
 PLATFORM = {
     'title': PLATFORM_NAME,

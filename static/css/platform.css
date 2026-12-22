@@ -39,6 +39,9 @@ html.platform {
   --u-green-50: #eff5f1;
   --u-gold: #bf8c2f;
   --u-gold-100: #f3e7cd;
+  /* Ті самі зелений і тло сторінки складниками — для тіней і прозорих накладок. */
+  --u-shade: 9, 54, 39;
+  --u-page: 251, 250, 246;
   /* Службовий синій — не з логотипа. */
   --u-blue: #0f75bd;
   --u-blue-100: #d6e8f5;
@@ -112,11 +115,11 @@ html.platform {
   --radius-lg: 18px;
   --radius-xl: 28px;
 
-  --shadow-xs: 0 1px 2px rgba(9, 54, 39, 0.04);
-  --shadow-sm: 0 2px 8px rgba(9, 54, 39, 0.05);
-  --shadow: 0 10px 30px rgba(9, 54, 39, 0.08);
-  --shadow-lg: 0 24px 60px rgba(9, 54, 39, 0.14);
-  --shadow-xl: 0 32px 64px rgba(9, 54, 39, 0.16);
+  --shadow-xs: 0 1px 2px rgba(var(--u-shade), 0.04);
+  --shadow-sm: 0 2px 8px rgba(var(--u-shade), 0.05);
+  --shadow: 0 10px 30px rgba(var(--u-shade), 0.08);
+  --shadow-lg: 0 24px 60px rgba(var(--u-shade), 0.14);
+  --shadow-xl: 0 32px 64px rgba(var(--u-shade), 0.16);
 
   --glass-bg: rgba(255, 255, 255, 0.9);
   --glass-border: var(--border);
@@ -134,7 +137,7 @@ html.platform {
   line-height: 1.55;
   background:
     radial-gradient(900px 600px at 92% -8%, rgba(191, 140, 47, 0.13), transparent 62%),
-    radial-gradient(800px 700px at -6% 106%, rgba(9, 54, 39, 0.07), transparent 60%),
+    radial-gradient(800px 700px at -6% 106%, rgba(var(--u-shade), 0.07), transparent 60%),
     var(--cream);
   background-attachment: fixed;
 }
@@ -152,7 +155,7 @@ html.platform {
 /* --- шапка --------------------------------------------------------------- */
 
 .platform .site-header {
-  background: rgba(251, 250, 246, 0.92);
+  background: rgba(var(--u-page), 0.92);
   -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px);
 }
 .platform .header-row { min-height: 80px; padding-top: 12px; padding-bottom: 12px; }
@@ -205,10 +208,6 @@ html.platform {
 .platform label { font-size: 15px; letter-spacing: 0; color: var(--ink-soft); }
 .platform .form-page { border-radius: var(--radius-xl); }
 .platform .platform-badge { width: 250px; height: 250px; margin-bottom: 12px; }
-
-/* Вхід на Адміністративну платформу: знак і назва рядком — повна емблема
-   (badge.svg) має в собі назву навчальної. */
-.platform .office-mark { display: block; width: 124px; height: auto; margin: 0 auto 14px; }
 
 /* Під карткою входу — виходи на публічні сайти: Центр і обидві академії. */
 .platform .form-page-platform { margin-bottom: 28px; }
@@ -273,8 +272,8 @@ html.platform {
 .platform .filter-row td { background: var(--u-green-50); }
 .platform th { letter-spacing: 0.06em; color: var(--ink-soft); }
 .platform th.is-sorted, .platform th.is-sortable:hover { color: var(--u-green); }
-.platform tbody tr:nth-child(even) { background: rgba(9, 54, 39, 0.03); }
-.platform tbody tr:hover { background: rgba(9, 54, 39, 0.07); }
+.platform tbody tr:nth-child(even) { background: rgba(var(--u-shade), 0.03); }
+.platform tbody tr:hover { background: rgba(var(--u-shade), 0.07); }
 .platform .row-news { background: rgba(191, 140, 47, 0.16); }
 
 /* --- розклад ------------------------------------------------------------- */
@@ -292,7 +291,7 @@ html.platform {
 .platform .day-cell-today .day-number { color: #fff; }
 .platform .booking-row.color-green { color: var(--u-green); }
 .platform .booking-row.color-rejected { background: var(--u-green-50); }
-.platform .modal-backdrop { background: rgba(9, 54, 39, 0.5); }
+.platform .modal-backdrop { background: rgba(var(--u-shade), 0.5); }
 
 @media (max-width: 900px) {
   .platform .header-row { min-height: 0; }
@@ -582,7 +581,7 @@ html.platform {
     position: absolute; z-index: 3; inset: 0; margin: auto;
     width: 76px; height: 76px; border-radius: 50%; border: 0;
     display: grid; place-items: center; cursor: pointer;
-    background: rgba(9, 54, 39, 0.82); color: #fff;
+    background: rgba(var(--u-shade), 0.82); color: #fff;
 }
 .player-start svg { width: 34px; height: 34px; fill: currentColor; margin-left: 4px; }
 .player.is-playing .player-start { display: none; }

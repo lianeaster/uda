@@ -105,7 +105,7 @@ class TaskTests(TestCase):
         self.assertContains(page, '<h3>Мої задачі</h3>', html=False)
 
     def test_the_dashboard_has_no_accounting_for_anyone(self):
-        # Бухгалтерія — на Адміністративній платформі (`office/`).
+        # Бухгалтерія — в Офісі (`office/`).
         for person in (self.teacher, self.manager):
             self.client.force_login(person)
             page = self.client.get(reverse('dashboard:home'))

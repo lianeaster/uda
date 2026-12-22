@@ -6,6 +6,7 @@ from django.views.generic import TemplateView
 from accounting import payroll
 from core.models import FEED_SIZE, Post
 from shop.models import Order, Product
+from tasks.models import Task
 
 from .access import OfficePageMixin, OfficeRequiredMixin, is_office_open, open_office
 from .forms import OfficeLoginForm
@@ -30,12 +31,16 @@ class LoginView(OfficePageMixin, auth_views.LoginView):
 
 
 class HomeView(OfficeRequiredMixin, TemplateView):
-    """Тайли Адміністративної платформи: бухгалтерія, сайт, магазин."""
+    """Тайли Офісу: задачі, бухгалтерія, сайт, магазин."""
 
     template_name = 'office/home.html'
 
     def get_context_data(self, **kwargs):
+        payroll.sync_payday_tasks()
+        tasks = Task.objects.for_user(self.request.user)
         return super().get_context_data(
+            tasks_due=tasks.reminding().count(),
+            tasks_overdue=tasks.overdue().count(),
             next_payout=payroll.statement(payroll.next_payday()),
             # Новини Академії: скільки зараз у стрічці й скільки лежить у чернетках.
             news_in_feed=Post.objects.feed().count(),

@@ -1,0 +1,12 @@
+{# Тайл «Мої задачі» — спільний для кабінету й Офісу: `tasks_url`, `tasks_due`, `tasks_overdue`. #}
+<a class="tile" href="{{ tasks_url }}">
+    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-checklist"></use></svg></span>
+    <div class="tile-body">
+        <h3>Мої задачі</h3>
+        <p class="tile-meta">час братися</p>
+        {% if tasks_overdue %}
+            <p class="tile-news">Прострочено: {{ tasks_overdue }}</p>
+        {% endif %}
+    </div>
+    <p class="tile-count"><strong>{{ tasks_due }}</strong></p>
+</a>

@@ -10,7 +10,7 @@ from .testing import login_to_office
 
 
 class OfficeAccessTests(TestCase):
-    """Адміністративна платформа: свій вхід, лише керування, жодних посилань на неї."""
+    """Офіс: свій вхід, лише керування, жодних посилань на неї."""
 
     @classmethod
     def setUpTestData(cls):
@@ -23,7 +23,7 @@ class OfficeAccessTests(TestCase):
         cls.student = user('student', User.Role.STUDENT)
         cls.home = reverse('office:home')
         cls.login = reverse('office:login')
-        cls.pages = [cls.home, reverse('accounting:payroll'), reverse('news_manage:list'),
+        cls.pages = [cls.home, reverse('office_tasks:list'), reverse('accounting:payroll'), reverse('news_manage:list'),
                      reverse('news_manage:add'), reverse('shop_manage:order_list'),
                      reverse('shop_manage:product_list'), reverse('shop_manage:category_list')]
 
@@ -107,11 +107,11 @@ class OfficeAccessTests(TestCase):
             login_to_office(self.client, user)
             page = self.client.get(self.home).content.decode()
             self.assertEqual(reverse('admin:index') in page, expected)
-            for title in ('Бухгалтерія', 'Сайт Академії', 'Магазин'):
+            for title in ('Задачі', 'Бухгалтерія', 'Сайт Академії', 'Магазин'):
                 self.assertIn(f'<h2 class="tile-group-title">{title}</h2>', page)
 
     def test_nothing_outside_links_to_the_office(self):
-        """Навіть супер-адмінові, який щойно був на Адміністративній платформі."""
+        """Навіть супер-адмінові, який щойно був в Офісі."""
         login_to_office(self.client, self.admin)
         urls = [reverse(name) for name in (
             'center:home', 'center:food_academy', 'core:home', 'core:services', 'shop:catalog', 'shop:cart',
@@ -130,6 +130,62 @@ class OfficeAccessTests(TestCase):
             self.assertEqual(self.client.get(url).status_code, 404)
 
 
+    def test_the_office_wears_its_own_colours_and_mark(self):
+        page = self.client.get(self.login).content.decode()
+        self.assertIn('<html lang="uk" class="platform office">', page)
+        self.assertLess(page.index('css/platform.css'), page.index('css/office.css'))
+        self.assertIn('img/office/mark.svg', page)
+        self.assertNotIn('img/platform/', page)
+        self.assertNotIn('css/office.css', self.client.get(reverse('accounts:login')).content.decode())
+
+
+class OfficeTasksTests(TestCase):
+    """Задачі ті самі, що на навчальній платформі, а сторінка — в Офісі."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.manager = User.objects.create_user('manager', password='pw', roles=[User.Role.MANAGER])
+        cls.payday = Task.objects.create(
+            key='payday:2026-10-15', title='Виплата викладачам', due_date='2026-10-15')
+        cls.office, cls.learning = reverse('office_tasks:list'), reverse('tasks:list')
+
+    def setUp(self):
+        login_to_office(self.client, self.manager)
+
+    def test_a_task_added_or_done_on_one_platform_shows_on_the_other(self):
+        data = {'title': 'Замовити пляшки', 'due_date': '2030-01-10'}
+        self.assertRedirects(self.client.post(reverse('office_tasks:add'), data), self.office)
+        self.assertContains(self.client.get(self.learning), 'Замовити пляшки')
+        self.assertRedirects(self.client.post(
+            reverse('tasks:add'), {**data, 'title': 'Подзвонити'}), self.learning)
+        self.assertContains(self.client.get(self.office), 'Подзвонити')
+        self.client.post(reverse('office_tasks:done', args=[self.payday.pk]), {'done': '1'})
+        self.payday.refresh_from_db()
+        self.assertEqual(self.payday.done_by, self.manager)
+
+    def test_each_page_keeps_one_on_its_own_platform(self):
+        office = self.client.get(self.office).content.decode()
+        self.assertIn(f'action="{reverse("office_tasks:add")}"', office)
+        self.assertIn(f'action="{reverse("office_tasks:done", args=[self.payday.pk])}"', office)
+        self.assertNotIn(f'action="{reverse("tasks:add")}"', office)
+        learning = self.client.get(self.learning).content.decode()
+        self.assertIn(f'action="{reverse("tasks:add")}"', learning)
+        self.assertNotIn(reverse('office:home'), learning)
+        # Помилка у формі теж лишає в Офісі.
+        page = self.client.post(reverse('office_tasks:add'), {'title': ''})
+        self.assertContains(page, 'css/office.css')
+
+    def test_only_the_office_leads_from_a_payday_task_to_the_payroll(self):
+        link = f'{reverse("accounting:payroll")}?payday=2026-10-15'
+        self.assertContains(self.client.get(self.office), link)
+        self.assertNotContains(self.client.get(self.learning), 'payday=')
+
+    def test_office_home_counts_the_tasks(self):
+        page = self.client.get(reverse('office:home'))
+        self.assertEqual((page.context['tasks_due'], page.context['tasks_overdue']), (1, 1))
+        self.assertContains(page, f'href="{self.office}"')
+
+
 class PaydayTaskMigrationTests(TestCase):
     def test_old_payday_tasks_lose_the_link_and_keep_everything_else(self):
         from importlib import import_module
@@ -145,3 +201,8 @@ class PaydayTaskMigrationTests(TestCase):
         self.assertEqual((payday.link, payday.notes),
                          ('', f'За заняття 01.10–15.10.2026. {migration.NEW}'))
         self.assertEqual(own.link, '/schedule/')
+
+        import_module('tasks.migrations.0003_office_name').forward(apps, None)
+        payday.refresh_from_db()
+        self.assertEqual(payday.notes, 'За заняття 01.10–15.10.2026. '
+                                       'Звірте відомість в Офісі UFIC і проведіть виплату.')

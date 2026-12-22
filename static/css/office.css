@@ -1,0 +1,50 @@
+/* Офіс UFIC — фарби поверх platform.css.
+
+   Компоненти в нього ті самі, що й на навчальній платформі, а гамма своя, щоб
+   з першого погляду було видно, де ти: нічний синій замість зеленого. Золото
+   спільне — воно й тримає Офіс у родині UFIC. Імена змінних лишилися від
+   зеленої теми (`--u-green` — це «головна фарба»), міняються лише значення.
+
+   Клас `office` стоїть на <html> поруч із `platform` (office/base.html). */
+
+html.platform.office {
+  --u-green: #1b2b4f;
+  --u-green-900: #101a33;
+  --u-green-800: #2a3f70;
+  --u-green-500: #5a6c96;
+  --u-green-200: #c5cde0;
+  --u-green-100: #dfe4f0;
+  --u-green-50: #f0f3f9;
+  --u-shade: 27, 43, 79;
+  --u-page: 247, 248, 251;
+
+  --ink: #161e33;
+  --ink-soft: #4a5368;
+  --ink-muted: #5d667c;
+
+  --cream: #f7f8fb;
+  --border: #dde2ec;
+
+  --accent-50: #f4f6fb;
+  --accent-100: #e6eaf4;
+  --accent-200: #cfd6e8;
+  --accent-300: #adb8d3;
+  --accent-400: #8694b8;
+  --accent-500: #5f709c;
+  --accent-600: #455787;
+  --accent-700: #2f4272;
+}
+
+/* Золотий відсвіт на холодному тлі стає бежевим — тут обидва сині. */
+.platform.office body {
+  background:
+    radial-gradient(900px 600px at 92% -8%, rgba(var(--u-shade), 0.09), transparent 62%),
+    radial-gradient(800px 700px at -6% 106%, rgba(var(--u-shade), 0.07), transparent 60%),
+    var(--cream);
+  background-attachment: fixed;
+}
+
+.office .uf-footer { --uf-bg: var(--u-green-900); }
+
+/* Вхід: знак і назва рядком під ним. */
+.office .office-mark { display: block; width: 132px; height: auto; margin: 0 auto 14px; }

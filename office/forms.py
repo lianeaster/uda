@@ -10,4 +10,4 @@ class OfficeLoginForm(LoginForm):
         super().confirm_login_allowed(user)
         if not user.can_manage_users:
             raise forms.ValidationError(
-                'Цей логін не має доступу до Адміністративної платформи.', code='no_office_access')
+                'Цей логін не має доступу до Офісу UFIC.', code='no_office_access')

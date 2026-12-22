@@ -96,6 +96,12 @@ class Task(models.Model):
         return self.key is not None
 
     @property
+    def payday(self):
+        """Дата виплати («2026-10-15») у задачі про виплату викладачам, інакше порожньо."""
+        prefix, _, day = (self.key or '').partition(':')
+        return day if prefix == 'payday' else ''
+
+    @property
     def is_overdue(self):
         return not self.is_done and self.due_date < dt.date.today()
 

@@ -29,8 +29,9 @@ urlpatterns = [
     path('schedule/', include('schedule.urls')),
     path('tasks/', include('tasks.urls')),
     path('materials/', include('materials.urls')),
-    # Адміністративна платформа: окремий вхід, посилань на неї немає ніде.
+    # Офіс: окремий вхід, посилань на неї немає ніде.
     path(f'{settings.OFFICE_PATH}/', include('office.urls')),
+    path(f'{settings.OFFICE_PATH}/tasks/', include('office.tasks', namespace='office_tasks')),
     path(f'{settings.OFFICE_PATH}/accounting/', include('accounting.urls')),
     path(f'{settings.OFFICE_PATH}/shop/', include('shop.backoffice_urls')),
     path(f'{settings.OFFICE_PATH}/news/', include('core.newsroom_urls')),

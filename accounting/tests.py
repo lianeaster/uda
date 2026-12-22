@@ -140,7 +140,7 @@ class StatementTests(TestCase):
         self.assertEqual(task.due_date, D(2026, 10, 30))
         self.assertEqual(task.remind_on, D(2026, 10, 27))
         self.assertIsNone(task.assignee)
-        self.assertEqual(task.link, '')   # на Адміністративну платформу посилань немає
+        self.assertEqual(task.link, '')   # в Офіс посилань немає
 
     def test_no_reminder_for_slots_nobody_is_paid_for(self):
         self.lesson(D(2026, 10, 20), (10,), (12,))

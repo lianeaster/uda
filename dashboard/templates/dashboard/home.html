@@ -44,17 +44,7 @@
                 </a>
                 {% endif %}
 
-                <a class="tile" href="{% url 'tasks:list' %}">
-                    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-checklist"></use></svg></span>
-                    <div class="tile-body">
-                        <h3>Мої задачі</h3>
-                        <p class="tile-meta">час братися</p>
-                        {% if tasks_overdue %}
-                            <p class="tile-news">Прострочено: {{ tasks_overdue }}</p>
-                        {% endif %}
-                    </div>
-                    <p class="tile-count"><strong>{{ tasks_due }}</strong></p>
-                </a>
+                {% url 'tasks:list' as tasks_url %}{% include "includes/tasks-tile.html" %}
             </div>
         </section>
 
