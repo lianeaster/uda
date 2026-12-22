@@ -28,7 +28,7 @@ finish() {
     local code=$?
     if [[ $code == 0 ]]; then return; fi
     echo
-    echo "ЗУПИНЕНО на кроці «$STEP». Надішліть увесь цей вивід."
+    echo "ЗУПИНЕНО на кроці «${STEP}». Надішліть увесь цей вивід."
     if [[ -n "$DUMP" ]]; then echo "Копія бази до міграції: $DUMP"; fi
 }
 
