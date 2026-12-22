@@ -291,9 +291,32 @@ class ShopTests(TestCase):
         self.client.force_login(self.manager)
         self.client.post(reverse('shop_manage:category_delete', args=[self.merch.pk]))
         self.assertTrue(Category.objects.filter(pk=self.merch.pk).exists())
-        response = self.client.post(reverse('shop_manage:category_edit', args=[self.merch.pk]), {
+        self.client.post(reverse('shop_manage:category_edit', args=[self.merch.pk]), {
             'name': 'Мерч', 'slug': 'merch', 'position': 2, 'icon': 'ic-bag', 'parent': self.yeast.pk})
-        self.assertIn('parent', response.context['form'].errors)
+        self.merch.refresh_from_db()
+        self.assertIsNone(self.merch.parent)
+
+    def test_new_category_form_asks_only_what_is_needed(self):
+        self.client.force_login(self.manager)
+        url = reverse('shop_manage:category_list')
+        # Категорія: без розділу не додати; адресу приводимо до ладу самі, порядок — у кінець.
+        data = {'kind': 'category', 'name': 'Чашки', 'slug': 'Tea Cups', 'text': 'зайве', 'icon': 'ic-still'}
+        self.assertIn('parent', self.client.post(url, data).context['form'].errors)
+        self.client.post(url, {**data, 'parent': self.merch.pk})
+        cups = Category.objects.get(name='Чашки')
+        self.assertEqual((cups.slug, cups.parent, cups.position, cups.text), ('tea-cups', self.merch, 1, ''))
+        # Розділ: обраний до перемикання «У який розділ» не заважає.
+        self.client.post(url, {'kind': 'department', 'name': 'Книги', 'slug': 'books', 'icon': 'ic-lab',
+                               'text': 'Про дистиляцію', 'parent': self.merch.pk})
+        books = Category.objects.get(slug='books')
+        self.assertEqual((books.parent, books.position, books.icon), (None, 3, 'ic-lab'))
+        errors = self.client.post(url, {**data, 'parent': self.merch.pk, 'name': 'Ще', 'slug': 'чашки'}).context['form'].errors
+        self.assertIn('Напишіть англійською', str(errors['slug']))
+
+    def test_plus_category_link_preselects_the_department(self):
+        self.client.force_login(self.manager)
+        page = self.client.get(reverse('shop_manage:category_list'), {'parent': self.yeast.pk})
+        self.assertContains(page, f'name="parent" value="{self.yeast.pk}" id="id_parent_1" checked')
 
     def test_manager_moves_an_order_along(self):
         order = Order.objects.create(name='Олена', phone='1')
@@ -339,7 +362,7 @@ class ShopTests(TestCase):
     def test_deleting_a_category_keeps_its_products(self):
         self.client.force_login(self.manager)
         self.client.post(reverse('shop_manage:category_list'), 
-                         {'name': 'Посуд', 'slug': 'tableware', 'position': 1, 'icon': 'ic-bag', 'parent': self.merch.pk})
+                         {'kind': 'category', 'name': 'Посуд', 'slug': 'tableware', 'parent': self.merch.pk})
         self.assertTrue(Category.objects.filter(slug='tableware').exists())
         self.client.post(reverse('shop_manage:category_delete', args=[self.clothes.pk]))
         self.shirt.refresh_from_db()

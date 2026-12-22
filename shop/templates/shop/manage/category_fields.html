@@ -1,0 +1,61 @@
+{% comment %}
+Поля розділу чи категорії (`shop.forms.CategoryForm`) — для нової й для
+редагування. Поля «лише для категорії» і «лише для розділу» перемикає CSS за
+обраним «Що додаємо» (`.category-form` у platform.css), без скрипта.
+{% endcomment %}
+{% csrf_token %}
+{{ form.non_field_errors }}
+{% if form.kind %}
+<fieldset class="form-field pick">
+    <legend>{{ form.kind.label }}</legend>
+    <div class="pick-list pick-list-wide">
+        {% for radio in form.kind %}<label class="pick-item">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+    </div>
+    <small class="muted only-category">Фільтр усередині розділу, наприклад «Перегінні куби» в обладнанні. На сайті з'явиться з першим опублікованим товаром.</small>
+    <small class="muted only-department">Велика плитка вгорі магазину, як «Обладнання». На сайті з'явиться одразу.</small>
+</fieldset>
+{% endif %}
+{% if form.parent %}
+<fieldset class="form-field pick only-category">
+    <legend>{{ form.parent.label }}</legend>
+    <div class="pick-list">
+        {% for radio in form.parent %}<label class="pick-item">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+    </div>
+    {{ form.parent.errors }}
+</fieldset>
+{% endif %}
+<div class="form-field">
+    <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+    {{ form.name }}
+    {{ form.name.errors }}
+    <small class="muted">Українською — так її побачать покупці.</small>
+</div>
+<div class="form-field">
+    <label for="{{ form.slug.id_for_label }}">{{ form.slug.label }}</label>
+    {{ form.slug }}
+    {{ form.slug.errors }}
+    <small class="muted">Одне-два слова для посилання: /academy/shop/?category=<b>yeast</b></small>
+</div>
+{% if form.icon %}
+<fieldset class="form-field pick only-department">
+    <legend>{{ form.icon.label }}</legend>
+    <div class="pick-list">
+        {% for radio in form.icon %}<label class="pick-item pick-icon" title="{{ radio.choice_label }}">{{ radio.tag }}<span><svg class="ic" aria-hidden="true"><use href="#{{ radio.data.value }}"></use></svg><span class="visually-hidden">{{ radio.choice_label }}</span></span></label>{% endfor %}
+    </div>
+    {{ form.icon.errors }}
+</fieldset>
+<div class="form-field only-department">
+    <label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
+    {{ form.text }}
+    {{ form.text.errors }}
+    <small class="muted">{{ form.text.help_text }}</small>
+</div>
+{% endif %}
+{% if form.position %}
+<div class="form-field">
+    <label for="{{ form.position.id_for_label }}">{{ form.position.label }}</label>
+    {{ form.position }}
+    {{ form.position.errors }}
+    <small class="muted">{{ form.position.help_text }}</small>
+</div>
+{% endif %}

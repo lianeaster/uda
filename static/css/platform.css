@@ -445,7 +445,7 @@ html.platform {
     border: 1px solid var(--border);
     background: #fff;
 }
-/* Список товарів: фото не стискається, назві — найбільше місця; на вузькому
+/* Списки товарів і категорій: фото не стискається, назві — найбільше місця; на вузькому
    екрані таблиця гортається вбік, а не обрізається. */
 .product-table { overflow-x: auto; }
 .product-table th { white-space: nowrap; }
@@ -465,7 +465,34 @@ html.platform {
 @media (max-width: 900px) {
     .order-layout { grid-template-columns: 1fr; }
 }
-.category-add { max-width: 520px; }
+.category-add { max-width: 620px; }
+#nove { scroll-margin-top: 110px; }
+/* Розділ чи категорія: видно лише поля обраного. Без :has() видно всі —
+   зайве сервер однаково відкине. */
+.category-form:has([name=kind][value=category]:checked) .only-department,
+.category-form:has([name=kind][value=department]:checked) .only-category { display: none; }
+/* Вибір кнопками замість випадного списку: усі варіанти одразу перед очима. */
+.pick { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
+.pick legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.pick-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick-item { position: relative; margin: 0; cursor: pointer; }
+.pick-item input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick-item > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--paper);
+    font-weight: 600;
+}
+.pick-item:hover > span { border-color: var(--u-green-800); }
+.pick-item input:checked + span { background: var(--u-green-900); border-color: var(--u-green-900); color: #fff; }
+.pick-item input:focus-visible + span { outline: 2px solid var(--u-gold); outline-offset: 2px; }
+.pick-list-wide .pick-item { flex: 1 1 200px; }
+.pick-icon > span { width: 52px; height: 52px; padding: 0; font-size: 26px; }
 .category-add:hover { transform: none; }
 
 .order-bulk { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }

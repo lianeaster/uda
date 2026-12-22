@@ -155,14 +155,18 @@ class CategoryListView(UserManagementRequiredMixin, View):
         return render(request, self.template_name, {'categories': categories, 'form': form})
 
     def get(self, request):
-        return self._render(request, CategoryForm())
+        # «+ Категорія» біля розділу веде сюди з ?parent=<id>: розділ уже обрано.
+        return self._render(request, CategoryForm(initial={'parent': request.GET.get('parent')}))
 
     def post(self, request):
         form = CategoryForm(request.POST)
         if not form.is_valid():
             return self._render(request, form)
         category = form.save()
-        messages.success(request, f'Категорію «{category.name}» додано.')
+        if category.parent_id:
+            messages.success(request, f'Категорію «{category.name}» додано в розділ «{category.parent.name}».')
+        else:
+            messages.success(request, f'Розділ «{category.name}» додано — він уже на сайті.')
         return redirect('shop_manage:category_list')
 
 
@@ -172,7 +176,7 @@ class CategoryUpdateView(UserManagementRequiredMixin, UpdateView):
     template_name = 'shop/manage/category_form.html'
 
     def get_success_url(self):
-        messages.success(self.request, f'Категорію «{self.object.name}» збережено.')
+        messages.success(self.request, f'«{self.object.name}» збережено.')
         return reverse('shop_manage:category_list')
 
 

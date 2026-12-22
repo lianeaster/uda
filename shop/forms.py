@@ -2,6 +2,7 @@ import re
 
 from django import forms
 from django.db import models
+from django.utils.text import slugify
 
 from .cart import MAX_QUANTITY
 from .models import Category, Order, OrderItem, Product, ProductPhoto, OPTION_SEPARATOR, parse_options
@@ -110,19 +111,72 @@ class ProductForm(forms.ModelForm):
 
 
 class CategoryForm(forms.ModelForm):
+    """Розділ магазину або категорія в ньому — форма питає лише потрібне.
+
+    Нове: спершу «що додаємо», далі поля саме для цього (зайві ховає CSS,
+    `.category-form` у platform.css), а порядок ставимо самі — в кінець.
+    Наявне: чим воно є, вже відомо, тож вибору немає, зате є порядок.
+    """
+
+    CATEGORY, DEPARTMENT = 'category', 'department'
+
+    kind = forms.ChoiceField(label='Що додаємо', widget=forms.RadioSelect, initial=CATEGORY, choices=[
+        (CATEGORY, 'Категорію в розділ'), (DEPARTMENT, 'Новий розділ')])
+    # Не SlugField: «Yeast for Whisky» — не помилка, самі зробимо yeast-for-whisky.
+    slug = forms.CharField(label='Адреса англійською', max_length=60, error_messages={
+        'unique': 'Така адреса вже зайнята.'}, widget=forms.TextInput(attrs={
+        'placeholder': 'yeast', 'autocapitalize': 'none', 'autocomplete': 'off', 'spellcheck': 'false'}))
+
     class Meta:
         model = Category
-        fields = ['name', 'slug', 'parent', 'position', 'text', 'icon']
+        fields = ['parent', 'name', 'slug', 'text', 'icon', 'position']
+        labels = {'parent': 'У який розділ', 'text': 'Короткий опис', 'icon': 'Піктограма'}
+        widgets = {'parent': forms.RadioSelect, 'icon': forms.RadioSelect}
+        help_texts = {'text': 'Одне речення на плитці розділу. Можна без нього.'}
+        error_messages = {'name': {'unique': 'Така назва вже є.'}}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Рівнів лише два: розділ, у якому вже є категорії, сам у розділ не йде.
-        departments = Category.objects.departments().exclude(pk=self.instance.pk)
-        if self.instance.pk and self.instance.children.exists():
-            departments = departments.none()
-        self.fields['parent'].queryset = departments
-        self.fields['parent'].empty_label = '— це розділ магазину —'
+        self.fields['name'].widget.attrs['autocomplete'] = 'off'
+        self.fields['parent'].queryset = Category.objects.departments()
+        self.fields['parent'].empty_label = None
+        if not self.instance.pk:
+            del self.fields['position']
+        else:
+            del self.fields['kind']
+            for name in ('text', 'icon') if self.instance.parent_id else ('parent',):
+                del self.fields[name]
 
+    @property
+    def is_department(self):
+        return self.instance.pk and not self.instance.parent_id
+
+    def clean_slug(self):
+        slug = slugify(self.cleaned_data['slug'])
+        if not slug:
+            raise forms.ValidationError('Напишіть англійською, наприклад yeast.')
+        return slug
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('kind') == self.DEPARTMENT:
+            cleaned['parent'] = None
+            self.errors.pop('parent', None)
+        elif 'parent' in self.fields:
+            if not cleaned.get('parent'):
+                self.add_error('parent', 'Оберіть розділ.')
+            # Опис і піктограма — лише для розділу: те, що встигли ввести, не зберігаємо.
+            cleaned.update({name: Category._meta.get_field(name).get_default()
+                            for name in ('text', 'icon') if name in self.fields})
+            for name in ('text', 'icon'):
+                self.errors.pop(name, None)
+        return cleaned
+
+    def save(self, commit=True):
+        if not self.instance.pk:
+            last = Category.objects.filter(parent=self.instance.parent).aggregate(last=models.Max('position'))['last']
+            self.instance.position = 0 if last is None else last + 1
+        return super().save(commit)
 
 class CatalogFilterForm(forms.Form):
     """Фільтри й сортування каталогу — з адреси (`?category=…&sort=…`).

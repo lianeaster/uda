@@ -4,12 +4,11 @@
 <div class="container">
     <div class="form-page">
         <h1>{% if object.parent_id %}Категорія{% else %}Розділ магазину{% endif %}</h1>
-        <form method="post">
-            {% csrf_token %}
-            {% include "schedule/includes/form_fields.html" %}
+        <form method="post" class="category-form">
+            {% include "shop/manage/category_fields.html" %}
             <button type="submit" class="btn" style="width:100%;">Зберегти</button>
         </form>
-        <p style="text-align:center;margin-top:16px;"><a href="{% url 'shop_manage:category_list' %}">&larr; До категорій</a></p>
+        <p style="text-align:center;margin-top:16px;"><a href="{% url 'shop_manage:category_list' %}">&larr; До розділів і категорій</a></p>
     </div>
 </div>
 {% endblock %}

@@ -9,10 +9,11 @@
         </div>
         <div class="page-header-actions">
             <a href="{% url 'shop_manage:product_list' %}" class="btn btn-secondary">Товари</a>
+            <a href="#nove" class="btn">+ Додати</a>
         </div>
     </div>
 
-    <div class="table-card">
+    <div class="table-card product-table">
     <table data-table>
         <thead>
             <tr>
@@ -31,6 +32,7 @@
                 <td>{{ category.position }}</td>
                 <td data-sort="{{ category.total }}">{{ category.published }} / {{ category.total }}</td>
                 <td class="row-actions">
+                    {% if not category.parent_id %}<a href="?parent={{ category.pk }}#nove">+ Категорія</a>{% endif %}
                     <a href="{% url 'shop_manage:category_edit' category.pk %}">Редагувати</a>
                     <form class="inline-form" method="post" action="{% url 'shop_manage:category_delete' category.pk %}"
                           onsubmit="return confirm('Видалити категорію «{{ category.name|escapejs }}»? Товари лишаться, але без категорії.');">
@@ -46,10 +48,10 @@
     </table>
     </div>
 
-    <h2 class="section-title">Новий розділ чи категорія</h2>
-    <form method="post" class="card category-add">
-        {% csrf_token %}
-        {% include "schedule/includes/form_fields.html" %}
+    {# Якір — і для кнопок угорі, і щоб після помилки сторінка відкрилась на формі, а не вгорі. #}
+    <h2 class="section-title" id="nove">Додати до магазину</h2>
+    <form method="post" action="{% url 'shop_manage:category_list' %}#nove" class="card category-form category-add">
+        {% include "shop/manage/category_fields.html" %}
         <button type="submit" class="btn">Додати</button>
     </form>
 </div>
