@@ -110,7 +110,7 @@ class ProductForm(forms.ModelForm):
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
-        fields = ['name', 'slug', 'parent', 'position', 'text', 'icon', 'payment_as']
+        fields = ['name', 'slug', 'parent', 'position', 'text', 'icon']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

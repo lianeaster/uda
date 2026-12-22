@@ -1,8 +1,11 @@
 import re
 
+from django.core.signing import BadSignature, Signer
 from django.db import models
 from django.db.models.functions import Coalesce
 from django.urls import reverse
+
+PAY_SIGNER = Signer(sep='.', salt='shop.order.pay')
 
 
 class CategoryQuerySet(models.QuerySet):
@@ -46,9 +49,6 @@ class Category(models.Model):
     text = models.CharField('Опис розділу', max_length=200, blank=True,
                             help_text='Лише для розділу: одне речення на плитці.')
     icon = models.CharField('Піктограма розділу', max_length=20, choices=Icon.choices, default=Icon.BAG)
-    payment_as = models.CharField('У призначенні платежу', max_length=60, blank=True,
-                                  help_text='Лише для розділу: «Оплата за …». Порожньо — «товари».')
-
     objects = CategoryQuerySet.as_manager()
 
     class Meta:
@@ -196,10 +196,10 @@ class ProductPhoto(models.Model):
 
 
 class Order(models.Model):
-    """Замовлення з сайту. Людина платить карткою через WayForPay одразу
-    (`shop.wayforpay`: тоді замовлення стає «Оплаченим» само) або лишає
-    телефон: менеджер дзвонить і підтверджує, людина платить за IBAN на
-    рахунок ФОП (`shop.content`). Після оплати замовлення їде Новою поштою.
+    """Замовлення з сайту. Оплата лише через WayForPay (`shop.wayforpay`):
+    одразу після оформлення або за посиланням від менеджера (`pay_token`),
+    коли суму треба спершу погодити. Щойно гроші надійшли, замовлення саме
+    стає «Оплаченим» і їде до клієнта.
 
     Рядки замовлення зберігають назву й ціну на момент замовлення — товар
     потім можуть перейменувати, переоцінити чи прибрати з каталогу.
@@ -258,6 +258,23 @@ class Order(models.Model):
     @property
     def is_open(self):
         return self.status in {self.Status.NEW, self.Status.CONFIRMED, self.Status.PAID}
+
+    @property
+    def is_paid(self):
+        """Гроші надійшли — або менеджер сам поставив статус після оплати."""
+        return bool(self.paid_at) or self.status in {self.Status.PAID, self.Status.SENT, self.Status.DONE}
+
+    @property
+    def pay_token(self):
+        """Підписаний номер для посилання на оплату: чужого замовлення не вгадати."""
+        return PAY_SIGNER.sign(self.pk)
+
+    @classmethod
+    def by_pay_token(cls, token):
+        try:
+            return cls.objects.filter(pk=PAY_SIGNER.unsign(token)).first()
+        except BadSignature:
+            return None
 
     @property
     def payable_online(self):

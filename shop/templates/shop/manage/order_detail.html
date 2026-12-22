@@ -60,7 +60,7 @@
             </form>
             <p class="muted order-updated">Змінено {{ order.updated_at|date:"d.m.Y H:i" }}</p>
 
-            {# Після дзвінка — надіслати клієнтові суму й реквізити (Viber, Telegram, SMS). #}
+            {# Надіслати клієнтові суму й посилання на оплату (Viber, Telegram, SMS). #}
             <h2 class="section-title order-message-title">Текст для клієнта</h2>
             <textarea class="order-message" rows="10" readonly data-copy-source>{{ client_message }}</textarea>
             <button type="button" class="btn btn-secondary btn-small" data-copy-from>Скопіювати</button>

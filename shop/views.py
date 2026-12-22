@@ -1,10 +1,10 @@
 """Магазин на сайті Академії дистиляції — обладнання, дріжджі, мерч: каталог, картка товару, кошик.
 
-Замовлення лягає на платформу (`/shop/`). Далі два шляхи: оплатити карткою
-одразу через WayForPay (`shop.wayforpay`, коли ключі задано) — замовлення
-стає «Оплаченим» само; або чекати дзвінка менеджера й платити за IBAN на
-рахунок ФОП (`shop.content`). Хто не хоче заповнювати форму, може подзвонити
-або надіслати кошик листом — обидва шляхи стоять поруч із формою.
+Замовлення лягає на платформу (`/shop/`), і людина одразу платить через
+WayForPay (`shop.wayforpay`) — тоді замовлення саме стає «Оплаченим». Якщо
+суму ще треба погодити (товар без ціни), менеджер дзвонить, вписує її й
+надсилає посилання на оплату (`OrderLinkView`). Хто не хоче заповнювати
+форму, може подзвонити або надіслати кошик листом.
 """
 
 import json
@@ -15,7 +15,7 @@ from urllib.parse import quote
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Case, Count, Q, When
-from django.http import HttpResponseBadRequest, JsonResponse, QueryDict
+from django.http import Http404, HttpResponseBadRequest, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
@@ -35,38 +35,25 @@ SHOP_TITLE = 'Магазин Академії'
 LAST_ORDER_KEY = 'shop_last_order'
 
 # Як іде замовлення — однаково на сторінці каталогу й у кошику.
-STEPS_ONLINE = [
-    {'icon': 'ic-checklist', 'title': 'Оформіть замовлення',
-     'text': 'Кошик, ім\'я, телефон і відділення Нової пошти — без реєстрації.'},
-    {'icon': 'ic-ledger', 'title': 'Оплатіть',
-     'text': 'Карткою, Apple Pay чи Google Pay одразу на сайті — або за IBAN після дзвінка менеджера.'},
-    {'icon': 'ic-phone', 'title': 'Підтвердимо',
-     'text': 'Оплату карткою бачимо одразу; якщо щось уточнити — зателефонуємо в робочий час.'},
-    {'icon': 'ic-bag', 'title': 'Отримайте',
-     'text': f'Відправимо Новою поштою протягом {content.SHIP_WITHIN_DAYS} робочих днів після оплати '
-             'або заберете в Академії.'},
-]
-
 STEPS = [
     {'icon': 'ic-checklist', 'title': 'Оформіть замовлення',
-     'text': 'Кошик, ім\'я, телефон і відділення Нової пошти — без реєстрації й без оплати на сайті.'},
-    {'icon': 'ic-phone', 'title': 'Менеджер зателефонує',
-     'text': 'У робочий час підтвердимо наявність і суму замовлення.'},
-    {'icon': 'ic-ledger', 'title': 'Оплата за IBAN',
-     'text': 'Переказ на рахунок ФОП з будь-якого банку; у призначенні — номер замовлення.'},
+     'text': 'Кошик, ім\'я, телефон і доставка — без реєстрації.'},
+    {'icon': 'ic-card', 'title': 'Оплатіть',
+     'text': 'Карткою, Apple Pay чи Google Pay на захищеній сторінці WayForPay.'},
+    {'icon': 'ic-phone', 'title': 'Підтвердимо',
+     'text': 'Оплату бачимо одразу; якщо щось уточнити — зателефонуємо в робочий час.'},
     {'icon': 'ic-bag', 'title': 'Отримайте',
-     'text': f'Відправимо Новою поштою протягом {content.SHIP_WITHIN_DAYS} робочих днів після оплати '
+     'text': f'Відправимо Новою поштою до {content.SHIP_WITHIN_DAYS} днів після оплати '
              'або заберете в Академії.'},
 ]
 
 
 def payment_context():
     """Як платити — для блоку «Оплата й доставка» на всіх сторінках магазину."""
-    online = wayforpay.enabled()
     return {
-        'online_payment': online,
-        'payment_points': content.PAYMENT_POINTS_ONLINE if online else content.PAYMENT_POINTS,
-        'steps': STEPS_ONLINE if online else STEPS,
+        'online_payment': wayforpay.enabled(),
+        'payment_points': content.PAYMENT_POINTS,
+        'steps': STEPS,
     }
 
 
@@ -214,13 +201,10 @@ class CartView(View):
     def get(self, request):
         order, payment = None, {}
         if 'done' in request.GET:
-            # Номер і реквізити показуємо лише тому, хто це замовлення щойно зробив.
+            # Замовлення показуємо лише тому, хто його щойно зробив або прийшов за посиланням.
             order = last_order(request)
             if order:
-                payment = {'payee': content.PAYEE if content.has_payee() else None,
-                           'purpose': content.purpose(order),
-                           'pay_within': content.PAY_WITHIN_DAYS,
-                           'delivery_cost': content.delivery_cost(order),
+                payment = {'delivery_cost': content.delivery_cost(order),
                            'shipping_note': content.shipping_note(order)}
         return self._render(request, OrderForm(), order=order, **payment)
 
@@ -261,8 +245,20 @@ class CheckoutView(View):
         request.session[LAST_ORDER_KEY] = order.pk
         # Редирект, а не сторінка у відповідь: оновлення подяки не має
         # надсилати замовлення вдруге.
-        if request.POST.get('pay') == 'card' and wayforpay.enabled() and order.payable_online:
+        if wayforpay.enabled() and order.payable_online:
             return redirect('shop:pay')
+        return redirect(reverse('shop:cart') + '?done=1')
+
+
+class OrderLinkView(View):
+    """Посилання від менеджера: відкриває сторінку замовлення з кнопкою оплати
+    на будь-якому пристрої, без тієї сесії, у якій його оформили."""
+
+    def get(self, request, token):
+        order = Order.by_pay_token(token)
+        if order is None:
+            raise Http404
+        request.session[LAST_ORDER_KEY] = order.pk
         return redirect(reverse('shop:cart') + '?done=1')
 
 
@@ -346,7 +342,7 @@ def payment_return(request, outcome):
     elif order.payment_pending or outcome == 'success':
         messages.info(request, 'Платіж обробляється. Щойно банк підтвердить його, замовлення стане оплаченим.')
     else:
-        messages.error(request, 'Оплата не пройшла. Спробуйте ще раз або оплатіть за IBAN після дзвінка менеджера.')
+        messages.error(request, 'Оплата не пройшла. Спробуйте ще раз або іншою карткою.')
     return redirect(reverse('shop:cart') + '?done=1')
 
 

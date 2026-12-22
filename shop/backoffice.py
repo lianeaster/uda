@@ -38,8 +38,9 @@ class OrderDetailView(UserManagementRequiredMixin, View):
     def _render(self, request, order, form):
         return render(request, self.template_name, {
             'order': order, 'form': form,
-            # Готовий текст із сумою й реквізитами — скопіювати в Viber чи SMS після дзвінка.
-            'client_message': client_message(order),
+            # Готовий текст із сумою й посиланням на оплату — скопіювати у Viber чи SMS.
+            'client_message': client_message(order, request.build_absolute_uri(
+                reverse('shop:order_link', args=[order.pay_token]))),
         })
 
     def get(self, request, pk):

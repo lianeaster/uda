@@ -337,7 +337,7 @@
 }
 .shop-payment-wide { margin-top: 36px; max-width: 52em; }
 
-/* Подяка: як оплатити, з реквізитами. */
+/* Подяка: сума й кнопка оплати. */
 .shop-pay-box {
   margin: 28px 0 32px;
   padding: 28px 32px;
@@ -349,11 +349,6 @@
 .shop-pay-box h2 { margin: 0 0 12px; font-size: var(--h3); }
 .shop-pay-box p { font-size: var(--body) !important; }
 .shop-pay-sum strong { font-family: var(--font-head); font-size: 22px; color: var(--ink); }
-.shop-pay-facts { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; margin: 16px 0; }
-.shop-pay-facts dt { color: var(--ink-muted); font-size: var(--small); padding-top: 2px; }
-.shop-pay-facts dd { margin: 0; overflow-wrap: anywhere; }
-.shop-pay-facts code, .shop-pay-purpose { font-family: inherit; font-weight: 600; color: var(--ink); }
-.shop-pay-box .link-button { margin-left: 8px; font-size: var(--small); color: var(--copper-dark); }
 
 /* Нова пошта: підказки під полем міста й відділення. */
 .shop-np { display: grid; gap: 16px; }
@@ -400,8 +395,6 @@
   .shop-dep { padding: 14px 16px; gap: 14px; }
   .shop-dep-icon { font-size: 32px; }
   .shop-pay-box { padding: 22px 20px; }
-  .shop-pay-facts { grid-template-columns: 1fr; gap: 2px; }
-  .shop-pay-facts dd { margin-bottom: 10px; }
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .shop-card .course-content { padding: 12px 12px 14px; }
   .shop-card .course-content h3 { font-size: 16px; }
@@ -415,10 +408,7 @@
   .shop-line .shop-qty { justify-self: start; }
 }
 
-/* Оплата карткою (WayForPay): на подяці — окремий блок над реквізитами IBAN. */
-.shop-pay-card { margin-bottom: 16px; border-color: var(--copper); }
-.shop-pay-card .btn { margin: 4px 0 10px; }
-.shop-checkout-alt { margin-top: 10px; }
+.shop-pay-box .btn { margin: 4px 0 10px; }
 
 /* Кнопка оплати з логотипом WayForPay: логотип темно-синій із бірюзою, тож
    кнопка біла з темною рамкою — на мідній він би не читався. */
