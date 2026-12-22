@@ -31,8 +31,8 @@ class ShopTests(TestCase):
     def setUpTestData(cls):
         cls.socks = Product.objects.get(slug='shkarpetky-lyudy-svoi')
         cls.merch = Category.objects.get(slug='merch')
-        cls.yeast = Category.objects.get(slug='drizhdzhi')
-        cls.clothes = Category.objects.create(name='Одяг', slug='odyag', parent=cls.merch)
+        cls.yeast = Category.objects.get(slug='yeast')
+        cls.clothes = Category.objects.create(name='Одяг', slug='clothes', parent=cls.merch)
         cls.shirt = Product.objects.create(
             name='Футболка', slug='futbolka', summary='Бавовна', price=650, category=cls.clothes,
             sizes='S, M, L', image=photo(), is_published=True)
@@ -65,8 +65,8 @@ class ShopTests(TestCase):
         return [p.slug for p in response.context['products']]
 
     def test_catalog_filters_by_category_stock_and_price(self):
-        self.assertEqual(self.catalog(category='odyag'), ['futbolka'])
-        self.assertEqual(self.catalog(category='shkarpetky'), [self.socks.slug])
+        self.assertEqual(self.catalog(category='clothes'), ['futbolka'])
+        self.assertEqual(self.catalog(category='socks'), [self.socks.slug])
         self.assertEqual(self.catalog(price_max=200), [self.socks.slug])
         self.assertEqual(self.catalog(price_min=200), ['futbolka'])
         Product.objects.filter(pk=self.shirt.pk).update(in_stock=False)
@@ -80,10 +80,10 @@ class ShopTests(TestCase):
         self.assertEqual(self.catalog(sort='dear'), ['futbolka', self.socks.slug, 'kepka'])
 
     def test_empty_categories_are_not_offered(self):
-        Category.objects.create(name='Посуд', slug='posud', parent=self.merch)
+        Category.objects.create(name='Посуд', slug='tableware', parent=self.merch)
         page = self.client.get(reverse('shop:catalog'), {'category': 'merch'}).content.decode()
-        self.assertIn('?category=odyag', page)
-        self.assertNotIn('?category=posud', page)
+        self.assertIn('?category=clothes', page)
+        self.assertNotIn('?category=tableware', page)
 
     def test_departments_hold_their_categories(self):
         self.assertEqual(self.socks.category.parent, self.merch)
@@ -93,8 +93,12 @@ class ShopTests(TestCase):
                          [('Обладнання', 0), ('Дріжджі', 0), ('Мерч', 2)])
         self.assertNotContains(response, 'Підберемо під запит')
 
-    def test_empty_department_asks_to_call(self):
+    def test_unknown_category_shows_the_whole_shop(self):
         response = self.client.get(reverse('shop:catalog'), {'category': 'obladnannya'})
+        self.assertRedirects(response, reverse('shop:catalog'))
+
+    def test_empty_department_asks_to_call(self):
+        response = self.client.get(reverse('shop:catalog'), {'category': 'equipment'})
         self.assertContains(response, 'Підберемо під запит')
         self.assertContains(response, 'tel:')
 
@@ -335,8 +339,8 @@ class ShopTests(TestCase):
     def test_deleting_a_category_keeps_its_products(self):
         self.client.force_login(self.manager)
         self.client.post(reverse('shop_manage:category_list'), 
-                         {'name': 'Посуд', 'slug': 'posud', 'position': 1, 'icon': 'ic-bag', 'parent': self.merch.pk})
-        self.assertTrue(Category.objects.filter(slug='posud').exists())
+                         {'name': 'Посуд', 'slug': 'tableware', 'position': 1, 'icon': 'ic-bag', 'parent': self.merch.pk})
+        self.assertTrue(Category.objects.filter(slug='tableware').exists())
         self.client.post(reverse('shop_manage:category_delete', args=[self.clothes.pk]))
         self.shirt.refresh_from_db()
         self.assertIsNone(self.shirt.category)

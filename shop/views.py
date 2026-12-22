@@ -100,6 +100,9 @@ class CatalogView(View):
         params = request.GET.copy()
         slug = form.cleaned_data.get('category') or ''
         category = Category.objects.select_related('parent').filter(slug=slug).first()
+        if slug and category is None:
+            # Стара чи помилкова адреса — показуємо весь магазин, а не порожню сторінку.
+            return redirect('shop:catalog')
         department = category.department if category else None
 
         # Скільки товарів у кожній категорії; у розділу — свої плюс його категорій.
@@ -108,7 +111,7 @@ class CatalogView(View):
         counts = {c.pk: c.own + sum(k.own for k in rows if k.parent_id == c.pk) for c in rows}
         inside = [c for c in rows if department and c.parent_id == department.pk and counts[c.pk]]
         if slug:
-            total = counts.get(category.pk, 0) if category else 0
+            total = counts[category.pk]
         else:
             total = published.count()
         title = f'{category.name} — {SHOP_TITLE}' if category else SHOP_TITLE

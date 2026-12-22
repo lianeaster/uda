@@ -36,7 +36,8 @@ class Category(models.Model):
 
     name = models.CharField('Назва', max_length=60, unique=True)
     slug = models.SlugField('Адреса', max_length=60, unique=True,
-                            help_text='Латиницею, через дефіс: /academy/shop/?category=<адреса>')
+                            help_text='Англійським словом: equipment, yeast, socks. '
+                                      'На сайті: /academy/shop/?category=<адреса>')
     parent = models.ForeignKey('self', on_delete=models.PROTECT, null=True, blank=True,
                                related_name='children', verbose_name='Розділ',
                                help_text='Порожньо — це сам розділ магазину, як «Обладнання».')
