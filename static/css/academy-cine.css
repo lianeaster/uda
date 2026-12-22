@@ -139,14 +139,20 @@
   .cc-home.a-game { padding: 96px 64px 80px; }
   .a-game .cc-home-seal { box-shadow: 0 24px 60px rgba(0, 0, 0, .45), 0 0 0 8px rgba(250, 246, 239, .08); }
   .a-game .a-halo {
-    display: block; position: absolute; z-index: 1; left: -52px; top: -44px; width: 164px; height: 164px;
+    display: block; position: absolute; z-index: 1; left: -54px; top: -46px; width: 164px; height: 164px;
     border-radius: 50%; pointer-events: none; border: 1px solid rgba(231, 185, 138, .3);
     background: conic-gradient(from 0deg, transparent 0 6%, #f5d9b8 14%, transparent 24% 52%, rgba(214, 160, 106, .85) 60%, transparent 70%);
     -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
     mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
   }
-  .motion .a-game .a-halo { animation: a-orbit 9s linear infinite; }
+  /* Знак погойдується, і ореол гойдається з ним: інакше знак виїжджає зі
+     свого кола. Гойдання — окремою властивістю translate, бо transform ореолу
+     зайнятий обертанням; обидва стартують разом, тож ідуть у такт. */
+  .a-game .cc-home-seal { animation: none; }
+  .motion .a-game .cc-home-seal { animation: a-bob 6s ease-in-out infinite; }
+  .motion .a-game .a-halo { animation: a-orbit 9s linear infinite, a-bob 6s ease-in-out infinite; }
 }
+@keyframes a-bob { 50% { translate: 0 -12px; } }
 @keyframes a-orbit { to { transform: rotate(360deg); } }
 .cc-home.a-game.is-playing { padding: 0; border-radius: 0; background: none; }
 .a-game.is-playing .a-halo { display: none; }
