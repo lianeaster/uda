@@ -13,7 +13,6 @@ from django.views.generic import CreateView, ListView, UpdateView
 
 from accounts.mixins import UserManagementRequiredMixin
 
-from .content import client_message
 from .forms import CategoryForm, OrderManageForm, ProductForm, ProductPhotoForm
 from .models import Category, Order, OrderItem, Product, ProductPhoto
 
@@ -36,12 +35,7 @@ class OrderDetailView(UserManagementRequiredMixin, View):
     template_name = 'shop/manage/order_detail.html'
 
     def _render(self, request, order, form):
-        return render(request, self.template_name, {
-            'order': order, 'form': form,
-            # Готовий текст із сумою й посиланням на оплату — скопіювати у Viber чи SMS.
-            'client_message': client_message(order, request.build_absolute_uri(
-                reverse('shop:order_link', args=[order.pay_token]))),
-        })
+        return render(request, self.template_name, {'order': order, 'form': form})
 
     def get(self, request, pk):
         order = get_object_or_404(Order, pk=pk)

@@ -60,11 +60,6 @@
             </form>
             <p class="muted order-updated">Змінено {{ order.updated_at|date:"d.m.Y H:i" }}</p>
 
-            {# Надіслати клієнтові суму й посилання на оплату (Viber, Telegram, SMS). #}
-            <h2 class="section-title order-message-title">Текст для клієнта</h2>
-            <textarea class="order-message" rows="10" readonly data-copy-source>{{ client_message }}</textarea>
-            <button type="button" class="btn btn-secondary btn-small" data-copy-from>Скопіювати</button>
-
             <form class="order-delete" method="post" action="{% url 'shop_manage:order_delete' order.pk %}"
                   onsubmit="return confirm('Видалити замовлення №{{ order.pk }} назавжди? Якщо клієнт просто передумав — краще статус «Скасоване».');">
                 {% csrf_token %}
@@ -73,16 +68,4 @@
         </div>
     </div>
 </div>
-<script>
-// Скопіювати текст для клієнта одним кліком.
-document.querySelectorAll('[data-copy-from]').forEach(function (button) {
-    button.addEventListener('click', function () {
-        var text = document.querySelector('[data-copy-source]').value;
-        navigator.clipboard.writeText(text).then(function () {
-            button.textContent = 'Скопійовано';
-            setTimeout(function () { button.textContent = 'Скопіювати'; }, 1500);
-        });
-    });
-});
-</script>
 {% endblock %}

@@ -1,11 +1,8 @@
 import re
 
-from django.core.signing import BadSignature, Signer
 from django.db import models
 from django.db.models.functions import Coalesce
 from django.urls import reverse
-
-PAY_SIGNER = Signer(sep='.', salt='shop.order.pay')
 
 
 class CategoryQuerySet(models.QuerySet):
@@ -103,10 +100,9 @@ class Product(models.Model):
                                help_text='Одне-два речення для картки в каталозі.')
     description = models.TextField('Опис', blank=True,
                                    help_text='Абзаци — через порожній рядок.')
-    # Порожня ціна — не помилка: товар уже можна показати, а ціну назве менеджер.
+    # Обов'язкова у формі (`ProductForm.clean`): без ціни товар не оплатити.
     price = models.PositiveIntegerField('Ціна, грн', null=True, blank=True,
-                                        help_text='Порожньо — на сайті «Ціну уточнить менеджер». Якщо ціна є '
-                                                  'в кожного варіанта, сюди сама стане найменша.')
+                                        help_text='Якщо ціна є в кожного варіанта, сюди сама стане найменша.')
     option_name = models.CharField('Що обирає покупець', max_length=40, default='Розмір',
                                    help_text='Назва вибору: «Розмір», «Фасування», «Об\'єм», «Модель».')
     sizes = models.CharField('Варіанти', max_length=300, blank=True,
@@ -196,10 +192,9 @@ class ProductPhoto(models.Model):
 
 
 class Order(models.Model):
-    """Замовлення з сайту. Оплата лише через WayForPay (`shop.wayforpay`):
-    одразу після оформлення або за посиланням від менеджера (`pay_token`),
-    коли суму треба спершу погодити. Щойно гроші надійшли, замовлення саме
-    стає «Оплаченим» і їде до клієнта.
+    """Замовлення з сайту. Оплата лише через WayForPay (`shop.wayforpay`),
+    одразу після оформлення. Щойно гроші надійшли, замовлення саме стає
+    «Оплаченим» і їде до клієнта.
 
     Рядки замовлення зберігають назву й ціну на момент замовлення — товар
     потім можуть перейменувати, переоцінити чи прибрати з каталогу.
@@ -263,18 +258,6 @@ class Order(models.Model):
     def is_paid(self):
         """Гроші надійшли — або менеджер сам поставив статус після оплати."""
         return bool(self.paid_at) or self.status in {self.Status.PAID, self.Status.SENT, self.Status.DONE}
-
-    @property
-    def pay_token(self):
-        """Підписаний номер для посилання на оплату: чужого замовлення не вгадати."""
-        return PAY_SIGNER.sign(self.pk)
-
-    @classmethod
-    def by_pay_token(cls, token):
-        try:
-            return cls.objects.filter(pk=PAY_SIGNER.unsign(token)).first()
-        except BadSignature:
-            return None
 
     @property
     def payable_online(self):

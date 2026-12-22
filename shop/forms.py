@@ -104,6 +104,8 @@ class ProductForm(forms.ModelForm):
         prices = [price for _label, price in parse_options(cleaned.get('sizes') or '')]
         if prices and None not in prices:
             cleaned['price'] = min(prices)
+        elif not cleaned.get('price') and 'price' not in self.errors:
+            self.add_error('price', 'Вкажіть ціну — без неї товар не оплатити.')
         return cleaned
 
 

@@ -127,9 +127,7 @@ class ShopTests(TestCase):
         self.checkout(delivery='agreed')
         order = Order.objects.get()
         self.assertEqual((order.delivery, order.np_city), ('agreed', ''))
-        message = content.client_message(order, 'link')
-        self.assertIn('доставку погодимо окремо', message)
-        self.assertNotIn('Новою поштою', message)
+        self.assertIn('погодить менеджер', content.shipping_note(order))
 
     @override_settings(NOVA_POSHTA_ONLINE=True)
     def test_nova_poshta_suggestions_are_cached(self):
@@ -279,6 +277,8 @@ class ShopTests(TestCase):
         for sizes in ('30 л = дорого', '30 л = 900,50 л = 1200', '30 л, 30 л'):
             response = self.client.post(reverse('shop_manage:product_add'), {**data, 'sizes': sizes, 'image': photo()})
             self.assertIn('sizes', response.context['form'].errors, sizes)
+        response = self.client.post(reverse('shop_manage:product_add'), {**data, 'price': '', 'image': photo()})
+        self.assertIn('price', response.context['form'].errors)
         self.client.post(reverse('shop_manage:product_add'),
                          {**data, 'sizes': '50 л = 60000, 30 л = 42000', 'image': photo()})
         self.assertEqual(Product.objects.get(slug='kub').price, 42000)
@@ -341,12 +341,6 @@ class ShopTests(TestCase):
         self.shirt.refresh_from_db()
         self.assertIsNone(self.shirt.category)
 
-    def test_without_a_price_the_manager_sends_a_payment_link(self):
-        Product.objects.filter(pk=self.socks.pk).update(price=None)
-        self.add(self.socks)
-        response = self.client.get(self.checkout().url)
-        self.assertContains(response, 'надішле посилання на оплату')
-        self.assertNotContains(response, 'IBAN')
 
 @override_settings(MEDIA_ROOT=MEDIA, WAYFORPAY_MERCHANT_ACCOUNT='test_merch', WAYFORPAY_SECRET_KEY='secret',
                    WAYFORPAY_DOMAIN='ufic.com.ua')
@@ -415,21 +409,6 @@ class WayForPayTests(TestCase):
         fields = self.client.get(reverse('shop:pay')).context['fields']
         self.assertEqual([v for k, v in fields if k in ('productName[]', 'productPrice[]', 'productCount[]')],
                          [f'Замовлення №{order.pk}, магазин Академії', 250, 1])
-
-    def test_manager_sends_a_payment_link_that_works_anywhere(self):
-        _, order = self.order_by_card()
-        self.client.force_login(User.objects.create_user('manager', password='pw', roles=[User.Role.MANAGER]))
-        message = self.client.get(reverse('shop_manage:order_detail', args=[order.pk])).context['client_message']
-        link = reverse('shop:order_link', args=[order.pay_token])
-        self.assertIn('До оплати: 300 грн', message)
-        self.assertIn(f'http://testserver{link}', message)
-        phone = self.client_class()
-        self.assertContains(phone.get(link, follow=True), reverse('shop:pay'))
-        self.assertEqual(phone.get(reverse('shop:pay')).status_code, 200)
-        self.assertEqual(self.client_class().get(
-            reverse('shop:order_link', args=[f'{order.pk}.forged'])).status_code, 404)
-        Order.objects.filter(pk=order.pk).update(status=Order.Status.CANCELLED)
-        self.assertContains(phone.get(link, follow=True), 'Замовлення скасовано')
 
     def test_forged_or_short_callback_does_not_pay(self):
         _, order = self.order_by_card()

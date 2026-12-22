@@ -1,10 +1,8 @@
 """Магазин на сайті Академії дистиляції — обладнання, дріжджі, мерч: каталог, картка товару, кошик.
 
 Замовлення лягає на платформу (`/shop/`), і людина одразу платить через
-WayForPay (`shop.wayforpay`) — тоді замовлення саме стає «Оплаченим». Якщо
-суму ще треба погодити (товар без ціни), менеджер дзвонить, вписує її й
-надсилає посилання на оплату (`OrderLinkView`). Хто не хоче заповнювати
-форму, може подзвонити або надіслати кошик листом.
+WayForPay (`shop.wayforpay`) — тоді замовлення саме стає «Оплаченим». Хто не
+хоче заповнювати форму, може подзвонити або надіслати кошик листом.
 """
 
 import json
@@ -15,7 +13,7 @@ from urllib.parse import quote
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Case, Count, Q, When
-from django.http import Http404, HttpResponseBadRequest, JsonResponse, QueryDict
+from django.http import HttpResponseBadRequest, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
@@ -201,7 +199,7 @@ class CartView(View):
     def get(self, request):
         order, payment = None, {}
         if 'done' in request.GET:
-            # Замовлення показуємо лише тому, хто його щойно зробив або прийшов за посиланням.
+            # Замовлення показуємо лише тому, хто його щойно зробив.
             order = last_order(request)
             if order:
                 payment = {'delivery_cost': content.delivery_cost(order),
@@ -247,18 +245,6 @@ class CheckoutView(View):
         # надсилати замовлення вдруге.
         if wayforpay.enabled() and order.payable_online:
             return redirect('shop:pay')
-        return redirect(reverse('shop:cart') + '?done=1')
-
-
-class OrderLinkView(View):
-    """Посилання від менеджера: відкриває сторінку замовлення з кнопкою оплати
-    на будь-якому пристрої, без тієї сесії, у якій його оформили."""
-
-    def get(self, request, token):
-        order = Order.by_pay_token(token)
-        if order is None:
-            raise Http404
-        request.session[LAST_ORDER_KEY] = order.pk
         return redirect(reverse('shop:cart') + '?done=1')
 
 

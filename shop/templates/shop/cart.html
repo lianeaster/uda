@@ -27,7 +27,7 @@
         </div>
         {% else %}
         <h1>Дякуємо! Замовлення прийнято</h1>
-        <p>Менеджер Академії зателефонує протягом робочого дня, підтвердить наявність{% if order.total is None %} і ціну{% endif %} та надішле посилання на оплату.</p>
+        <p>Менеджер Академії зателефонує протягом робочого дня й підтвердить замовлення.</p>
         {% endif %}
 
         <div class="hero-actions">
@@ -86,11 +86,7 @@
 
             <div class="consult-form shop-checkout" id="oformyty">
                 <h3>Оформити замовлення</h3>
-                {% if total is None %}
-                <p class="muted">Менеджер зателефонує, погодить ціну й надішле посилання на оплату.</p>
-                {% else %}
                 <p class="muted">Після оформлення — оплата карткою, Apple Pay чи Google Pay на сторінці WayForPay.</p>
-                {% endif %}
                 <form method="post" action="{% url 'shop:checkout' %}#oformyty" class="shop-checkout-form" novalidate>
                     {% csrf_token %}
                     {{ form.non_field_errors }}
