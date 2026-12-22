@@ -1,9 +1,9 @@
-"""Новини Академії дистиляції на платформі: список і редактор.
+"""Новини Академії дистиляції на Адміністративній платформі: список і редактор.
 
 Редактор — як у Blogger: назва зверху, текст на «аркуші» з панеллю
 форматування, збоку налаштування (обкладинка, короткий опис, дата, посилання),
-угорі «Попередній перегляд» і «Опублікувати». Поки що це розділ навчальної
-платформи — як і магазин. Доступ — менеджер і супер-адмін.
+угорі «Попередній перегляд» і «Опублікувати». Доступ — менеджер і
+супер-адмін (`office.access`).
 """
 
 from django.contrib import messages
@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import ListView
 
-from accounts.mixins import UserManagementRequiredMixin
+from office.access import OfficeRequiredMixin
 
 from .forms import PostForm, PostImageForm, web_image
 from .models import FEED_SIZE, Post
@@ -24,7 +24,7 @@ from .richtext import clean_html
 PUBLISH, SAVE, UNPUBLISH = 'publish', 'save', 'unpublish'
 
 
-class PostListView(UserManagementRequiredMixin, ListView):
+class PostListView(OfficeRequiredMixin, ListView):
     template_name = 'core/manage/post_list.html'
     context_object_name = 'posts'
 
@@ -38,7 +38,7 @@ class PostListView(UserManagementRequiredMixin, ListView):
         return context
 
 
-class PostEditView(UserManagementRequiredMixin, View):
+class PostEditView(OfficeRequiredMixin, View):
     """Нова новина (без `pk`) або вже наявна — та сама сторінка."""
 
     template_name = 'core/manage/post_form.html'
@@ -88,7 +88,7 @@ class PostEditView(UserManagementRequiredMixin, View):
         return redirect('news_manage:edit', pk=post.pk)
 
 
-class PostPreviewView(UserManagementRequiredMixin, View):
+class PostPreviewView(OfficeRequiredMixin, View):
     """Сторінка новини так, як її побачать на сайті, — з того, що зараз у
     редакторі, без збереження. Нове фото обкладинки сюди не потрапляє, доки
     його не збережено (файл ще ніде не лежить)."""
@@ -108,7 +108,7 @@ class PostPreviewView(UserManagementRequiredMixin, View):
         })
 
 
-class PostDeleteView(UserManagementRequiredMixin, View):
+class PostDeleteView(OfficeRequiredMixin, View):
     def post(self, request, pk):
         post = get_object_or_404(Post, pk=pk)
         post.delete()
@@ -116,7 +116,7 @@ class PostDeleteView(UserManagementRequiredMixin, View):
         return redirect('news_manage:list')
 
 
-class PostImageUploadView(UserManagementRequiredMixin, View):
+class PostImageUploadView(OfficeRequiredMixin, View):
     """Фото в текст: редактор шле файл, у відповідь — його адреса."""
 
     def post(self, request):

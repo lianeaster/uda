@@ -8,7 +8,4 @@
 <a class="{{ link_class }}" href="{% url 'accounts:person_list' %}">Картки</a>
 {% if user.can_manage_users %}
 <a class="{{ link_class }}" href="{% url 'accounts:user_list' %}">Користувачі</a>
-<a class="{{ link_class }}" href="{% url 'accounting:payroll' %}">Бухгалтерія</a>
-<a class="{{ link_class }}" href="{% url 'shop_manage:order_list' %}">Магазин</a>
-<a class="{{ link_class }}" href="{% url 'news_manage:list' %}">Новини</a>
 {% endif %}

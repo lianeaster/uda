@@ -20,6 +20,7 @@ def site(request):
         # Академій дві; кожна посилається на сусідню.
         'food_academy_name': center.FOOD_ACADEMY_NAME,
         'platform_name': center.PLATFORM_NAME,
+        'office_name': center.OFFICE_NAME,
         # Розділи сайту Центру: шапка Центру й колонка Центру в спільному підвалі.
         'center_nav': center_pages.NAV,
         'center_footer_nav': center_pages.FOOTER_NAV,

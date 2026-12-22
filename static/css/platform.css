@@ -206,6 +206,10 @@ html.platform {
 .platform .form-page { border-radius: var(--radius-xl); }
 .platform .platform-badge { width: 250px; height: 250px; margin-bottom: 12px; }
 
+/* Вхід на Адміністративну платформу: знак і назва рядком — повна емблема
+   (badge.svg) має в собі назву навчальної. */
+.platform .office-mark { display: block; width: 124px; height: auto; margin: 0 auto 14px; }
+
 /* Під карткою входу — виходи на публічні сайти: Центр і обидві академії. */
 .platform .form-page-platform { margin-bottom: 28px; }
 .site-links { display: grid; justify-items: center; gap: 12px; margin: 0 auto 64px; }
@@ -516,10 +520,10 @@ html.platform {
   .material-row .row-actions { flex-basis: 100%; justify-content: flex-start; }
 }
 
-/* Рядок розділів у керування — вісім пунктів, і в шапку поруч зі знаком вони
-   стають лише ширше за 1360px. Вужче — ховаються в сендвіч акаунту, як у всіх
+/* Рядок розділів у керування довший на «Користувачів», і в шапку поруч зі
+   знаком він стає лише ширше за 1000px. Вужче — ховаються в сендвіч акаунту, як у всіх
    на 900px (style.css), а не ламаються в два рядки. */
-@media (max-width: 1360px) {
+@media (max-width: 1000px) {
   .platform.js .main-nav[data-sections="long"] .nav-wide { display: none; }
   .platform.js .main-nav[data-sections="long"] .account-menu-sections {
     display: block; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border);

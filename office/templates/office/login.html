@@ -1,0 +1,15 @@
+{% extends "office/base.html" %}
+{% load static %}
+{% block title %}Вхід — {{ office_name }}{% endblock %}
+{# До входу меню немає — навіть у того, хто вже працює на навчальній платформі. #}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="form-page form-page-platform">
+        <img class="office-mark" src="{% static 'img/platform/mark.svg' %}" alt="" width="124" height="114">
+        <h1>{{ office_name }}</h1>
+        <p class="muted">Для менеджерів і супер-адміністраторів. Логін і пароль — ті самі, що на навчальній платформі.</p>
+        {% include "includes/login-form.html" %}
+    </div>
+</div>
+{% endblock %}

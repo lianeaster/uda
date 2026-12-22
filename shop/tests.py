@@ -11,6 +11,7 @@ from django.urls import reverse
 from PIL import Image
 
 from accounts.models import User
+from office.testing import login_to_office
 from schedule.templatetags.pricing import uah
 
 from . import content, novaposhta, wayforpay
@@ -250,21 +251,21 @@ class ShopTests(TestCase):
         names = ('shop_manage:order_list', 'shop_manage:product_list', 'shop_manage:product_add',
                  'shop_manage:category_list')
         for name in names:
-            self.assertRedirects(self.client.get(reverse(name)), reverse('dashboard:home'))
-        self.client.force_login(self.manager)
+            self.assertRedirects(self.client.get(reverse(name)),
+                                 f"{reverse('office:login')}?next={reverse(name)}")
+        login_to_office(self.client, self.manager)
         for name in names:
             self.assertEqual(self.client.get(reverse(name)).status_code, 200)
 
-    def test_dashboard_shows_new_orders_to_management(self):
+    def test_office_shows_new_orders(self):
         Order.objects.create(name='Олена', phone='1')
-        self.client.force_login(self.manager)
-        page = self.client.get(reverse('dashboard:home')).content.decode()
-        self.assertIn('title">Магазин<', page)
-        self.client.force_login(self.teacher)
-        self.assertNotIn('title">Магазин<', self.client.get(reverse('dashboard:home')).content.decode())
+        login_to_office(self.client, self.manager)
+        page = self.client.get(reverse('office:home'))
+        self.assertContains(page, 'title">Магазин<')
+        self.assertEqual(page.context['orders_new'], 1)
 
     def test_manager_adds_a_product_with_photos(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         response = self.client.post(reverse('shop_manage:product_add'), {
             'name': 'Кепка', 'slug': 'kepka', 'summary': 'Від сонця біля куба',
             'price': '450', 'option_name': 'Розмір', 'image': photo(), 'in_stock': 'on', 'is_published': 'on', 'position': 0})
@@ -275,7 +276,7 @@ class ShopTests(TestCase):
         self.assertContains(self.client.get(cap.get_absolute_url()), 'data-gallery-thumb', count=2)
 
     def test_product_form_checks_option_prices(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         data = {'name': 'Куб', 'slug': 'kub', 'summary': 'Мідь', 'category': self.yeast.pk, 'price': '1',
                 'option_name': "Об'єм", 'in_stock': 'on', 'position': 0}
         for sizes in ('30 л = дорого', '30 л = 900,50 л = 1200', '30 л, 30 л'):
@@ -288,7 +289,7 @@ class ShopTests(TestCase):
         self.assertEqual(Product.objects.get(slug='kub').price, 42000)
 
     def test_department_with_categories_is_not_deleted_or_nested(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         self.client.post(reverse('shop_manage:category_delete', args=[self.merch.pk]))
         self.assertTrue(Category.objects.filter(pk=self.merch.pk).exists())
         self.client.post(reverse('shop_manage:category_edit', args=[self.merch.pk]), {
@@ -297,7 +298,7 @@ class ShopTests(TestCase):
         self.assertIsNone(self.merch.parent)
 
     def test_new_category_form_asks_only_what_is_needed(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         url = reverse('shop_manage:category_list')
         # Категорія: без розділу не додати; адресу приводимо до ладу самі, порядок — у кінець.
         data = {'kind': 'category', 'name': 'Чашки', 'slug': 'Tea Cups', 'text': 'зайве', 'icon': 'ic-still'}
@@ -314,13 +315,13 @@ class ShopTests(TestCase):
         self.assertIn('Напишіть англійською', str(errors['slug']))
 
     def test_plus_category_link_preselects_the_department(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         page = self.client.get(reverse('shop_manage:category_list'), {'parent': self.yeast.pk})
         self.assertContains(page, f'name="parent" value="{self.yeast.pk}" id="id_parent_1" checked')
 
     def test_manager_moves_an_order_along(self):
         order = Order.objects.create(name='Олена', phone='1')
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         self.client.post(reverse('shop_manage:order_detail', args=[order.pk]),
                          {'status': 'sent', 'total': '600', 'manager_note': 'ТТН 2045'})
         order.refresh_from_db()
@@ -333,7 +334,7 @@ class ShopTests(TestCase):
         self.client.force_login(self.teacher)
         self.client.post(reverse('shop_manage:order_delete', args=[order.pk]))
         self.assertTrue(Order.objects.exists())
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         response = self.client.post(reverse('shop_manage:order_delete', args=[order.pk]))
         self.assertRedirects(response, reverse('shop_manage:order_list'))
         self.assertFalse(Order.objects.exists())
@@ -345,7 +346,7 @@ class ShopTests(TestCase):
         self.client.force_login(self.teacher)
         self.client.post(reverse('shop_manage:order_bulk_delete'), {'ids': [first.pk, second.pk]})
         self.assertEqual(Order.objects.count(), 3)
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         self.client.post(reverse('shop_manage:order_bulk_delete'), {'ids': [first.pk, second.pk, 'x']})
         self.assertEqual(list(Order.objects.all()), [kept])
         self.assertContains(self.client.get(reverse('shop_manage:order_list')), 'data-bulk-item')
@@ -353,14 +354,14 @@ class ShopTests(TestCase):
     def test_deleting_a_product_keeps_its_orders(self):
         self.add(self.shirt, size='M')
         self.checkout()
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         self.client.post(reverse('shop_manage:product_delete', args=[self.shirt.pk]))
         item = Order.objects.get().items.get()
         self.assertIsNone(item.product)
         self.assertEqual(item.name, 'Футболка')
 
     def test_deleting_a_category_keeps_its_products(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         self.client.post(reverse('shop_manage:category_list'), 
                          {'kind': 'category', 'name': 'Посуд', 'slug': 'tableware', 'parent': self.merch.pk})
         self.assertTrue(Category.objects.filter(slug='tableware').exists())

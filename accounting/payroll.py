@@ -18,7 +18,6 @@ from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db.models import Q
-from django.urls import reverse
 
 from schedule.models import ScheduleEntry
 from schedule.pricing import teacher_rate
@@ -217,10 +216,9 @@ def sync_payday_tasks(on=None):
             key=key,
             title=f'Виплата викладачам {payday:%d.%m.%Y}',
             notes=f'За заняття {start:%d.%m}–{end:%d.%m.%Y}. '
-                  'Звірте відомість і проведіть виплату.',
+                  'Звірте відомість на Адміністративній платформі UFIC і проведіть виплату.',
             due_date=payday,
             remind_on=payday - dt.timedelta(days=REMIND_DAYS_BEFORE),
-            link=f"{reverse('accounting:payroll')}?payday={payday.isoformat()}",
         ))
     # Дві вкладки відкрили кабінет одночасно — друга просто нічого не додасть.
     Task.objects.bulk_create(missing, ignore_conflicts=True)

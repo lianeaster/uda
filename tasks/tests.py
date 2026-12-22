@@ -103,11 +103,12 @@ class TaskTests(TestCase):
         page = self.client.get(reverse('dashboard:home'))
         self.assertEqual(page.context['tasks_due'], 1)
         self.assertContains(page, '<h3>Мої задачі</h3>', html=False)
-        self.assertContains(page, '<h3>Виплати викладачам</h3>', html=False)
 
-    def test_teachers_have_no_accounting_on_the_dashboard(self):
-        self.client.force_login(self.teacher)
-        page = self.client.get(reverse('dashboard:home'))
-        self.assertContains(page, '<h3>Мої задачі</h3>', html=False)
-        self.assertNotContains(page, 'Виплати викладачам')
-        self.assertNotContains(page, 'Бухгалтерія')
+    def test_the_dashboard_has_no_accounting_for_anyone(self):
+        # Бухгалтерія — на Адміністративній платформі (`office/`).
+        for person in (self.teacher, self.manager):
+            self.client.force_login(person)
+            page = self.client.get(reverse('dashboard:home'))
+            self.assertContains(page, '<h3>Мої задачі</h3>', html=False)
+            self.assertNotContains(page, 'Виплати викладачам')
+            self.assertNotContains(page, 'Бухгалтерія')

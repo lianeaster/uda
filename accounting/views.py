@@ -3,7 +3,7 @@ import datetime as dt
 from django.shortcuts import render
 from django.views import View
 
-from accounts.mixins import UserManagementRequiredMixin
+from office.access import OfficeRequiredMixin
 
 from . import payroll
 
@@ -24,7 +24,7 @@ def _requested_payday(request):
     return payroll.next_payday()
 
 
-class PayrollView(UserManagementRequiredMixin, View):
+class PayrollView(OfficeRequiredMixin, View):
     """Відомість виплат викладачам на 15-те чи 30-те — з розкладу, наживо.
 
     Лише для керування: тут ставки й суми, а їх бачать менеджер і

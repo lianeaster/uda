@@ -70,7 +70,7 @@ Alegreya Sans (див. коментар у `center/base.html`).
 входу — для посилань на публічні сайти.
 {% endcomment %}
 {% block nav_toggle %}{% if not user.is_authenticated %}{{ block.super }}{% endif %}{% endblock %}
-{# У керування розділів удвічі більше, ніж у студента, — і ховатися під сендвіч його рядку треба раніше (platform.css). #}
+{# У керування розділів більше, ніж у студента, — і ховатися під сендвіч його рядку треба раніше (platform.css). #}
 {% block nav_attrs %}{% if not user.is_authenticated %}{{ block.super }}{% elif user.can_manage_users %} data-sections="long"{% endif %}{% endblock %}
 {% block nav %}
 {% if user.is_authenticated %}
@@ -82,26 +82,13 @@ Alegreya Sans (див. коментар у `center/base.html`).
             <span class="visually-hidden">Меню акаунту</span>
         </button>
         <div class="account-menu-panel" id="account-menu-panel" data-menu-panel hidden>
-            <div class="account-menu-who">
-                <strong>{{ user.display_name }}</strong>
-                <span class="account-menu-login">{{ user.username }}</span>
-                {% if user.role_labels %}
-                    <span class="account-menu-roles">
-                        {% for value, label in user.role_labels %}
-                            <span class="role-badge role-{{ value }}">{{ label }}</span>
-                        {% endfor %}
-                    </span>
-                {% endif %}
-            </div>
+            {% include "includes/account-who.html" %}
             {# На вузькому екрані розділи з рядка переїжджають сюди. #}
             <div class="account-menu-sections">
                 {% include "includes/platform-sections.html" with link_class="nav-narrow" %}
             </div>
             <a href="{% url 'accounts:account' %}">Моя картка</a>
             <a href="{% url 'accounts:password_change' %}">Зміна пароля</a>
-            {% if user.is_super_admin %}
-                <a href="{% url 'admin:index' %}">Системне адміністрування</a>
-            {% endif %}
             <a href="{% url 'core:home' %}">Сайт академії</a>
             <form method="post" action="{% url 'accounts:logout' %}">
                 {% csrf_token %}

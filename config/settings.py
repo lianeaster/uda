@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     'accounting',
     'shop',
     'materials',
+    'office',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -219,6 +220,10 @@ LEARNING_FILE_MAX_SIZE = 4 * 1024 ** 3
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Адреса Адміністративної платформи (`office/`). Посилань на неї немає ніде, а
+# репозиторій відкритий, тож справжню адресу на проді тримаємо в оточенні.
+OFFICE_PATH = os.environ.get('UDA_OFFICE_PATH', '').strip().strip('/') or 'office'
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'dashboard:home'

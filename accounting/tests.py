@@ -5,6 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
+from office.testing import login_to_office
 from schedule.models import Course, Group, GroupSubject, ScheduleEntry
 from schedule.templatetags.pricing import uah
 from schedule.testing import make_subject
@@ -115,13 +116,13 @@ class StatementTests(TestCase):
     def test_only_management_opens_the_payroll(self):
         url = reverse('accounting:payroll')
         self.client.force_login(self.teacher)
-        self.assertRedirects(self.client.get(url), reverse('dashboard:home'))
-        self.client.force_login(self.manager)
+        self.assertRedirects(self.client.get(url), f"{reverse('office:login')}?next={url}")
+        login_to_office(self.client, self.manager)
         self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_payroll_page_shows_the_requested_payday_and_the_sums(self):
         self.lesson(D(2026, 10, 20), (10,), (13,), self.sensory)
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         page = self.client.get(reverse('accounting:payroll'), {'payday': '2026-10-21'})
         self.assertEqual(page.context['report'].payday, D(2026, 10, 30))
         self.assertContains(page, 'Чехун Марина')
@@ -139,7 +140,7 @@ class StatementTests(TestCase):
         self.assertEqual(task.due_date, D(2026, 10, 30))
         self.assertEqual(task.remind_on, D(2026, 10, 27))
         self.assertIsNone(task.assignee)
-        self.assertIn('payday=2026-10-30', task.link)
+        self.assertEqual(task.link, '')   # на Адміністративну платформу посилань немає
 
     def test_no_reminder_for_slots_nobody_is_paid_for(self):
         self.lesson(D(2026, 10, 20), (10,), (12,))

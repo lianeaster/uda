@@ -12,6 +12,7 @@ from django.utils import timezone
 from PIL import Image
 
 from accounts.models import User
+from office.testing import login_to_office
 
 from .models import FEED_SIZE, Post
 from .richtext import clean_html, excerpt, slug_from
@@ -153,19 +154,19 @@ class NewsroomTests(TestCase):
         for user in (self.teacher, self.student):
             self.client.force_login(user)
             for url in urls:
-                self.assertRedirects(self.client.get(url), reverse('dashboard:home'),
+                self.assertRedirects(self.client.get(url), f"{reverse('office:login')}?next={url}",
                                      fetch_redirect_response=False)
             self.client.post(reverse('news_manage:delete', args=[post.pk]))
             self.assertTrue(Post.objects.filter(pk=post.pk).exists())
         self.client.logout()
         self.assertEqual(self.client.get(urls[0]).status_code, 302)
         for user in (self.manager, self.admin):
-            self.client.force_login(user)
+            login_to_office(self.client, user)
             for url in urls:
                 self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_save_keeps_a_draft_and_publish_puts_it_on_the_site(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         response = self.client.post(reverse('news_manage:add'), self.form(action='save'))
         post = Post.objects.get()
         self.assertRedirects(response, reverse('news_manage:edit', args=[post.pk]))
@@ -184,7 +185,7 @@ class NewsroomTests(TestCase):
         self.assertEqual(post.status, 'draft')
 
     def test_rubric_is_chosen_in_the_editor_and_shown_on_the_card(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         self.client.post(reverse('news_manage:add'), self.form(action='publish', rubric='industry',
                                                                title='Новий закон про крафт'))
         post = Post.objects.get()
@@ -194,7 +195,7 @@ class NewsroomTests(TestCase):
         self.assertContains(self.client.get(post.get_absolute_url()), 'news-rubric-industry')
 
     def test_future_date_schedules_the_post(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         later = (timezone.localtime() + dt.timedelta(days=3)).strftime('%Y-%m-%dT%H:%M')
         self.client.post(reverse('news_manage:add'), self.form(action='publish', published_at=later))
         post = Post.objects.get()
@@ -202,13 +203,13 @@ class NewsroomTests(TestCase):
         self.assertNotIn(post, Post.objects.feed())
 
     def test_cover_is_shrunk_for_the_web(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         self.client.post(reverse('news_manage:add'), {**self.form(action='save'), 'cover': photo(size=(3000, 2000))})
         cover = Image.open(Post.objects.get().cover.path)
         self.assertEqual(cover.size, (1600, 1067))
 
     def test_preview_renders_without_saving(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         page = self.client.post(reverse('news_manage:preview_new'),
                                 self.form(body='<p>Чорновик<script>x</script></p>'))
         self.assertContains(page, 'Попередній перегляд')
@@ -217,7 +218,7 @@ class NewsroomTests(TestCase):
         self.assertFalse(Post.objects.exists())
 
     def test_photo_dropped_into_the_text_is_stored_and_returned(self):
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         response = self.client.post(reverse('news_manage:image_upload'), {'image': photo()})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()['url'].startswith('/media/news/text/'))
@@ -228,7 +229,7 @@ class NewsroomTests(TestCase):
     def test_list_marks_which_posts_are_in_the_feed(self):
         old = published('Стара', days_ago=10)
         fresh = [published(f'Свіжа {n}', days_ago=n) for n in range(3)]
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         page = self.client.get(reverse('news_manage:list'))
         self.assertEqual(page.context['feed_ids'], {p.pk for p in fresh})
         self.assertNotIn(old.pk, page.context['feed_ids'])
@@ -236,14 +237,11 @@ class NewsroomTests(TestCase):
 
     def test_delete(self):
         post = published('Помилкова')
-        self.client.force_login(self.manager)
+        login_to_office(self.client, self.manager)
         self.assertRedirects(self.client.post(reverse('news_manage:delete', args=[post.pk])),
                              reverse('news_manage:list'))
         self.assertFalse(Post.objects.exists())
 
-    def test_dashboard_and_menu_lead_to_the_news(self):
-        self.client.force_login(self.manager)
-        page = self.client.get(reverse('dashboard:home'))
-        self.assertContains(page, reverse('news_manage:list'))
-        self.client.force_login(self.teacher)
-        self.assertNotContains(self.client.get(reverse('dashboard:home')), reverse('news_manage:list'))
+    def test_office_leads_to_the_news(self):
+        login_to_office(self.client, self.manager)
+        self.assertContains(self.client.get(reverse('office:home')), reverse('news_manage:list'))

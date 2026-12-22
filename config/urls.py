@@ -29,11 +29,11 @@ urlpatterns = [
     path('schedule/', include('schedule.urls')),
     path('tasks/', include('tasks.urls')),
     path('materials/', include('materials.urls')),
-    path('accounting/', include('accounting.urls')),
-    # Керування магазином поки живе на платформі; потім — у своїй адмінці.
-    path('shop/', include('shop.backoffice_urls')),
-    # Новини сайту Академії пишуть тут же, на платформі.
-    path('academy-news/', include('core.newsroom_urls')),
+    # Адміністративна платформа: окремий вхід, посилань на неї немає ніде.
+    path(f'{settings.OFFICE_PATH}/', include('office.urls')),
+    path(f'{settings.OFFICE_PATH}/accounting/', include('accounting.urls')),
+    path(f'{settings.OFFICE_PATH}/shop/', include('shop.backoffice_urls')),
+    path(f'{settings.OFFICE_PATH}/news/', include('core.newsroom_urls')),
 ]
 
 # Фото карток лежать у MEDIA_ROOT. На проді їх віддає веб-сервер, у DEBUG —

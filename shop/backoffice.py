@@ -1,7 +1,6 @@
-"""Керування магазином на платформі: замовлення й товари.
+"""Керування магазином на Адміністративній платформі: замовлення й товари.
 
-Поки що це розділ навчальної платформи — потім магазин переїде у свою
-адмінку. Доступ — як до всіх грошей на платформі: менеджер і супер-адмін.
+Доступ — менеджер і супер-адмін, які увійшли саме туди (`office.access`).
 """
 
 from django.contrib import messages
@@ -11,13 +10,13 @@ from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, ListView, UpdateView
 
-from accounts.mixins import UserManagementRequiredMixin
+from office.access import OfficeRequiredMixin
 
 from .forms import CategoryForm, OrderManageForm, ProductForm, ProductPhotoForm
 from .models import Category, Order, OrderItem, Product, ProductPhoto
 
 
-class OrderListView(UserManagementRequiredMixin, ListView):
+class OrderListView(OfficeRequiredMixin, ListView):
     template_name = 'shop/manage/order_list.html'
     context_object_name = 'orders'
 
@@ -31,7 +30,7 @@ class OrderListView(UserManagementRequiredMixin, ListView):
         return context
 
 
-class OrderDetailView(UserManagementRequiredMixin, View):
+class OrderDetailView(OfficeRequiredMixin, View):
     template_name = 'shop/manage/order_detail.html'
 
     def _render(self, request, order, form):
@@ -51,7 +50,7 @@ class OrderDetailView(UserManagementRequiredMixin, View):
         return redirect('shop_manage:order_detail', pk=order.pk)
 
 
-class OrderDeleteView(UserManagementRequiredMixin, View):
+class OrderDeleteView(OfficeRequiredMixin, View):
     """Видалити замовлення назовсім — разом із його рядками. Поки магазин
     тестуємо, так прибирають пробні; справжні краще «Скасувати»."""
 
@@ -62,7 +61,7 @@ class OrderDeleteView(UserManagementRequiredMixin, View):
         return redirect('shop_manage:order_list')
 
 
-class OrderBulkDeleteView(UserManagementRequiredMixin, View):
+class OrderBulkDeleteView(OfficeRequiredMixin, View):
     """Видалити кілька замовлень, позначених у списку."""
 
     def post(self, request):
@@ -77,7 +76,7 @@ class OrderBulkDeleteView(UserManagementRequiredMixin, View):
         return redirect('shop_manage:order_list')
 
 
-class ProductListView(UserManagementRequiredMixin, ListView):
+class ProductListView(OfficeRequiredMixin, ListView):
     template_name = 'shop/manage/product_list.html'
     context_object_name = 'products'
 
@@ -85,7 +84,7 @@ class ProductListView(UserManagementRequiredMixin, ListView):
         return Product.objects.select_related('category__parent').annotate(ordered=Count('order_items'))
 
 
-class ProductCreateView(UserManagementRequiredMixin, CreateView):
+class ProductCreateView(OfficeRequiredMixin, CreateView):
     model = Product
     form_class = ProductForm
     template_name = 'shop/manage/product_form.html'
@@ -95,7 +94,7 @@ class ProductCreateView(UserManagementRequiredMixin, CreateView):
         return reverse('shop_manage:product_edit', args=[self.object.pk])
 
 
-class ProductUpdateView(UserManagementRequiredMixin, UpdateView):
+class ProductUpdateView(OfficeRequiredMixin, UpdateView):
     model = Product
     form_class = ProductForm
     template_name = 'shop/manage/product_form.html'
@@ -110,7 +109,7 @@ class ProductUpdateView(UserManagementRequiredMixin, UpdateView):
         return reverse('shop_manage:product_edit', args=[self.object.pk])
 
 
-class ProductDeleteView(UserManagementRequiredMixin, View):
+class ProductDeleteView(OfficeRequiredMixin, View):
     def post(self, request, pk):
         product = get_object_or_404(Product, pk=pk)
         product.delete()
@@ -119,7 +118,7 @@ class ProductDeleteView(UserManagementRequiredMixin, View):
         return redirect('shop_manage:product_list')
 
 
-class ProductPhotoAddView(UserManagementRequiredMixin, View):
+class ProductPhotoAddView(OfficeRequiredMixin, View):
     def post(self, request, pk):
         product = get_object_or_404(Product, pk=pk)
         form = ProductPhotoForm(request.POST, request.FILES)
@@ -135,7 +134,7 @@ class ProductPhotoAddView(UserManagementRequiredMixin, View):
         return redirect('shop_manage:product_edit', pk=product.pk)
 
 
-class ProductPhotoDeleteView(UserManagementRequiredMixin, View):
+class ProductPhotoDeleteView(OfficeRequiredMixin, View):
     def post(self, request, pk):
         photo = get_object_or_404(ProductPhoto, pk=pk)
         photo.delete()
@@ -143,7 +142,7 @@ class ProductPhotoDeleteView(UserManagementRequiredMixin, View):
         return redirect('shop_manage:product_edit', pk=photo.product_id)
 
 
-class CategoryListView(UserManagementRequiredMixin, View):
+class CategoryListView(OfficeRequiredMixin, View):
     """Категорії: таблиця й форма додавання під нею — їх небагато."""
 
     template_name = 'shop/manage/category_list.html'
@@ -170,7 +169,7 @@ class CategoryListView(UserManagementRequiredMixin, View):
         return redirect('shop_manage:category_list')
 
 
-class CategoryUpdateView(UserManagementRequiredMixin, UpdateView):
+class CategoryUpdateView(OfficeRequiredMixin, UpdateView):
     model = Category
     form_class = CategoryForm
     template_name = 'shop/manage/category_form.html'
@@ -180,7 +179,7 @@ class CategoryUpdateView(UserManagementRequiredMixin, UpdateView):
         return reverse('shop_manage:category_list')
 
 
-class CategoryDeleteView(UserManagementRequiredMixin, View):
+class CategoryDeleteView(OfficeRequiredMixin, View):
     def post(self, request, pk):
         category = get_object_or_404(Category, pk=pk)
         if category.children.exists():

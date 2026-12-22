@@ -45,8 +45,8 @@ class Migration(migrations.Migration):
     dependencies = [
         ('accounts', '0004_teacher_hourly_rate'),
         ('schedule', '0021_merge_duplicate_subjects'),
-        ('tasks', '__latest__'),
-        ('core', '__latest__'),
+        ('tasks', '0001_initial'),
+        ('core', '0009_contactrequest_project_source'),
     ]
 
     operations = [

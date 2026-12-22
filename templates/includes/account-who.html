@@ -1,0 +1,12 @@
+{# Хто увійшов — верх панелі сендвіча на обох платформах. #}
+<div class="account-menu-who">
+    <strong>{{ user.display_name }}</strong>
+    <span class="account-menu-login">{{ user.username }}</span>
+    {% if user.role_labels %}
+        <span class="account-menu-roles">
+            {% for value, label in user.role_labels %}
+                <span class="role-badge role-{{ value }}">{{ label }}</span>
+            {% endfor %}
+        </span>
+    {% endif %}
+</div>

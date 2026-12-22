@@ -64,7 +64,7 @@ class PostQuerySet(models.QuerySet):
 class Post(models.Model):
     """Новина Академії дистиляції.
 
-    Пишуть її на платформі (`/academy-news/`) у редакторі на кшталт Blogger,
+    Пишуть її на Адміністративній платформі (`office/`) у редакторі на кшталт Blogger,
     а не в коді. Текст — HTML, але лише той, що вміє редактор: решту
     відсіює `richtext.clean_html` при кожному збереженні.
     """

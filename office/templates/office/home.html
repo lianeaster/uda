@@ -1,0 +1,89 @@
+{% extends "office/base.html" %}
+{% load pricing %}
+{% block title %}{{ office_name }}{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Вітаємо, {{ user.get_full_name|default:user.username }}</h1>
+        {% for value, label in user.role_labels %}
+            <span class="role-badge role-{{ value }}">{{ label }}</span>
+        {% endfor %}
+    </div>
+
+    <div class="tile-groups">
+        <section class="tile-group">
+            <h2 class="tile-group-title">Бухгалтерія</h2>
+            <div class="tile-group-list">
+                <a class="tile" href="{% url 'accounting:payroll' %}">
+                    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-ledger"></use></svg></span>
+                    <div class="tile-body">
+                        <h3>Виплати викладачам</h3>
+                        <p class="tile-meta">найближча {{ next_payout.payday|date:"d.m.Y" }} · викладачів: {{ next_payout.teachers|length }}</p>
+                    </div>
+                    <p class="tile-count"><strong>{{ next_payout.amount|uah }}</strong> ₴</p>
+                </a>
+            </div>
+        </section>
+
+        <section class="tile-group">
+            <h2 class="tile-group-title">Сайт Академії</h2>
+            <div class="tile-group-list">
+                <a class="tile" href="{% url 'news_manage:list' %}">
+                    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-news"></use></svg></span>
+                    <div class="tile-body">
+                        <h3>Новини</h3>
+                        <p class="tile-meta">у стрічці на сайті</p>
+                        {% if news_drafts %}
+                            <p class="tile-news">Чернеток: {{ news_drafts }}</p>
+                        {% endif %}
+                    </div>
+                    <p class="tile-count"><strong>{{ news_in_feed }}</strong> / {{ news_feed_size }}</p>
+                </a>
+            </div>
+        </section>
+
+        <section class="tile-group">
+            <h2 class="tile-group-title">Магазин</h2>
+            <div class="tile-group-list">
+                <a class="tile" href="{% url 'shop_manage:order_list' %}">
+                    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-bag"></use></svg></span>
+                    <div class="tile-body">
+                        <h3>Замовлення</h3>
+                        <p class="tile-meta">нові, чекають на дзвінок</p>
+                        {% if orders_unpaid %}
+                            <p class="tile-news">Чекають на оплату: {{ orders_unpaid }}</p>
+                        {% endif %}
+                        {% if orders_to_ship %}
+                            <p class="tile-news">Оплачені, до відправки: {{ orders_to_ship }}</p>
+                        {% endif %}
+                    </div>
+                    <p class="tile-count"><strong>{{ orders_new }}</strong></p>
+                </a>
+                <a class="tile" href="{% url 'shop_manage:product_list' %}">
+                    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-card"></use></svg></span>
+                    <div class="tile-body">
+                        <h3>Товари</h3>
+                        <p class="tile-meta">на сайті / усі</p>
+                    </div>
+                    <p class="tile-count"><strong>{{ products_published }}</strong> / {{ products_total }}</p>
+                </a>
+            </div>
+        </section>
+
+        {% if user.is_super_admin %}
+        <section class="tile-group">
+            <h2 class="tile-group-title">Система</h2>
+            <div class="tile-group-list">
+                <a class="tile" href="{% url 'admin:index' %}">
+                    <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-screen"></use></svg></span>
+                    <div class="tile-body">
+                        <h3>Адміністрування</h3>
+                        <p class="tile-lead">Створення груп, розширені налаштування (Django admin).</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

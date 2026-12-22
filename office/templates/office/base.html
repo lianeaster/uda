@@ -1,0 +1,47 @@
+{% extends "platform_base.html" %}
+{% load static %}
+{% comment %}
+Адміністративна платформа UFIC: бухгалтерія, новини сайту, магазин. Вигляд — як
+у навчальної (`platform_base.html`), а назва, меню й вхід свої.
+
+Посилань сюди немає ніде — ні на сайтах, ні на навчальній платформі: заходять
+лише за прямою адресою. Тому немає й прев'ю для месенджерів, а пошуковикам
+сторінки закрито (ще й заголовком, див. `office/access.py`).
+{% endcomment %}
+
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block brand %}
+<a class="brand" href="{% url 'office:home' %}">
+    <img class="brand-mark brand-mark-platform" src="{% static 'img/platform/mark.svg' %}" alt="" width="62" height="57">
+    <span class="brand-name">{{ office_name }}<span class="brand-sub">{{ center_name }}</span></span>
+</a>
+{% endblock %}
+
+{% block nav_toggle %}{% endblock %}
+{% block nav_attrs %}{% endblock %}
+{% block nav %}
+{% include "office/sections.html" with link_class="nav-wide" %}
+<div class="account-menu" data-menu>
+    <button class="account-menu-toggle" type="button"
+            data-menu-toggle aria-expanded="false" aria-controls="account-menu-panel">
+        <span class="account-menu-bars" aria-hidden="true"></span>
+        <span class="visually-hidden">Меню акаунту</span>
+    </button>
+    <div class="account-menu-panel" id="account-menu-panel" data-menu-panel hidden>
+        {% include "includes/account-who.html" %}
+        <div class="account-menu-sections">
+            {% include "office/sections.html" with link_class="nav-narrow" %}
+        </div>
+        {% if user.is_super_admin %}
+            <a href="{% url 'admin:index' %}">Системне адміністрування</a>
+        {% endif %}
+        <a href="{% url 'dashboard:home' %}">{{ platform_name }}</a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'office:login' %}">
+            <button type="submit" class="account-menu-exit">Вийти</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
