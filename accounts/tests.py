@@ -574,6 +574,23 @@ class OwnCardTests(TestCase):
                 self.assertTrue(self.person.photo)
                 self.assertTrue(os.path.exists(self.person.photo.path))
 
+    def test_a_phone_photo_is_shrunk_and_loses_its_metadata(self):
+        # Портрет викладача бачать усі відвідувачі сайту — геомітка там зайва.
+        import io
+        from PIL import Image
+        exif = Image.Exif()
+        exif[0x010F] = 'Phone'
+        big = io.BytesIO()
+        Image.new('RGB', (3000, 4000)).save(big, 'JPEG', exif=exif)
+        with tempfile.TemporaryDirectory() as media:
+            with override_settings(MEDIA_ROOT=media):
+                self.client.post(reverse('accounts:account'), self.card_data(
+                    photo=SimpleUploadedFile('p.jpg', big.getvalue(), content_type='image/jpeg')))
+                self.person.refresh_from_db()
+                with Image.open(self.person.photo.path) as saved:
+                    self.assertEqual(saved.size, (1200, 1600))
+                    self.assertFalse(dict(saved.getexif()))
+
     def test_a_new_portrait_does_not_leave_the_old_file_behind(self):
         with tempfile.TemporaryDirectory() as media:
             with override_settings(MEDIA_ROOT=media):

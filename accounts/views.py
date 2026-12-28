@@ -6,6 +6,8 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
+from core.lecturers import site_card
+
 from .forms import (
     AccountForm,
     AccountPasswordChangeForm,
@@ -120,6 +122,9 @@ class AccountView(LoginRequiredMixin, UpdateView):
         # на новий, — тож запам'ятовуємо його тут.
         self.photo_before = user.photo.name
         return user
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(site_card=site_card(self.request.user), **kwargs)
 
     def form_valid(self, form):
         response = super().form_valid(form)

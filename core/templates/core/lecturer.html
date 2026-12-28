@@ -11,7 +11,9 @@
             <div class="photo-stack" data-stack data-reveal role="group" aria-label="Фото: {{ person.name }}">
                 <div class="photo-stack-cards" data-stack-cards>
                     {% for src in photos %}
-                    <figure class="stack-card" data-pos="{{ forloop.counter0 }}"><img src="{% static 'img/'|add:src %}" alt="{% if forloop.first %}{{ person.name }}{% else %}{{ person.name }}, фото {{ forloop.counter }}{% endif %}" width="640" height="800"{% if not forloop.first %} loading="lazy"{% endif %}></figure>
+                    <figure class="stack-card" data-pos="{{ forloop.counter0 }}"><img src="{{ src }}" alt="{% if forloop.first %}{{ person.name }}{% else %}{{ person.name }}, фото {{ forloop.counter }}{% endif %}" width="640" height="800"{% if not forloop.first %} loading="lazy"{% endif %}></figure>
+                    {% empty %}
+                    <figure class="stack-card" data-pos="0"><span class="print-blank" aria-hidden="true">{{ person.initials }}</span></figure>
                     {% endfor %}
                 </div>
                 {% if photos|length > 1 %}

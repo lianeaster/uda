@@ -10,6 +10,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils.html import escape
 
+from accounts.models import User
+
 from . import content
 from .models import ContactRequest
 from . import views
@@ -271,6 +273,121 @@ class LecturerPageTests(TestCase):
 
     def test_unknown_lecturer_is_404(self):
         self.assertEqual(self.client.get('/academy/lecturers/nikhto/').status_code, 404)
+
+
+class LecturersFollowTheRoleTests(TestCase):
+    """Роль «Викладач» на платформі — це місце в лекторах на сайті."""
+
+    def setUp(self):
+        self.person = User.objects.create_user(
+            username='secret-login', first_name='Ганна', last_name='Тестова',
+            about='Веду майстерню джину.\n\nПишу про аромати.', education='Приватна освіта',
+            roles=[User.Role.MANAGER])
+        self.page = '/academy/lecturers/hanna-testova/'
+
+    def names(self, url='core:lecturers'):
+        html = self.client.get(reverse(url)).content.decode()
+        return re.findall(r'<h3>([^<]+)</h3>\s*(?:<p>[^<]*</p>\s*)?</a>', html)
+
+    def test_the_role_adds_and_removes_the_person_everywhere(self):
+        for roles, there in (([User.Role.MANAGER], 0),
+                             ([User.Role.MANAGER, User.Role.TEACHER], 1),
+                             ([User.Role.MANAGER], 0)):
+            with self.subTest(roles=roles):
+                self.person.set_roles(roles)
+                self.assertEqual(self.names().count('Ганна Тестова'), there)
+                # У стрічці набір карток повторено двічі — для безшовного руху.
+                self.assertEqual(self.names('core:home').count('Ганна Тестова'), there * 2)
+                self.assertEqual(self.client.get(self.page).status_code, 200 if there else 404)
+
+    def test_the_manager_form_is_enough(self):
+        boss = User.objects.create_user(username='boss', roles=[User.Role.SUPER_ADMIN])
+        self.client.force_login(boss)
+        data = {'first_name': 'Ганна', 'last_name': 'Тестова', 'is_active': 'on'}
+        url = reverse('accounts:user_edit', args=[self.person.pk])
+        self.client.post(url, {**data, 'roles': ['manager', 'teacher']})
+        self.assertIn('Ганна Тестова', self.names())
+        self.client.post(url, {**data, 'roles': ['manager']})
+        self.assertNotIn('Ганна Тестова', self.names())
+
+    def test_the_page_shows_the_card_but_not_the_private_part(self):
+        self.person.add_role(User.Role.TEACHER)
+        page = self.client.get(self.page)
+        self.assertContains(page, '<p>Веду майстерню джину.</p>', html=True)
+        self.assertContains(page, '<p>Пишу про аромати.</p>', html=True)
+        self.assertContains(page, 'class="print-blank" aria-hidden="true">ГТ</span>')
+        self.assertNotContains(page, 'Приватна освіта')
+        self.assertNotContains(page, 'secret-login')
+        self.person.photo = 'profiles/hanna.jpg'
+        self.person.save()
+        page = self.client.get(self.page)
+        self.assertContains(page, 'src="/media/profiles/hanna.jpg"')
+        self.assertNotContains(page, 'print-blank')
+
+    def test_a_curated_lecturer_leaves_with_the_role(self):
+        person = User.objects.create_user(
+            username='maryna-chekhun', first_name='Марина', last_name='Чехун',
+            roles=[User.Role.TEACHER])
+        name = content.LECTURERS_BY_SLUG['maryna-chekhun']['name']
+        course = next(page for page in content.COURSE_PAGES.values()
+                      if 'maryna-chekhun' in page['lecturers'])
+        course = reverse('core:course', args=[course['slug']])
+        url = reverse('core:lecturer', args=['maryna-chekhun'])
+        self.assertEqual(self.names().count(name), 1)
+        self.assertContains(self.client.get(course), url)
+        person.set_roles([User.Role.STUDENT])
+        self.assertNotIn(name, self.names())
+        self.assertNotContains(self.client.get(course), url)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        person.set_roles([User.Role.TEACHER])
+        self.assertEqual(self.names().count(name), 1)
+
+    def test_a_working_login_does_not_make_a_double(self):
+        manager = User.objects.create_user(
+            username='manager', first_name='Катерина', last_name='Камишева',
+            roles=[User.Role.MANAGER, User.Role.TEACHER])
+        self.assertEqual(self.names().count('Катерина Камишева'), 1)
+        manager.set_roles([User.Role.MANAGER])
+        self.assertNotIn('Катерина Камишева', self.names())
+
+    def test_the_art_director_stays_without_the_role(self):
+        olga = User.objects.create_user(username='olga-burkanova', first_name='Ольга',
+                                        last_name='Бурканова', roles=[User.Role.MANAGER])
+        self.assertIn('Ольга Бурканова', self.names())
+        olga.is_active = False
+        olga.save()
+        self.assertNotIn('Ольга Бурканова', self.names())
+
+    def test_only_active_teachers_are_shown(self):
+        self.person.add_role(User.Role.TEACHER)
+        curated = User.objects.create_user(
+            username='evgen-zavertany', roles=[User.Role.TEACHER])
+        name = content.LECTURERS_BY_SLUG['evgen-zavertany']['name']
+        pages = [(self.person, 'Ганна Тестова', self.page),
+                 (curated, name, reverse('core:lecturer', args=['evgen-zavertany']))]
+        for active in (True, False, True):
+            for user, shown, url in pages:
+                with self.subTest(person=shown, active=active):
+                    user.is_active = active
+                    user.save()
+                    self.assertEqual(self.names().count(shown), int(active))
+                    self.assertEqual(self.names('core:home').count(shown), 2 * active)
+                    self.assertEqual(self.client.get(url).status_code, 200 if active else 404)
+
+    def test_namesakes_get_their_own_pages_and_a_nameless_card_waits(self):
+        self.person.add_role(User.Role.TEACHER)
+        twin = User.objects.create_user(username='twin', first_name='Ганна', last_name='Тестова',
+                                        roles=[User.Role.TEACHER])
+        User.objects.create_user(username='half', last_name='Безіменна', roles=[User.Role.TEACHER])
+        self.assertEqual(self.names().count('Ганна Тестова'), 2)
+        self.assertEqual(self.client.get(f'/academy/lecturers/hanna-testova-{twin.pk}/').status_code, 200)
+        self.assertNotContains(self.client.get(reverse('core:lecturers')), 'Безіменна')
+
+    def test_my_card_says_what_the_site_shows(self):
+        self.client.force_login(self.person)
+        self.assertNotContains(self.client.get(reverse('accounts:account')), 'сторінці лектора')
+        self.person.add_role(User.Role.TEACHER)
+        self.assertContains(self.client.get(reverse('accounts:account')), f'href="{self.page}"')
 
 
 class GraduatesShelfTests(TestCase):

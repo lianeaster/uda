@@ -13,6 +13,7 @@ from schedule.pricing import public_prices
 from . import content, services
 from .models import FEED_SIZE, Post
 from .forms import ConstructorRequestForm, ContactRequestForm, ProjectRequestForm
+from .lecturers import site_lecturers
 
 
 def _next_intake():
@@ -161,7 +162,7 @@ class HomeView(ProjectFormMixin, View):
             'promo_video': content.PROMO_VIDEO,
             'courses': linked(content.COURSES[:4]),
             # Усі лектори — стрічкою, що повільно пливе (див. home.html).
-            'lecturers': lecturer_cards(content.LECTURERS),
+            'lecturers': lecturer_cards(site_lecturers()),
             'testimonial_videos': content.TESTIMONIAL_VIDEOS,
             'partners': content.PARTNERS,
             # Стрічка — три найсвіжіші новини; старші сходять самі.
@@ -303,13 +304,11 @@ TILTS = ['-1.2deg', '1deg', '-0.4deg', '0.8deg']
 
 def lecturer_cards(people):
     """Картки лекторів-фотокартки: прямокутний портрет і фото, що визирає з-під нього."""
-    cards = []
-    for i, person in enumerate(people):
-        gallery = content.LECTURER_PAGES.get(person['slug'], {}).get('gallery', [])
-        cards.append({**person, 'portrait': person['photo'],
-                      'behind': 'lecturers/' + gallery[0][0] if gallery else '',
-                      'tilt': TILTS[i % len(TILTS)]})
-    return cards
+    return [{**person,
+             'portrait': person['photos'][0] if person['photos'] else '',
+             'behind': person['photos'][1] if len(person['photos']) > 1 else '',
+             'tilt': TILTS[i % len(TILTS)]}
+            for i, person in enumerate(people)]
 
 
 def graduate_photos(course_id=None):
@@ -354,6 +353,7 @@ class CourseView(View):
         if course_id is None:
             raise Http404
         page = content.COURSE_PAGES[course_id]
+        lecturers = {person['slug']: person for person in site_lecturers()}
         if course_id == content.FLAGSHIP['id']:
             card, name, kind = content.FLAGSHIP, programs.COURSE, 'Сертифікаційна програма'
             course_format, start, plan = 'Онлайн / Офлайн', _next_intake(), list(master_plan())
@@ -368,7 +368,7 @@ class CourseView(View):
             **page, 'id': course_id, 'name': name, 'kind': kind, 'format': course_format,
             'start': start, 'plan': plan, 'image': card['image'], 'lead': card.get('text', card.get('lead')),
             'price_eur': card['price_eur'], 'early_bird_eur': card.get('early_bird_eur'),
-            'lecturers': lecturer_cards([content.LECTURERS_BY_SLUG[s] for s in page['lecturers']]),
+            'lecturers': lecturer_cards([lecturers[s] for s in page['lecturers'] if s in lecturers]),
             'audience': page.get('audience', content.AUDIENCE),
         }
 
@@ -407,12 +407,15 @@ class CourseView(View):
 PLATFORM_LOGINS = {'manager': 'kateryna-kamysheva'}
 
 
-def master_topics(slug):
-    """Предмети «Майстра», які веде лектор, — за графіком групи (`schedule.programs`)."""
+def master_topics(login):
+    """Предмети «Майстра», які веде лектор, — за графіком групи (`schedule.programs`).
+
+    `login` — логін на платформі, а для лекторів із `content.LECTURERS` — slug картки.
+    """
     for _code, _name, _format, items in programs.MODULES:
         for _subject_code, subject, signatures, _hours in items:
             logins = {programs.LECTURERS[s][0] for s in signatures}
-            if slug in {PLATFORM_LOGINS.get(login, login) for login in logins}:
+            if login in {PLATFORM_LOGINS.get(name, name) for name in logins}:
                 yield subject
 
 
@@ -422,25 +425,24 @@ class LecturerView(View):
     template_name = 'core/lecturer.html'
 
     def get(self, request, slug):
-        person = content.LECTURERS_BY_SLUG.get(slug)
-        if person is None:
+        people = site_lecturers()
+        at = next((i for i, person in enumerate(people) if person['slug'] == slug), None)
+        if at is None:
             raise Http404
-        page = content.LECTURER_PAGES.get(slug, {})
+        person = people[at]
         courses = [c for c in [content.FLAGSHIP, *content.COURSES]
                    if slug in content.COURSE_PAGES[c['id']]['lecturers']]
         # Сусіди за списком, по колу: щоб з кожної сторінки вели інші.
-        at = content.LECTURERS.index(person)
-        others = [content.LECTURERS[(at + i) % len(content.LECTURERS)] for i in range(1, 5)]
+        others = (people[at + 1:] + people[:at])[:4]
         return render(request, self.template_name, {
             'page_title': f'{person["name"]} — лектор Української Академії Дистиляції',
-            'page_description': person['bio'],
+            'page_description': person['bio'] or f'{person["name"]} — {person["role"]}.',
             'person': person,
-            'about': page.get('about', [person['bio']]),
+            'about': person['about'],
             # Стос фото: зверху портрет з картки, під ним — фото з джерел.
-            'photos': [person['photo'],
-                       *('lecturers/' + src for src, _source in page.get('gallery', []))],
+            'photos': person['photos'],
             'courses': linked(courses),
-            'master_topics': list(master_topics(slug)),
+            'master_topics': list(master_topics(person['login'])),
             'others': lecturer_cards(others),
         })
 
@@ -495,7 +497,7 @@ class LecturersView(View):
                 'Технологи, науковці, крафтові виробники, сомельє та юристи галузі — '
                 'ті, хто читає курси Академії.'
             ),
-            'lecturers': lecturer_cards(content.LECTURERS),
+            'lecturers': lecturer_cards(site_lecturers()),
             'form': ContactRequestForm(),
         }
         ctx.update(extra)

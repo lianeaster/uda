@@ -1707,6 +1707,16 @@ body.modal-open { overflow: hidden; }
 .print-card-photo img,
 .print-card-under img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 11px; }
 .print-card-photo { z-index: 2; transform: rotate(var(--tilt)); }
+/* Лектор ще без фото: ініціали на місці портрета — у сітці, стрічці й стосі. */
+.print-card-photo, .stack-card { container-type: inline-size; }
+.print-blank {
+  display: grid; place-items: center;
+  width: 100%; height: 100%;
+  border-radius: 11px;
+  background: var(--contrast-deep);
+  color: var(--copper-light);
+  font: 500 34cqw/1 var(--font-head);
+}
 .print-card-under { z-index: 1; transform: translate(8%, 2%) rotate(5deg) scale(.95); }
 .print-card-under img { filter: saturate(.75) brightness(.96); }
 .print-card:hover .print-card-photo,

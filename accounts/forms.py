@@ -4,6 +4,9 @@ from django.contrib.auth.forms import (
     PasswordChangeForm,
     UserCreationForm,
 )
+from django.core.files.uploadedfile import UploadedFile
+
+from core.forms import web_image
 
 from .models import User
 
@@ -38,6 +41,8 @@ class RolesFieldMixin:
             widget=forms.CheckboxSelectMultiple,
             required=True,
             initial=sorted(current),
+            help_text='«Викладач» — це й картка лектора на сайті Академії: з роллю людина '
+                      'з’являється там одразу, без ролі зникає. Потрібні ім’я та прізвище.',
         )
 
     def clean_roles(self):
@@ -88,6 +93,10 @@ class UserRoleForm(RolesFieldMixin, forms.ModelForm):
             'email': 'Email',
             'is_active': 'Активний',
         }
+        help_texts = {
+            'is_active': 'Без галочки людина не може увійти на платформу, '
+                         'а викладач ще й зникає з лекторів на сайті Академії.',
+        }
 
     def __init__(self, *args, actor=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -129,6 +138,12 @@ class AccountForm(forms.ModelForm):
             'interests': forms.Textarea(attrs={'rows': 3}),
             'experience': forms.Textarea(attrs={'rows': 4}),
         }
+
+    def clean_photo(self):
+        # Портрет викладача виходить і на сайт, тож зменшуємо його й разом із
+        # перезбереженням позбуваємося даних телефона — де й коли знято.
+        photo = self.cleaned_data['photo']
+        return web_image(photo) if isinstance(photo, UploadedFile) else photo
 
 
 class AccountPasswordChangeForm(PasswordChangeForm):
