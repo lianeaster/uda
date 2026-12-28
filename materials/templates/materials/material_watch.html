@@ -4,7 +4,7 @@
 {% block content %}
 <div class="container">
     <div class="page-header">
-        <p><a href="{% url 'materials:list' %}#{{ material.category }}">← Навчальні матеріали</a></p>
+        <p><a href="{{ material.folder_url }}">← {{ material.folder.name|default:"Навчальні матеріали" }}</a></p>
         <h1>{{ material.title }}</h1>
         {% if material.description %}<p class="muted">{{ material.description|linebreaksbr }}</p>{% endif %}
     </div>

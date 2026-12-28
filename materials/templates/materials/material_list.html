@@ -1,39 +1,62 @@
 {% extends "platform_base.html" %}
-{% block title %}Навчальні матеріали{% endblock %}
+{% block title %}{% if folder %}{{ folder.name }} — навчальні матеріали{% else %}Навчальні матеріали{% endif %}{% endblock %}
 {% block content %}
 <div class="container">
+    {% if folder %}
+    <nav class="crumbs folder-crumbs" aria-label="Шлях до папки">
+        <a href="{% url 'materials:list' %}">Навчальні матеріали</a>
+        {% for crumb in crumbs %}<span aria-hidden="true">›</span> <a href="{{ crumb.get_absolute_url }}">{{ crumb.name }}</a>
+        {% endfor %}<span aria-hidden="true">›</span> <span aria-current="page">{{ folder.name }}</span>
+    </nav>
+    {% endif %}
     <div class="page-header page-header-row">
         <div>
-            <h1>Навчальні матеріали</h1>
-            <p class="muted">
-                Навчальні програми, література й відео.
-                {% if user.can_manage_users %}Кожному файлу ви обираєте, хто його бачить: усі, викладачі й менеджери або лише менеджери.{% endif %}
-            </p>
+            <h1>{% if folder %}{{ folder.name }}{% else %}Навчальні матеріали{% endif %}</h1>
+            {% if form and not folder %}
+            <p class="muted">Кожному файлу ви обираєте, хто його бачить: усі, викладачі й менеджери або лише менеджери. Папку без жодного видимого файла студенти й викладачі не бачать.</p>
+            {% endif %}
         </div>
+        {% if form and folder %}
+        <div class="page-header-actions">
+            <a href="{% url 'materials:folder_edit' folder.pk %}" class="btn btn-secondary btn-small">Перейменувати чи перенести</a>
+            {% if not folders and not files %}
+            <form class="inline-form" method="post" action="{% url 'materials:folder_delete' folder.pk %}"
+                  onsubmit="return confirm('Видалити порожню папку «{{ folder.name|escapejs }}»?');">
+                {% csrf_token %}
+                <button type="submit" class="link-button danger-link">Видалити папку</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
 
-    <nav class="materials-jump" aria-label="Розділи">
-        {% for section in sections %}
-        <a class="chip" href="#{{ section.category }}">{{ section.label }} · {{ section.items|length }}</a>
-        {% endfor %}
-    </nav>
-
     {% if form %}
+    <div class="folder-tools">
+    <details class="inline-add-form task-add"{% if folder_form.errors %} open{% endif %}>
+        <summary class="btn btn-small btn-secondary">+ Нова папка</summary>
+        <form method="post" action="{% url 'materials:folder_add' %}">
+            {% csrf_token %}
+            <input type="hidden" name="{{ folder_form.parent.html_name }}" value="{{ folder.pk|default:'' }}">
+            {{ folder_form.non_field_errors }}{{ folder_form.parent.errors }}
+            <div class="form-field">
+                <label for="{{ folder_form.name.id_for_label }}">{{ folder_form.name.label }}</label>
+                {{ folder_form.name }}{{ folder_form.name.errors }}
+            </div>
+            <p><button type="submit" class="btn btn-small">Створити</button></p>
+        </form>
+    </details>
     <details class="inline-add-form task-add"{% if form.errors %} open{% endif %}>
         <summary class="btn btn-small">+ Додати файл</summary>
         <form method="post" action="{% url 'materials:add' %}" enctype="multipart/form-data" data-material-upload>
             {% csrf_token %}
-            <div data-upload-errors>{{ form.non_field_errors }}</div>
+            {{ form.folder }}
+            <div data-upload-errors>{{ form.non_field_errors }}{{ form.folder.errors }}</div>
             <div class="form-field">
                 <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
                 {{ form.file }}{{ form.file.errors }}
                 <small class="muted">До {{ max_size|filesizeformat }}. PDF і фото відкриваються просто в браузері; Word, PowerPoint та інші — завантажуються. Відео вантажте в MP4: тоді студенти й викладачі дивляться його в плеєрі з водяним знаком (ім'я глядача й дата) і не можуть завантажити.</small>
             </div>
             <div class="form-row">
-                <div>
-                    <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
-                    {{ form.category }}{{ form.category.errors }}
-                </div>
                 <div>
                     <label for="{{ form.access.id_for_label }}">{{ form.access.label }}</label>
                     {{ form.access }}{{ form.access.errors }}
@@ -53,15 +76,29 @@
                <span class="muted" data-upload-status></span></p>
         </form>
     </details>
+    </div>
     {% endif %}
 
-    {% for section in sections %}
-    <section id="{{ section.category }}" class="materials-section">
-        <h2 class="section-title">{{ section.label }}</h2>
-        <ul class="task-list">
-        {% for material in section.items %}
+    {% if folders %}
+    <ul class="folder-grid" aria-label="Папки">
+        {% for child in folders %}
+        <li><a class="folder-card" href="{{ child.get_absolute_url }}">
+            <svg class="folder-icon" viewBox="0 0 48 40" aria-hidden="true"><use href="#ic-folder"></use></svg>
+            <span class="folder-card-text">
+                <strong>{{ child.name }}</strong>
+                <span class="muted">{% if child.folder_count %}папок: {{ child.folder_count }}{% if child.file_count %} · {% endif %}{% endif %}{% if child.file_count %}файлів: {{ child.file_count }}{% endif %}{% if not child.folder_count and not child.file_count %}порожня{% endif %}</span>
+            </span>
+        </a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if files %}
+        {% include "materials/includes/file-icons.html" %}
+        <ul class="task-list" aria-label="Файли">
+        {% for material in files %}
             <li class="task-row material-row">
-                <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#{{ section.icon }}"></use></svg></span>
+                <span class="file-icon file-icon-{{ material.kind }}" aria-hidden="true"><svg><use href="#file-{{ material.kind }}"></use></svg>{{ material.kind_label }}</span>
                 <div class="task-body">
                     <a href="{{ material.view_url }}"{% if material.opens_in_browser and not material.is_video %} target="_blank" rel="noopener"{% endif %}><strong>{{ material.title }}</strong></a>
                     <span class="muted">
@@ -84,12 +121,11 @@
                     {% endif %}
                 </div>
             </li>
-        {% empty %}
-            <li class="muted">Тут поки нічого немає.</li>
         {% endfor %}
         </ul>
-    </section>
-    {% endfor %}
+    {% elif not folders %}
+    <p class="muted folder-empty">{% if folder %}Папка порожня.{% else %}Тут поки нічого немає.{% endif %}</p>
+    {% endif %}
 </div>
 {% endblock %}
 
@@ -121,14 +157,7 @@
             var data = {};
             try { data = JSON.parse(xhr.responseText); } catch (e) {}
             if (xhr.status === 200 && data.url) {
-                // Та сама сторінка з іншим якорем браузер не перезавантажує сам.
-                var target = new URL(data.url, window.location.href);
-                if (target.pathname === window.location.pathname && target.search === window.location.search) {
-                    window.location.hash = target.hash;
-                    window.location.reload();
-                } else {
-                    window.location.href = target.href;
-                }
+                window.location.assign(data.url);
                 return;
             }
             var message = (data.errors || []).join(' ') ||

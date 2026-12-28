@@ -3,6 +3,7 @@ from urllib.parse import quote
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import ProtectedError
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -12,47 +13,97 @@ from django.views import View
 
 from accounts.mixins import UserManagementRequiredMixin
 
-from .forms import MaterialEditForm, MaterialForm
-from .models import Material
-
-ICONS = {
-    Material.Category.PROGRAM: 'ic-checklist',
-    Material.Category.LITERATURE: 'ic-news',
-    Material.Category.VIDEO: 'ic-play',
-}
+from .forms import FolderForm, MaterialEditForm, MaterialForm
+from .models import Folder, FolderTree, Material, name_key
 
 
 def _is_xhr(request):
     return request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
 
+def _folder_url(folder):
+    return folder.get_absolute_url() if folder else reverse('materials:list')
+
+
 class MaterialListView(LoginRequiredMixin, View):
-    """Три розділи — програми, література, відео. Кожен бачить те, що йому відкрито;
-    менеджмент ще й додає, змінює й видаляє."""
+    """Одна папка: що в ній лежить і шлях до неї. Без `pk` — верхній рівень.
+
+    Кожен бачить те, що йому відкрито; менеджмент ще й додає файли та папки,
+    змінює, переносить і видаляє.
+    """
 
     template_name = 'materials/material_list.html'
 
-    def get(self, request, form=None):
+    def get(self, request, pk=None):
+        return self.render_page(request, pk)
+
+    def render_page(self, request, pk=None, form=None, folder_form=None):
         user = request.user
-        materials = Material.objects.visible_to(user).select_related('uploaded_by')
-        by_category = {value: [] for value in Material.Category.values}
-        for material in materials:
-            by_category[material.category].append(material)
+        tree = FolderTree(user)
+        if pk is not None and pk not in tree.visible:
+            raise Http404('Такої папки немає.')
+        path = tree.path(pk)
+        files = Material.objects.visible_to(user).filter(folder=pk).select_related('uploaded_by')
         context = {
-            'sections': [{
-                'category': value,
-                'label': label,
-                'icon': ICONS[value],
-                'items': by_category[value],
-            } for value, label in Material.Category.choices],
-            'total': len(materials),
+            'folder': path[-1] if path else None,
+            'crumbs': path[:-1],
+            'folders': tree.children(pk),
+            'files': sorted(files, key=lambda material: name_key(material.title)),
             # Позначку доступу варто показувати лише тому, хто бачить більше одного рівня.
             'show_access': len(Material.levels_for(user)) > 1,
             'max_size': settings.LEARNING_FILE_MAX_SIZE,
         }
         if user.can_manage_users:
-            context['form'] = form or MaterialForm(actor=user)
+            context['form'] = form or MaterialForm(actor=user, initial={'folder': pk})
+            context['folder_form'] = folder_form or FolderForm(initial={'parent': pk}, prefix='new')
         return render(request, self.template_name, context)
+
+
+class FolderCreateView(UserManagementRequiredMixin, View):
+    def post(self, request):
+        form = FolderForm(request.POST, prefix='new')
+        if not form.is_valid():
+            parent = form.cleaned_data.get('parent')
+            return MaterialListView().render_page(
+                request, parent.pk if parent else None, folder_form=form)
+        folder = form.save()
+        messages.success(request, f'Папку «{folder.name}» створено.')
+        return redirect(_folder_url(folder.parent))
+
+
+class FolderEditView(UserManagementRequiredMixin, View):
+    """Перейменувати папку чи перенести її в іншу — разом з усім, що всередині."""
+
+    template_name = 'materials/folder_form.html'
+
+    def _render(self, request, pk, form):
+        # Назва з бази: у `form.instance` після помилки вже лежить введена.
+        return render(request, self.template_name, {'folder': Folder.objects.get(pk=pk), 'form': form})
+
+    def get(self, request, pk):
+        return self._render(request, pk, FolderForm(instance=get_object_or_404(Folder, pk=pk)))
+
+    def post(self, request, pk):
+        form = FolderForm(request.POST, instance=get_object_or_404(Folder, pk=pk))
+        if not form.is_valid():
+            return self._render(request, pk, form)
+        folder = form.save()
+        messages.success(request, f'Папку «{folder.name}» збережено.')
+        return redirect(folder)
+
+
+class FolderDeleteView(UserManagementRequiredMixin, View):
+    """Видаляється лише порожня: разом із папкою файли назавжди не зникають."""
+
+    def post(self, request, pk):
+        folder = get_object_or_404(Folder, pk=pk)
+        try:
+            folder.delete()
+        except ProtectedError:
+            messages.error(request, f'Папка «{folder.name}» не порожня — спершу перенесіть чи видаліть те, що в ній.')
+            return redirect(folder)
+        messages.success(request, f'Папку «{folder.name}» видалено.')
+        return redirect(_folder_url(folder.parent))
 
 
 class MaterialCreateView(UserManagementRequiredMixin, View):
@@ -62,10 +113,11 @@ class MaterialCreateView(UserManagementRequiredMixin, View):
             if _is_xhr(request):
                 errors = [str(e) for errors in form.errors.values() for e in errors]
                 return JsonResponse({'errors': errors}, status=400)
-            return MaterialListView().get(request, form=form)
+            folder = form.cleaned_data.get('folder')
+            return MaterialListView().render_page(request, folder.pk if folder else None, form=form)
         material = form.save()
-        messages.success(request, f'«{material.title}» додано до розділу «{material.get_category_display()}».')
-        target = f'{reverse("materials:list")}#{material.category}'
+        messages.success(request, f'«{material.title}» додано.')
+        target = material.folder_url
         if _is_xhr(request):
             return JsonResponse({'url': target})
         return redirect(target)
@@ -86,7 +138,7 @@ class MaterialEditView(UserManagementRequiredMixin, View):
             return render(request, self.template_name, {'material': material, 'form': form})
         form.save()
         messages.success(request, f'«{material.title}» збережено.')
-        return redirect(f'{reverse("materials:list")}#{material.category}')
+        return redirect(material.folder_url)
 
 
 class MaterialDeleteView(UserManagementRequiredMixin, View):
@@ -94,7 +146,7 @@ class MaterialDeleteView(UserManagementRequiredMixin, View):
         material = get_object_or_404(Material, pk=pk)
         material.delete()   # файл із диска прибирає сигнал у models.py
         messages.success(request, f'«{material.title}» видалено.')
-        return redirect(f'{reverse("materials:list")}#{material.category}')
+        return redirect(material.folder_url)
 
 
 class MaterialFileView(LoginRequiredMixin, View):

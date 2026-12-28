@@ -1,0 +1,16 @@
+{% extends "platform_base.html" %}
+{% block title %}{{ folder.name }} — навчальні матеріали{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="form-page form-page-wide">
+        <p><a href="{{ folder.get_absolute_url }}">← {{ folder.name }}</a></p>
+        <h1>Папка</h1>
+        <form method="post">
+            {% csrf_token %}
+            {% include "schedule/includes/form_fields.html" %}
+            <p class="muted">Усе, що в папці, переїде разом із нею.</p>
+            <p><button type="submit" class="btn">Зберегти</button></p>
+        </form>
+    </div>
+</div>
+{% endblock %}
